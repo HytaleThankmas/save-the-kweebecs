@@ -1,0 +1,87 @@
+Group #Root {
+  Anchor: (Full: 0);
+  LayoutMode: CenterMiddle;
+
+  Group #Stage {
+    Anchor: (Width: 1920, Height: 1080);
+
+    Label #Caption {
+      Anchor: (Top: 236, Left: 0, Width: 1920, Height: 34);
+      Style: (FontSize: 24, TextColor: #FFFFFF, RenderBold: true, LetterSpacing: 6, FontName: "Secondary", OutlineColor: #1A0F06, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Text: "GAME STARTS IN";
+    }
+    Group #Count1 {
+      Anchor: (Top: 202, Left: 873, Width: 176, Height: 383);
+      Visible: false;
+      Background: (TexturePath: "../ThankmasKit/hud_count_1.png");
+    }
+    Group #Count2 {
+      Anchor: (Top: 202, Left: 859, Width: 203, Height: 383);
+      Visible: false;
+      Background: (TexturePath: "../ThankmasKit/hud_count_2.png");
+    }
+    Group #Count3 {
+      Anchor: (Top: 202, Left: 853, Width: 215, Height: 383);
+      Visible: false;
+      Background: (TexturePath: "../ThankmasKit/hud_count_3.png");
+    }
+    Group #Count4 {
+      Anchor: (Top: 202, Left: 854, Width: 218, Height: 383);
+      Visible: false;
+      Background: (TexturePath: "../ThankmasKit/hud_count_4.png");
+    }
+    Group #Count5 {
+      Anchor: (Top: 204, Left: 853, Width: 215, Height: 383);
+      Background: (TexturePath: "../ThankmasKit/hud_count_5.png");
+    }
+    Group #Count6 {
+      Anchor: (Top: 202, Left: 853, Width: 215, Height: 383);
+      Visible: false;
+      Background: (TexturePath: "../ThankmasKit/hud_count_6.png");
+    }
+    Group #Count7 {
+      Anchor: (Top: 201, Left: 857, Width: 200, Height: 383);
+      Visible: false;
+      Background: (TexturePath: "../ThankmasKit/hud_count_7.png");
+    }
+    Group #Count8 {
+      Anchor: (Top: 202, Left: 850, Width: 222, Height: 383);
+      Visible: false;
+      Background: (TexturePath: "../ThankmasKit/hud_count_8.png");
+    }
+    Group #Count9 {
+      Anchor: (Top: 202, Left: 853, Width: 215, Height: 383);
+      Visible: false;
+      Background: (TexturePath: "../ThankmasKit/hud_count_9.png");
+    }
+    Group #Count10 {
+      Anchor: (Top: 202, Left: 795, Width: 332, Height: 383);
+      Visible: false;
+      Background: (TexturePath: "../ThankmasKit/hud_count_10.png");
+    }
+    Group #CountGo {
+      Anchor: (Top: 240, Left: 767, Width: 398, Height: 339);
+      Visible: false;
+      Background: (TexturePath: "../ThankmasKit/hud_count_go.png");
+    }
+    Group #CrestKweebecs {
+      Anchor: (Top: 496, Left: 699, Width: 122, Height: 93);
+      Background: (TexturePath: "../ThankmasStk/emblem_kweebecs.png");
+    }
+    Group #CrestTrorks {
+      Anchor: (Top: 495, Left: 700, Width: 119, Height: 94);
+      Visible: false;
+      Background: (TexturePath: "../ThankmasStk/emblem_trorks.png");
+    }
+    Label #TeamName {
+      Anchor: (Top: 510, Left: 836, Width: 420, Height: 36);
+      Style: (FontSize: 26, TextColor: #B8F28A, RenderBold: true, FontName: "Secondary", OutlineColor: #1A0F06, HorizontalAlignment: Start, VerticalAlignment: Center);
+      Text: "YOU ARE A KWEEBEC";
+    }
+    Label #TeamHint {
+      Anchor: (Top: 552, Left: 838, Width: 420, Height: 32);
+      Style: (FontSize: 18, TextColor: #FFFFFF, FontName: "Secondary", OutlineColor: #1A0F06, HorizontalAlignment: Start, VerticalAlignment: Center);
+      Text: "Free the caged kweebecs!";
+    }
+  }
+}
