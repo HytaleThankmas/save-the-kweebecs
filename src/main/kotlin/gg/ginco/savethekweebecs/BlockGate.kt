@@ -469,7 +469,7 @@ object BlockGate {
             val spawns = Regions.spawnPointsOf(world, Regions.spawnTypeFor(team))
             if (spawns.isEmpty()) return
             val target = spawns[((respawnCounter.incrementAndGet() and Int.MAX_VALUE.toLong()) % spawns.size).toInt()]
-            com.hypixel.hytale.server.core.HytaleServer.SCHEDULED_EXECUTOR.schedule({
+            com.hypixel.hytale.server.core.HytaleServer.get().taskRegistry.schedule({
                 world.execute {
                     val transform = store.getComponent(playerRef, TransformComponent.getComponentType())
                         ?: return@execute
@@ -482,7 +482,7 @@ object BlockGate {
                     )
                     store.getComponent(playerRef, PlayerRef.getComponentType())?.let { pr ->
                         com.hypixel.hytale.server.core.modules.entity.teleport.TeleportSystems
-                            .queueAndSendClientTeleport(pr, target.position, rotation, rotation, true)
+                            .queueAndSendClientTeleport(pr, target.position, rotation, rotation, true, false)
                     }
                 }
             }, 200, java.util.concurrent.TimeUnit.MILLISECONDS)

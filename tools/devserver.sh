@@ -14,7 +14,7 @@
 set -u
 cd "$(dirname "$0")/.."
 
-HYTALE_VERSION="${HYTALE_VERSION:-0.7.7}"
+HYTALE_VERSION="${HYTALE_VERSION:-0.8.0}"
 CONSOLE_IN=/tmp/stk-in
 LOG=/tmp/stk-server.log
 
