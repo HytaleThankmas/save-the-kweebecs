@@ -1,5 +1,5 @@
 {
-  "Version": 4,
+  "Version": 5,
   "UUID": {
     "$binary": "Uwsz8d4CS7enZTz9pPrI/g==",
     "$type": "04"
@@ -30,6 +30,7 @@
   "IsBlockTicking": true,
   "IsPvpEnabled": true,
   "IsFallDamageEnabled": true,
+  "IsSeasonalModelAttachmentsEnabled": true,
   "IsGameTimePaused": true,
   "GameTime": "0001-01-06T16:59:59.998283386Z",
   "ForcedWeather": "Zone3_Northern_Lights",
@@ -61,6 +62,9 @@
     "Type": "Hytale"
   },
   "Plugin": {
+    "WorldEvents": {
+      "EnableWorldEvents": false
+    },
     "Instance": {
       "RemovalConditions": [
         {

@@ -20,7 +20,7 @@ and the framework compiles our assets into `MinigameDefinition`s —
 ```
 Server/
 ├── Minigames/SaveTheKweebecs/
-│   └── SaveTheKweebecs.json      # Minigame asset (id "SaveTheKweebecs"; 7 Maps)
+│   └── SaveTheKweebecs.json      # Minigame asset (id "SaveTheKweebecs"; 4 Maps)
 ├── MinigameMaps/SaveTheKweebecs/
 │   ├── Canyon.json               # MinigameMap asset (id "Canyon")
 │   └── <Map>.json                # one per imported world (id = file name)
@@ -29,7 +29,7 @@ Server/
     │   ├── instance.bson         # imported authored desert world (play-adapted)
     │   ├── chunks/               # 12 authored region files
     │   └── resources/            # authored world resources; PointData tagged
-    └── <Map>/                    # Forest, Goblins, Runes, Snowtrork
+    └── <Map>/                    # Circus, Goblins, Runes
 ```
 
 ## Map status
@@ -45,10 +45,9 @@ prisoner stands on**: `CageBehavior` spawns the NPC at the region's bottom cell
 | Map | Spawn pools | CAGE sites | Shops |
 |---|---|---|---|
 | Canyon | 10 / 10 points | 8 volumes | 2 + 2 points |
-| Circus | 12 / 9 points (ported from the author's `KweebSpawn`/`TrorkSpawn`) | 7 volumes (ported from `CageKweeb`) | — pending |
-| Runes | — pending | — pending | — |
-| Goblins | — pending | — pending | — |
-| Snowtrork | — pending | — pending | — |
+| Circus | 12 / 7 points (author `KweebSpawn`/`TrorkSpawn`, re-tagged on import) | 7 volumes (author `CAGE`) | 1 + 1 points |
+| Runes | 16 / 16 points | 9 volumes | 2 + 2 points |
+| Goblins | 12 / 12 points | 7 volumes | 4 + 2 points |
 
 `tools/mapmarkers.py` edits those two resource files by coordinate;
 `tools/devserver.sh` builds, deploys `run/mods` and boots the dev server via
