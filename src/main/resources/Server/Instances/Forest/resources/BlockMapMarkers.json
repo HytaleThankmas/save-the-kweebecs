@@ -1,0 +1,10 @@
+{
+  "Version": 1,
+  "Markers": {
+    "494,109,195": {
+      "Name": "server.items.Forgotten_Temple_Portal_Enter.name",
+      "Icon": "Temple_Gateway.png",
+      "MarkerId": "6fcaa21b-8125-4207-a87f-47fa29405603"
+    }
+  }
+}

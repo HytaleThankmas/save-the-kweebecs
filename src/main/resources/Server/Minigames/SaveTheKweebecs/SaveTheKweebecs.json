@@ -2,7 +2,12 @@
   "DisplayName": "Save the Kweebecs",
   "DefaultMap": "Canyon",
   "Maps": [
-    "Canyon"
+    "Canyon",
+    "Circus",
+    "Runes",
+    "Forest",
+    "Snowtrork",
+    "Goblins"
   ],
   "Behaviors": [
     "save-the-kweebecs-cages",

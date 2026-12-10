@@ -1,0 +1,56 @@
+{
+  "Points": {
+    "pt_9uxuli": {
+      "Position": {
+        "X": 245.5,
+        "Y": 78.125,
+        "Z": 76.5
+      },
+      "Name": "Feastmaster_stalactite",
+      "Enabled": true,
+      "Tags": {
+        "feastmaster_stalactite": "Empty"
+      },
+      "Shape": "Sphere"
+    },
+    "pt_bc2owp": {
+      "Position": {
+        "X": 248.5,
+        "Y": 78.125,
+        "Z": 77.5
+      },
+      "Name": "Feastmaster_stalactite",
+      "Enabled": true,
+      "Tags": {
+        "feastmaster_stalactite": "Empty"
+      },
+      "Shape": "Sphere"
+    },
+    "pt_brskoy": {
+      "Position": {
+        "X": 245.5,
+        "Y": 78.125,
+        "Z": 76.5
+      },
+      "Name": "Feastmaster_stalactite",
+      "Enabled": true,
+      "Tags": {
+        "feastmaster_stalactite": "Empty"
+      },
+      "Shape": "Sphere"
+    },
+    "pt_7dj6qw": {
+      "Position": {
+        "X": 248.5,
+        "Y": 78.125,
+        "Z": 77.5
+      },
+      "Name": "Feastmaster_stalactite",
+      "Enabled": true,
+      "Tags": {
+        "feastmaster_stalactite": "Empty"
+      },
+      "Shape": "Sphere"
+    }
+  }
+}

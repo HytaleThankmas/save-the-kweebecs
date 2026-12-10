@@ -20,15 +20,39 @@ and the framework compiles our assets into `MinigameDefinition`s —
 ```
 Server/
 ├── Minigames/SaveTheKweebecs/
-│   └── SaveTheKweebecs.json      # Minigame asset (id "SaveTheKweebecs"; Maps: Canyon)
+│   └── SaveTheKweebecs.json      # Minigame asset (id "SaveTheKweebecs"; 7 Maps)
 ├── MinigameMaps/SaveTheKweebecs/
-│   └── Canyon.json               # MinigameMap asset (id "Canyon")
+│   ├── Canyon.json               # MinigameMap asset (id "Canyon")
+│   └── <Map>.json                # one per imported world (id = file name)
 └── Instances/
-    └── Canyon/
-        ├── instance.bson         # imported authored desert world (play-adapted)
-        ├── chunks/               # 12 authored region files
-        └── resources/            # authored world resources; PointData tagged
+    ├── Canyon/
+    │   ├── instance.bson         # imported authored desert world (play-adapted)
+    │   ├── chunks/               # 12 authored region files
+    │   └── resources/            # authored world resources; PointData tagged
+    └── <Map>/                    # Forest, Goblins, Runes, Snowtrork
 ```
+
+## Map status
+
+Cage sites must be `CAGE` **trigger volumes** (`CageBehavior` reads regions,
+which are volumes) and spawn pools bare-tagged **points**; shops are points
+too. A map without the contract throws at instance activation rather than
+running half-broken. A cage volume is **centred one block above the floor the
+prisoner stands on**: `CageBehavior` spawns the NPC at the region's bottom cell
++ 1 and stamps the placeholder cage block at its top cell, so a volume centred
+*on* the floor buries the prisoner by a block.
+
+| Map | Spawn pools | CAGE sites | Shops |
+|---|---|---|---|
+| Canyon | 10 / 10 points | 8 volumes | 2 + 2 points |
+| Circus | 12 / 9 points (ported from the author's `KweebSpawn`/`TrorkSpawn`) | 7 volumes (ported from `CageKweeb`) | — pending |
+| Runes | — pending | — pending | — |
+| Goblins | — pending | — pending | — |
+| Snowtrork | — pending | — pending | — |
+
+`tools/mapmarkers.py` edits those two resource files by coordinate;
+`tools/devserver.sh` builds, deploys `run/mods` and boots the dev server via
+`hyctl serve` (console reachable through `/tmp/stk-in`).
 
 ### Canyon (imported)
 
@@ -111,7 +135,8 @@ time.
    points keyed `SPAWN_<TEAM>`, cage volumes keyed `CAGE` — the tool sets
    keys without values; see the Canyon import for a worked example), or edit
    the `PointData.json`/`TriggerVolumeData.json`
-   resources directly. If the edit world's worldgen is
+   resources directly (`tools/mapmarkers.py spawn|shop|cage|list <Map>` —
+   cage sites only exist as volumes). If the edit world's worldgen is
    non-void, make sure every generated chunk you depend on is pregenerated —
    the instance ships its own `chunks/` and generates nothing else (template
    worldgen is `Void`).

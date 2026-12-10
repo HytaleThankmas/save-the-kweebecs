@@ -1,0 +1,207 @@
+{
+  "Volumes": {
+    "cage-1": {
+      "Position": {
+        "X": 83.5,
+        "Y": 66.125,
+        "Z": -32.5
+      },
+      "Shape": {
+        "Type": "Box",
+        "Min": {
+          "X": -2.0,
+          "Y": -2.0,
+          "Z": -2.0
+        },
+        "Max": {
+          "X": 2.0,
+          "Y": 2.0,
+          "Z": 2.0
+        }
+      },
+      "Name": "CAGE",
+      "Tags": {
+        "CAGE": ""
+      },
+      "Enabled": true,
+      "TargetTypes": [
+        "Player"
+      ],
+      "KeepLoaded": true
+    },
+    "cage-2": {
+      "Position": {
+        "X": 123.5,
+        "Y": 72.125,
+        "Z": -100.5
+      },
+      "Shape": {
+        "Type": "Box",
+        "Min": {
+          "X": -2.0,
+          "Y": -2.0,
+          "Z": -2.0
+        },
+        "Max": {
+          "X": 2.0,
+          "Y": 2.0,
+          "Z": 2.0
+        }
+      },
+      "Name": "CAGE",
+      "Tags": {
+        "CAGE": ""
+      },
+      "Enabled": true,
+      "TargetTypes": [
+        "Player"
+      ],
+      "KeepLoaded": true
+    },
+    "cage-3": {
+      "Position": {
+        "X": 157.5,
+        "Y": 86.125,
+        "Z": -16.5
+      },
+      "Shape": {
+        "Type": "Box",
+        "Min": {
+          "X": -2.0,
+          "Y": -2.0,
+          "Z": -2.0
+        },
+        "Max": {
+          "X": 2.0,
+          "Y": 2.0,
+          "Z": 2.0
+        }
+      },
+      "Name": "CAGE",
+      "Tags": {
+        "CAGE": ""
+      },
+      "Enabled": true,
+      "TargetTypes": [
+        "Player"
+      ],
+      "KeepLoaded": true
+    },
+    "cage-4": {
+      "Position": {
+        "X": 167.5,
+        "Y": 77.125,
+        "Z": -53.5
+      },
+      "Shape": {
+        "Type": "Box",
+        "Min": {
+          "X": -2.0,
+          "Y": -2.0,
+          "Z": -2.0
+        },
+        "Max": {
+          "X": 2.0,
+          "Y": 2.0,
+          "Z": 2.0
+        }
+      },
+      "Name": "CAGE",
+      "Tags": {
+        "CAGE": ""
+      },
+      "Enabled": true,
+      "TargetTypes": [
+        "Player"
+      ],
+      "KeepLoaded": true
+    },
+    "cage-5": {
+      "Position": {
+        "X": 167.5,
+        "Y": 77.125,
+        "Z": -49.5
+      },
+      "Shape": {
+        "Type": "Box",
+        "Min": {
+          "X": -2.0,
+          "Y": -2.0,
+          "Z": -2.0
+        },
+        "Max": {
+          "X": 2.0,
+          "Y": 2.0,
+          "Z": 2.0
+        }
+      },
+      "Name": "CAGE",
+      "Tags": {
+        "CAGE": ""
+      },
+      "Enabled": true,
+      "TargetTypes": [
+        "Player"
+      ],
+      "KeepLoaded": true
+    },
+    "cage-6": {
+      "Position": {
+        "X": 167.5,
+        "Y": 77.125,
+        "Z": -45.5
+      },
+      "Shape": {
+        "Type": "Box",
+        "Min": {
+          "X": -2.0,
+          "Y": -2.0,
+          "Z": -2.0
+        },
+        "Max": {
+          "X": 2.0,
+          "Y": 2.0,
+          "Z": 2.0
+        }
+      },
+      "Name": "CAGE",
+      "Tags": {
+        "CAGE": ""
+      },
+      "Enabled": true,
+      "TargetTypes": [
+        "Player"
+      ],
+      "KeepLoaded": true
+    },
+    "cage-7": {
+      "Position": {
+        "X": 184.5,
+        "Y": 83.125,
+        "Z": -72.5
+      },
+      "Shape": {
+        "Type": "Box",
+        "Min": {
+          "X": -2.0,
+          "Y": -2.0,
+          "Z": -2.0
+        },
+        "Max": {
+          "X": 2.0,
+          "Y": 2.0,
+          "Z": 2.0
+        }
+      },
+      "Name": "CAGE",
+      "Tags": {
+        "CAGE": ""
+      },
+      "Enabled": true,
+      "TargetTypes": [
+        "Player"
+      ],
+      "KeepLoaded": true
+    }
+  }
+}

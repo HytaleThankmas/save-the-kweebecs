@@ -1,0 +1,212 @@
+{
+  "Points": {
+    "pt_14qi0v": {
+      "Position": {
+        "X": -33.5,
+        "Y": 79.125,
+        "Z": 10.5
+      },
+      "Enabled": true,
+      "Shape": "Sphere",
+      "Name": "spawn_kwee_1",
+      "Tags": {
+        "SPAWN_KWEEBECS": ""
+      }
+    },
+    "pt_xwiuk7": {
+      "Position": {
+        "X": -40.5,
+        "Y": 79.125,
+        "Z": 7.5
+      },
+      "Enabled": true,
+      "Shape": "Sphere",
+      "Name": "spawn_kwee_2",
+      "Tags": {
+        "SPAWN_KWEEBECS": ""
+      }
+    },
+    "pt_po6bks": {
+      "Position": {
+        "X": -29.5,
+        "Y": 79.125,
+        "Z": 6.5
+      },
+      "Enabled": true,
+      "Shape": "Sphere",
+      "Name": "spawn_kwee_3",
+      "Tags": {
+        "SPAWN_KWEEBECS": ""
+      }
+    },
+    "pt_rej8jo": {
+      "Position": {
+        "X": -36.5,
+        "Y": 79.125,
+        "Z": -3.5
+      },
+      "Enabled": true,
+      "Shape": "Sphere",
+      "Name": "spawn_kwee_4",
+      "Tags": {
+        "SPAWN_KWEEBECS": ""
+      }
+    },
+    "pt_yf77mv": {
+      "Position": {
+        "X": -40.5,
+        "Y": 79.125,
+        "Z": 0.5
+      },
+      "Enabled": true,
+      "Shape": "Sphere",
+      "Name": "spawn_kwee_5",
+      "Tags": {
+        "SPAWN_KWEEBECS": ""
+      }
+    },
+    "pt_d8pgcs": {
+      "Position": {
+        "X": -33.5,
+        "Y": 79.125,
+        "Z": -2.5
+      },
+      "Enabled": true,
+      "Shape": "Sphere",
+      "Name": "spawn_kwee_6",
+      "Tags": {
+        "SPAWN_KWEEBECS": ""
+      }
+    },
+    "pt_8uu3er": {
+      "Position": {
+        "X": -36.5,
+        "Y": 79.125,
+        "Z": 11.5
+      },
+      "Enabled": true,
+      "Shape": "Sphere",
+      "Name": "spawn_kwee_7",
+      "Tags": {
+        "SPAWN_KWEEBECS": ""
+      }
+    },
+    "pt_8ms1r1": {
+      "Position": {
+        "X": -29.5,
+        "Y": 79.125,
+        "Z": 1.5
+      },
+      "Enabled": true,
+      "Shape": "Sphere",
+      "Name": "spawn_kwee_8",
+      "Tags": {
+        "SPAWN_KWEEBECS": ""
+      }
+    },
+    "pt_nwtm63": {
+      "Position": {
+        "X": 120.5,
+        "Y": 76.125,
+        "Z": 128.5
+      },
+      "Enabled": true,
+      "Shape": "Sphere",
+      "Name": "spawn_tror_1",
+      "Tags": {
+        "SPAWN_TRORKS": ""
+      }
+    },
+    "pt_t5xgfh": {
+      "Position": {
+        "X": 64.5,
+        "Y": 78.125,
+        "Z": 97.5
+      },
+      "Enabled": true,
+      "Shape": "Sphere",
+      "Name": "spawn_tror_2",
+      "Tags": {
+        "SPAWN_TRORKS": ""
+      }
+    },
+    "pt_pp7xz4": {
+      "Position": {
+        "X": 139.5,
+        "Y": 82.125,
+        "Z": 27.5
+      },
+      "Enabled": true,
+      "Shape": "Sphere",
+      "Name": "spawn_tror_3",
+      "Tags": {
+        "SPAWN_TRORKS": ""
+      }
+    },
+    "pt_j11ygp": {
+      "Position": {
+        "X": 132.5,
+        "Y": 76.125,
+        "Z": 96.5
+      },
+      "Enabled": true,
+      "Shape": "Sphere",
+      "Name": "spawn_tror_4",
+      "Tags": {
+        "SPAWN_TRORKS": ""
+      }
+    },
+    "pt_chyx6i": {
+      "Position": {
+        "X": 156.5,
+        "Y": 82.125,
+        "Z": 58.5
+      },
+      "Enabled": true,
+      "Shape": "Sphere",
+      "Name": "spawn_tror_5",
+      "Tags": {
+        "SPAWN_TRORKS": ""
+      }
+    },
+    "pt_n1qvvw": {
+      "Position": {
+        "X": 71.5,
+        "Y": 77.125,
+        "Z": 95.5
+      },
+      "Enabled": true,
+      "Shape": "Sphere",
+      "Name": "spawn_tror_6",
+      "Tags": {
+        "SPAWN_TRORKS": ""
+      }
+    },
+    "pt_ywhosv": {
+      "Position": {
+        "X": 69.5,
+        "Y": 76.125,
+        "Z": 74.5
+      },
+      "Enabled": true,
+      "Shape": "Sphere",
+      "Name": "spawn_tror_7",
+      "Tags": {
+        "SPAWN_TRORKS": ""
+      }
+    },
+    "pt_hrm82s": {
+      "Position": {
+        "X": 160.5,
+        "Y": 77.125,
+        "Z": 101.5
+      },
+      "Enabled": true,
+      "Shape": "Sphere",
+      "Name": "spawn_tror_8",
+      "Tags": {
+        "SPAWN_TRORKS": ""
+      }
+    }
+  }
+}
