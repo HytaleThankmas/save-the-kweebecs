@@ -24,8 +24,8 @@ server_pids() {
 
 deploy_mods() {
     local framework carrier
-    framework=$(ls ../hytale-minigame-framework/build/libs/hytale-minigame-framework-*.jar 2>/dev/null | sort -V | tail -1)
-    carrier=$(ls ../kotlin-for-hytale/build/libs/kotlin-for-hytale-*.jar 2>/dev/null | sort -V | tail -1)
+    framework=$(ls ../hytale-minigame-framework/build/libs/hytale-minigame-framework-*.jar 2>/dev/null | grep -vE -- '-(sources|javadoc)\.jar$' | sort -V | tail -1)
+    carrier=$(ls ../kotlin-for-hytale/build/libs/kotlin-for-hytale-*.jar 2>/dev/null | grep -vE -- '-(sources|javadoc)\.jar$' | sort -V | tail -1)
     [ -n "$framework" ] || { echo "missing framework jar (build ../hytale-minigame-framework)" >&2; exit 1; }
     [ -n "$carrier" ] || { echo "missing carrier jar (build ../kotlin-for-hytale)" >&2; exit 1; }
     local plugin
