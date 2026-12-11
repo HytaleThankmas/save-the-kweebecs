@@ -17,3 +17,7 @@ items.SaveTheKweebecs_Barricade.description = A fortification block. Kweebec pic
 items.SaveTheKweebecs_OutlanderBattleaxe.name = Outlander Battle Axe
 items.SaveTheKweebecs_UpgradedPickaxe.name = Upgraded Pickaxe
 items.SaveTheKweebecs_UpgradedPickaxe.description = Breaks cage bars twice as fast as the starter pickaxe.
+items.SaveTheKweebecs_Flamethrower.name = Flamethrower
+items.SaveTheKweebecs_Flamethrower.description = Includes 3 Flame Essence when purchased. Each essence powers one second of fire.
+items.SaveTheKweebecs_UpgradedScrapSword.name = Upgraded Scrap Sword
+items.SaveTheKweebecs_UpgradedScrapSword.description = Deals 25% more damage than the starter Scrap Sword.

@@ -1,19 +1,9 @@
 {
-  "Type": "StatsCondition",
-  "Costs": {
-    "Mana": 8
+  "Type": "ModifyInventory",
+  "ItemToRemove": {
+    "Id": "Ingredient_Fire_Essence",
+    "Quantity": 1
   },
-  "Next": {
-    "Type": "Serial",
-    "Interactions": [
-      {
-        "Type": "ChangeStat",
-        "StatModifiers": {
-          "Mana": -8
-        }
-      },
-      "SaveTheKweebecs_FlamethrowerBurn"
-    ]
-  },
+  "Next": "SaveTheKweebecs_FlamethrowerBurn",
   "Failed": "Staff_Cast_Fail"
 }

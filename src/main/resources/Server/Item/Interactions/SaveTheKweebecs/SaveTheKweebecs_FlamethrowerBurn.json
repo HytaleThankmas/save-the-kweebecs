@@ -9,7 +9,7 @@
         },
         {
           "Type": "Simple",
-          "RunTime": 0.4,
+          "RunTime": 1.0,
           "Effects": {
             "ItemPlayerAnimationsId": "Goblin_Flamethrower",
             "ItemAnimationId": "Burn",
@@ -37,7 +37,7 @@
       "Interactions": [
         {
           "Type": "Repeat",
-          "Repeat": 2,
+          "Repeat": 5,
           "ForkInteractions": {
             "Interactions": [
               {

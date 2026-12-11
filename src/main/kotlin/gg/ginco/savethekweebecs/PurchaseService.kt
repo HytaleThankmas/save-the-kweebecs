@@ -6,6 +6,7 @@ import com.hypixel.hytale.server.core.asset.type.item.config.Item
 import com.hypixel.hytale.server.core.entity.entities.Player
 import com.hypixel.hytale.server.core.inventory.InventoryComponent
 import com.hypixel.hytale.server.core.inventory.ItemStack
+import com.hypixel.hytale.server.core.inventory.container.CombinedItemContainer
 import com.hypixel.hytale.server.core.inventory.container.ItemContainer
 import com.hypixel.hytale.server.core.universe.PlayerRef
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore
@@ -21,7 +22,7 @@ object PurchaseService {
     private val GEAR_KINDS = setOf(
         "Sword", "Longsword", "Spear", "Battleaxe", "Axe", "Club", "Club_Flail", "Mace", "Daggers",
         "Daggers_Claw", "Shield", "Bow", "Shortbow", "Crossbow", "Crossbow_Heavy", "Staff",
-        "Pickaxe", "Hatchet", "Shovel",
+        "Pickaxe", "Hatchet", "Shovel", "Goblin_Flamethrower",
     )
 
     fun buy(store: Store<EntityStore>, ref: Ref<EntityStore>, player: PlayerRef,
@@ -32,12 +33,18 @@ object PurchaseService {
         if (session.state.balance(player.uuid) < offer.cost) return "You cannot afford ${offer.name}."
         if (offer.isRune) return RuneEquipment.buy(store, ref, session, player.uuid, offer)
         val stack = ItemStack(offer.itemId, offer.quantity)
+        val starterFuel = if (offer.itemId == WorldContract.FLAMETHROWER)
+            ItemStack("Ingredient_Fire_Essence", 3) else null
         val everything = InventoryComponent.getCombined(store, ref, *InventoryComponent.EVERYTHING)
         val replaced = gearKind(stack.item)?.let { kind -> slotOfKind(everything, kind) }
         val old = replaced?.let(everything::getItemStack)
-        if (old?.itemId == offer.itemId) return "You already have ${offer.name}."
+        if (old != null && (old.itemId == offer.itemId || starterFuel != null))
+            return "You already have ${offer.name}."
         val bought = session.state.purchase(player.uuid, offer.cost) {
-            if (replaced != null && old != null) {
+            if (starterFuel != null) {
+                addBundle(InventoryComponent.getCombined(store, ref, *InventoryComponent.HOTBAR_FIRST),
+                    listOf(stack, starterFuel))
+            } else if (replaced != null && old != null) {
                 everything.replaceItemStackInSlot(replaced, old, stack).succeeded()
             } else {
                 // allOrNothing prevents partial delivery and avoids dropping purchases into the world.
@@ -47,9 +54,19 @@ object PurchaseService {
         }
         if (!bought) return "Purchase failed. Check your inventory space; no coins were charged."
         Player.notifyPickupItem(ref, stack, null, store)
+        if (starterFuel != null) Player.notifyPickupItem(ref, starterFuel, null, store)
         val balance = session.state.balance(player.uuid)
         return if (old != null) "Upgraded to ${offer.name} for ${offer.cost} coins. Balance: $balance"
         else "Bought ${offer.name} for ${offer.cost} coins. Balance: $balance"
+    }
+
+    /** World thread only: reserve space for the whole bundle before changing the live inventory. */
+    private fun addBundle(inventory: CombinedItemContainer, stacks: List<ItemStack>): Boolean {
+        val preview = CombinedItemContainer(*Array(inventory.containersSize) { inventory.getContainer(it).clone() })
+        // Bulk add prechecks each stack separately, so two items can both count the same empty slot.
+        // Adding sequentially to the copy accounts for space used by earlier items and slot filters.
+        if (stacks.any { !preview.addItemStack(it, true, false, true).succeeded() }) return false
+        return inventory.addItemStacks(stacks, true, false, true).list.all { it.succeeded() }
     }
 
     private fun gearKind(item: Item): String? = item.playerAnimationsId?.takeIf { it in GEAR_KINDS }

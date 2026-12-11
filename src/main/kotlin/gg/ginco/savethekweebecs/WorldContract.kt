@@ -40,6 +40,7 @@ object WorldContract {
     const val STARTER_PICKAXE = "SaveTheKweebecs_StarterPickaxe"
     const val UPGRADED_PICKAXE = "SaveTheKweebecs_UpgradedPickaxe"
     const val FLAMETHROWER = "SaveTheKweebecs_Flamethrower"
+    const val UPGRADED_SCRAP_SWORD = "SaveTheKweebecs_UpgradedScrapSword"
 
     /** Kweebecs always attack; every other team is the map's defending faction ([MapFactions]). */
     fun isDefender(team: String?): Boolean = team != null && team != TEAM_KWEEBEC

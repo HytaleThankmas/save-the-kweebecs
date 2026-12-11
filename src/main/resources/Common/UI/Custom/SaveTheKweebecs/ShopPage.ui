@@ -46,7 +46,7 @@ $C.@PageOverlay {
         Group {
           FlexWeight: 1;
         }
-        Label {
+        Label #ShopHint {
           Style: (FontSize: 12, TextColor: #8a9aaa, VerticalAlignment: Center);
           Text: "Click to buy. Runes equip automatically.";
         }

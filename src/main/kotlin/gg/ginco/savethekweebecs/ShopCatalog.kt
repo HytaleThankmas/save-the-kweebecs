@@ -23,11 +23,13 @@ enum class ShopKind(val team: String, val title: String, val offers: List<ShopOf
         ShopOffer(WorldContract.BARRICADE_BLOCK_ID, "Blocks", "Four breakable fortification blocks.", 10, 4),
     )),
     GOBLIN(WorldContract.TEAM_GOBLIN, "Goblin Shop", listOf(
-        ShopOffer("Rune_PoisonImbue", "Poison Imbue Rune", "Poison your weapon for 8s. Hits apply up to 3 stacks of poison damage over time.", 40),
-        ShopOffer("Rune_Fireball", "Fireball Rune", "Launch a fireball that explodes on impact and damages enemies around it.", 30),
-        ShopOffer("Weapon_Bomb", "Bombs", "Two throwable bombs.", 25, 2),
-        ShopOffer("Weapon_Shield_Scrap", "Scrap Shield", "Block attacks with scrap armor.", 30),
+        ShopOffer(WorldContract.FLAMETHROWER, "Flamethrower", "Includes 3 Flame Essence. Uses 1 essence per second of fire.", 45),
+        ShopOffer("Ingredient_Fire_Essence", "Flame Essence", "Three seconds of flamethrower fuel: 1 essence powers a 1-second burst.", 8, 3),
+        ShopOffer(WorldContract.UPGRADED_SCRAP_SWORD, "Upgraded Scrap Sword", "Deals 25% more damage. Replaces your starter scrap sword.", 35),
         ShopOffer("Rocket_Boots", "Rocket Boots", "Rocket-powered mobility.", 45),
+        ShopOffer("Potion_Health_Small", "Small Potion", "Restore some health.", 10),
+        ShopOffer("Potion_Health_Large", "Large Potion", "Restore more health.", 20),
+        ShopOffer("Weapon_Shield_Scrap", "Goblin Shield", "Block incoming attacks with a scrap shield.", 30),
     )),
     FERAN(WorldContract.TEAM_FERAN, "Feran Shop", listOf(
         ShopOffer("Rune_ChainHook", "Chain Hook Rune", "Fire a chain that pulls the first enemy hit to you and briefly slows them.", 35),

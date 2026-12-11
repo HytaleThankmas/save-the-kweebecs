@@ -37,6 +37,8 @@ class ShopPage(
         commandBuilder.set("#ShopTitle.Text", shop.title)
         val balance = session.state.balance(playerRef.uuid)
         commandBuilder.set("#PlayerBalance.Text", balance.toString())
+        commandBuilder.set("#ShopHint.Text", if (shop.offers.any { it.isRune })
+            "Click to buy. Runes equip automatically." else "Click to buy.")
         eventBuilder.addEventBinding(
             CustomUIEventBindingType.Activating,
             "#CloseButton",
