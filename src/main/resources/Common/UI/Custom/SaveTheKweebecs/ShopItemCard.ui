@@ -1,55 +1,40 @@
-$C = "../Common.ui";
-
 Group {
-    Anchor: (Width: 480, Height: 110);
-    Padding: (Horizontal: 1, Vertical: 6);
+    Anchor: (Width: 444, Height: 96);
+    Padding: (Full: 4);
 
     Group #CardBorder {
         Anchor: (Full: 0);
         Background: #14202c;
-        Padding: (Horizontal: 2, Vertical: 1);
-        LayoutMode: Left;
 
-        Group #IconContainer {
-            Anchor: (Height: 100, Left: 10);
-            LayoutMode: Left;
-
-            Group #SlotBorder {
-                ItemSlot #ItemIcon {
-                    Anchor: (Width: 64, Height: 64);
-                    ShowQualityBackground: false;
-                }
-
-                Label #ItemQuantity {
-                    Anchor: (Right: 4, Bottom: 2);
-                    Style: (FontSize: 13, TextColor: #ffffff, HorizontalAlignment: End, VerticalAlignment: End, RenderBold: true);
-                }
+        Group {
+            Anchor: (Left: 10, Top: 14, Width: 60, Height: 60);
+            ItemSlot #ItemIcon {
+                Anchor: (Full: 0);
+                ShowQualityBackground: false;
+            }
+            Label #ItemQuantity {
+                Anchor: (Right: 2, Bottom: 0);
+                Style: (FontSize: 13, TextColor: #ffffff, HorizontalAlignment: End, VerticalAlignment: End, RenderBold: true);
             }
         }
 
-        Group #ItemDetils {
-            Anchor: (Height: 80);
-            Padding: (Left: 10);
+        Group {
+            Anchor: (Left: 82, Top: 10, Right: 10, Bottom: 8);
             LayoutMode: Top;
-
             Label #ItemName {
-                Padding: (Top: 2);
-                Style: (FontSize: 15, TextColor: #e0e8f0, HorizontalAlignment: Center, VerticalAlignment: Center, RenderBold: true, Wrap: true);
+                Anchor: (Height: 22);
+                Style: (FontSize: 15, TextColor: #e0e8f0, RenderBold: true, VerticalAlignment: Center);
                 Text: "Item";
             }
-
             Label #ItemDescription {
+                Anchor: (Height: 28);
                 Style: (FontSize: 11, TextColor: #8a9aaa, Wrap: true);
                 Text: "";
             }
-
-            Group #CostArea {
-                LayoutMode: Left;
-
-                Label #ItemCost {
-                    Style: (FontSize: 13, TextColor: #a0c8e0, RenderBold: true);
-                    Text: "10 Coins";
-                }
+            Label #ItemCost {
+                Anchor: (Height: 20);
+                Style: (FontSize: 13, TextColor: #a0c8e0, RenderBold: true, VerticalAlignment: Center);
+                Text: "10 Coins";
             }
         }
     }

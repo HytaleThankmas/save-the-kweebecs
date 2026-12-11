@@ -1,60 +1,63 @@
 $C = "../Common.ui";
 
-$C.@DecoratedContainer {
-    Anchor: (Width: 560, Left: 40);
-    Padding: (Top: 90, Bottom: 120);
+Group {
+    Anchor: (Full: 0);
+    LayoutMode: CenterMiddle;
 
-    #Title {
-        Label #ShopTitle {
-            Style: (...$C.@TitleStyle, HorizontalAlignment: Center);
-            Padding: (Horizontal: 19);
-            Text: "Shop";
+    $C.@DecoratedContainer {
+        Anchor: (Width: 920, Height: 620);
+        #CloseButton {
+            Visible: true;
         }
-    }
 
-    #Content {
-        LayoutMode: Top;
-        Padding: (Horizontal: 15, Vertical: 3);
-
-        Group #HeaderInfo {
-            LayoutMode: Left;
-            Anchor: (Height: 30);
-            Padding: (Left: 8, Right: 8, Bottom: 4);
-
-            Group #BalanceArea {
-                LayoutMode: Left;
-                Anchor: (Height: 30);
-
-                Label #BalanceTitle {
-                    Style: (FontSize: 15, TextColor: #8a9aaa, VerticalAlignment: Center);
-                    Text: "Your Balance: ";
-                }
-
-                Label #PlayerBalance {
-                    Style: (FontSize: 16, TextColor: #f0c040, RenderBold: true, VerticalAlignment: Center);
-                    Text: "0 Coins";
-                }
+        #Title {
+            Label #ShopTitle {
+                Style: (...$C.@TitleStyle, HorizontalAlignment: Center);
+                Padding: (Horizontal: 19);
+                Text: "Team Store";
             }
         }
 
-        Group #Divider {
-            Anchor: (Height: 2);
-            Background: #19252F;
-            Padding: (Bottom: 6);
-        }
+        #Content {
+            LayoutMode: Top;
+            Padding: (Horizontal: 16, Vertical: 12);
 
-        Group #ItemsGridContainer {
-            Anchor: (Width: 500, Height: 360);
-            ScrollbarStyle: $C.@DefaultScrollbarStyle;
-            Padding: (Top: 8, Left: 3, Right: 3, Bottom: 30);
-            LayoutMode: TopScrolling;
-
-            Group #ItemsGrid {
+            Label #PlayerBalance {
+                Anchor: (Height: 30);
+                Style: (FontSize: 18, TextColor: #f0c040, RenderBold: true, VerticalAlignment: Center);
+                Padding: (Left: 8);
+                Text: "0 Coins";
+            }
+            Group { Anchor: (Height: 10); }
+            Label {
+                Anchor: (Height: 26);
+                Padding: (Left: 8);
+                Style: (FontSize: 14, TextColor: #c8d5e3, RenderBold: true, LetterSpacing: 2, VerticalAlignment: Center);
+                Text: "EQUIPMENT";
+            }
+            Group #EquipmentGrid {
+                Anchor: (Height: 288);
                 LayoutMode: Top;
             }
+            Group { Anchor: (Height: 12); }
+            Label {
+                Anchor: (Height: 26);
+                Padding: (Left: 8);
+                Style: (FontSize: 14, TextColor: #B8F28A, RenderBold: true, LetterSpacing: 2, VerticalAlignment: Center);
+                Text: "UPGRADES";
+            }
+            Group #UpgradesGrid {
+                Anchor: (Height: 96);
+                LayoutMode: Top;
+            }
+            Label {
+                Anchor: (Height: 30);
+                Padding: (Left: 8);
+                Style: (FontSize: 12, TextColor: #8a9aaa, VerticalAlignment: Center);
+                Text: "Click an item to buy. Rune upgrades equip automatically.";
+            }
         }
     }
 }
 
-$C.@BackButton {
-}
+$C.@BackButton { }

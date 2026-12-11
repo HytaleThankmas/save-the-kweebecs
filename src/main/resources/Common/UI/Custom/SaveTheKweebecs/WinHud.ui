@@ -23,6 +23,12 @@ Group #Root {
       Visible: false;
       Background: (TexturePath: "../ThankmasKit/hud_win_trorks.png");
     }
+    Label #TitleGoblins {
+      Anchor: (Top: 368, Left: 540, Width: 843, Height: 140);
+      Visible: false;
+      Style: (FontSize: 64, TextColor: #B8F28A, RenderBold: true, FontName: "Secondary", HorizontalAlignment: Center, VerticalAlignment: Center);
+      Text: "GOBLINS WIN!";
+    }
     Label #Reason {
       Anchor: (Top: 512, Left: 0, Width: 1920, Height: 34);
       Style: (FontSize: 22, TextColor: #FFFFFF, FontName: "Secondary", OutlineColor: #1A0F06, HorizontalAlignment: Center, VerticalAlignment: Center);

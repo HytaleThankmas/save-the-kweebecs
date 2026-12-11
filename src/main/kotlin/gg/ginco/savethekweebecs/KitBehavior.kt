@@ -32,7 +32,8 @@ class KitBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-kits")
 
     override fun onActivate(ctx: MinigameContext) {
         val worldConfig = ctx.world.worldConfig
-        val death = worldConfig.deathConfigOverride ?: MutableDeathConfig()
+        val death = MutableDeathConfig(worldConfig.deathConfigOverride ?: ctx.world.deathConfig)
+        death.respawnController = TeamRespawnController()
         death.itemsLossMode = DeathConfig.ItemsLossMode.NONE
         worldConfig.deathConfigOverride = death
         ctx.world.resendGameplayConfig()
@@ -46,6 +47,18 @@ class KitBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-kits")
             Player.setGameMode(e.playerEntity, GameMode.Adventure, ctx.store)
             giveKit(ctx, e.playerEntity)
         }
+        ctx.onEvent<gg.ginco.minigame.event.PhaseChangedEvent> { e ->
+            if (e.instance != ctx.controllerRef) return@onEvent
+            if (e.instance == ctx.controllerRef && e.new == gg.ginco.minigame.component.Phase.Kind.COUNTDOWN) {
+                // The framework may assign teams after initial membership was established.
+                for (player in ctx.players().all()) giveKit(ctx, player)
+            }
+            if (e.new == gg.ginco.minigame.component.Phase.Kind.ENDING) finishRound(ctx)
+            if (e.new == gg.ginco.minigame.component.Phase.Kind.PLAYING) {
+                // Reset at the start of play so members joining during countdown are included.
+                for (player in ctx.players().all()) RuneEquipment.resetForRound(ctx.store, player)
+            }
+        }
         // Voluntary leave: go home with an empty inventory, not the kit.
         ctx.onEvent<PlayerLeftInstanceEvent> { e ->
             if (e.instance == ctx.controllerRef) {
@@ -57,6 +70,41 @@ class KitBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-kits")
     override fun onDeactivate(ctx: MinigameContext) {
         // Instance teardown deactivates behaviors before sending players home.
         for (player in ctx.players().all()) InventoryUtils.clear(player, ctx.store)
+    }
+
+    private fun finishRound(ctx: MinigameContext) {
+        val session = Rounds.get(ctx.world.name) ?: return
+        // An admin stop can emit the phase event during ECS processing. Defer structural changes.
+        ctx.world.execute {
+            if (!Rounds.current(ctx.store, session)) return@execute
+            for (player in ctx.players().all()) {
+                if (!Rounds.member(ctx.store, session, player)) continue
+                cleanAndHeal(ctx, player)
+                if (ctx.store.getComponent(player,
+                        com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent.getComponentType()) != null) {
+                    // Revive dead members through the normal pipeline, then heal once respawn has completed.
+                    com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent.respawn(ctx.store, player)
+                        ?.thenRun {
+                            ctx.world.execute {
+                                if (Rounds.member(ctx.store, session, player) && !Rounds.playing(ctx.store, session)) {
+                                    cleanAndHeal(ctx, player)
+                                }
+                            }
+                        }
+                }
+            }
+        }
+    }
+
+    private fun cleanAndHeal(ctx: MinigameContext, player: Ref<EntityStore>) {
+        InventoryUtils.clear(player, ctx.store)
+        // Hytale's EVERYTHING inventory group excludes tools and rune containers.
+        ctx.store.getComponent(player,
+            com.hypixel.hytale.server.core.inventory.InventoryComponent.Tool.getComponentType())?.inventory?.clear()
+        RuneEquipment.resetForRound(ctx.store, player)
+        ctx.store.getComponent(player, EffectControllerComponent.getComponentType())?.clearEffects(player, ctx.store)
+        ctx.store.getComponent(player, EntityStatMap.getComponentType())?.maximizeStatValue(
+            com.hypixel.hytale.server.core.modules.entitystats.asset.DefaultEntityStatTypes.getHealth())
     }
 
     /** Fresh round state: full stats, no effects, no leftover momentum. */
@@ -73,18 +121,20 @@ class KitBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-kits")
     private fun giveKit(ctx: MinigameContext, playerRef: Ref<EntityStore>) {
         InventoryUtils.clear(playerRef, ctx.store)
         for (stack in kitFor(teamNameOf(ctx.store, playerRef))) {
-            Player.giveItem(stack, playerRef, ctx.store)
+            if (stack.itemId == WorldContract.SHOP_ITEM) {
+                val hotbar = requireNotNull(ctx.store.getComponent(playerRef,
+                    com.hypixel.hytale.server.core.inventory.InventoryComponent.Hotbar.getComponentType()))
+                check(hotbar.inventory.setItemStackForSlot(8.toShort(), stack).succeeded()) {
+                    "Could not place the Team Store gift in hotbar slot 9"
+                }
+            } else {
+                Player.giveItem(stack, playerRef, ctx.store)
+            }
         }
     }
 
-    private fun kitFor(team: String?): List<ItemStack> = when (team) {
-        WorldContract.TEAM_KWEEBEC -> listOf(
-            ItemStack(WorldContract.KIT_KWEEBEC_ITEM, 1),
-            ItemStack(WorldContract.KIT_KWEEBEC_TOOL, 1),
-        )
-        WorldContract.TEAM_TRORK -> listOf(ItemStack(WorldContract.KIT_TRORK_ITEM, 1))
-        else -> emptyList()
-    }
+    private fun kitFor(team: String?): List<ItemStack> =
+        TeamKits.forTeam(team).map { ItemStack(it.id, it.quantity) }
 
     private fun teamNameOf(store: Store<EntityStore>, playerRef: Ref<EntityStore>): String? {
         val teamRef = store.getComponent(playerRef, TeamRef.componentType)?.teamRef ?: return null

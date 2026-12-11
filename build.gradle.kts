@@ -19,6 +19,7 @@ dependencies {
     implementation("gg.ginco:hytale-minigame-framework:0.7.0")
 }
 
+
 // Dependency plugin jars deployed into the dev server's mods/ at boot. hygradle
 // rebuilds mods/ from scratch on every runServer (stale jars from renamed or
 // re-versioned plugins would otherwise load twice), so jars dropped into

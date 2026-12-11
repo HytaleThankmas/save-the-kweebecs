@@ -9,30 +9,19 @@ import com.hypixel.hytale.protocol.packets.interface_.CustomPage
 import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime
 import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType
 import com.hypixel.hytale.server.core.Message
-import com.hypixel.hytale.server.core.entity.ItemUtils
 import com.hypixel.hytale.server.core.entity.entities.Player
 import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage
-import com.hypixel.hytale.server.core.inventory.InventoryComponent
-import com.hypixel.hytale.server.core.inventory.ItemStack
 import com.hypixel.hytale.server.core.ui.builder.EventData
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder
 import com.hypixel.hytale.server.core.universe.PlayerRef
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore
-import gg.ginco.minigame.component.TeamData
-import gg.ginco.minigame.component.TeamRef
 
-/**
- * Team shop UI, adapted from Roshan's thankmas-vault shop page: the same
- * `ShopPage.ui` / `ShopItemCard.ui` card grid, but the currency is the
- * round's [Wallets] coins and the item list is [ShopKind.offers].
- *
- * The team gate is re-checked on every purchase: the player can change teams
- * (or lose one) while the page is open.
- */
+/** Presentation only; PurchaseService revalidates the bound session on every purchase. */
 class ShopPage(
     playerRef: PlayerRef,
     private val shop: ShopKind,
+    private val session: Rounds.Session,
 ) : InteractiveCustomUIPage<ShopPage.ShopEventData>(
     playerRef, CustomPageLifetime.CanDismissOrCloseThroughInteraction, ShopEventData.CODEC
 ) {
@@ -46,28 +35,36 @@ class ShopPage(
     ) {
         commandBuilder.append("SaveTheKweebecs/ShopPage.ui")
         commandBuilder.set("#ShopTitle.Text", shop.title)
-        val balance = Wallets.balance(playerRef.uuid)
+        val balance = session.state.balance(playerRef.uuid)
         commandBuilder.set("#PlayerBalance.Text", "$balance Coins")
-        commandBuilder.clear("#ItemsGrid")
-
-        for ((i, offer) in shop.offers.withIndex()) {
-            val selector = "#ItemsGrid[$i]"
-            commandBuilder.append("#ItemsGrid", "SaveTheKweebecs/ShopItemCard.ui")
-            commandBuilder.set("$selector #ItemIcon.ItemId", offer.itemId)
-            commandBuilder.set("$selector #ItemQuantity.Text",
-                if (offer.quantity > 1) "${offer.quantity}x" else "")
-            commandBuilder.set("$selector #ItemName.Text", offer.name)
-            commandBuilder.set("$selector #ItemDescription.Text", offer.description)
-            commandBuilder.set("$selector #ItemCost.Text", "${offer.cost} Coins")
-            commandBuilder.set("$selector #ItemCost.Style.TextColor",
-                if (balance >= offer.cost) "#a0c8e0" else "#e57373")
-            commandBuilder.set("$selector #BuyButton.Disabled", balance < offer.cost)
-            eventBuilder.addEventBinding(
-                CustomUIEventBindingType.Activating,
-                "$selector #BuyButton",
-                EventData(mapOf(ShopEventData.ITEM_INDEX to i.toString())),
-                false,
-            )
+        for ((section, upgrades) in listOf("#EquipmentGrid" to false, "#UpgradesGrid" to true)) {
+            commandBuilder.clear(section)
+            // Keep the catalog index in the event payload when splitting items into sections.
+            val offers = shop.offers.withIndex().filter { it.value.isRune == upgrades }
+            for ((rowIndex, row) in offers.chunked(2).withIndex()) {
+                commandBuilder.append(section, "SaveTheKweebecs/ShopItemRow.ui")
+                val rowSelector = "$section[$rowIndex] #Cells"
+                for ((column, indexedOffer) in row.withIndex()) {
+                    val offer = indexedOffer.value
+                    val selector = "$rowSelector[$column]"
+                    val equipped = offer.isRune && RuneEquipment.isEquipped(store, ref, offer.itemId)
+                    commandBuilder.append(rowSelector, "SaveTheKweebecs/ShopItemCard.ui")
+                    commandBuilder.set("$selector #ItemIcon.ItemId", offer.itemId)
+                    commandBuilder.set("$selector #ItemQuantity.Text", if (offer.quantity > 1) "${offer.quantity}x" else "")
+                    commandBuilder.set("$selector #ItemName.Text", offer.name)
+                    commandBuilder.set("$selector #ItemDescription.Text", offer.description)
+                    commandBuilder.set("$selector #ItemCost.Text", if (equipped) "Equipped" else "${offer.cost} Coins")
+                    commandBuilder.set("$selector #ItemCost.Style.TextColor",
+                        if (equipped) "#B8F28A" else if (balance >= offer.cost) "#a0c8e0" else "#e57373")
+                    commandBuilder.set("$selector #BuyButton.Disabled", equipped || balance < offer.cost)
+                    eventBuilder.addEventBinding(
+                        CustomUIEventBindingType.Activating,
+                        "$selector #BuyButton",
+                        EventData(mapOf(ShopEventData.ITEM_INDEX to indexedOffer.index.toString())),
+                        false,
+                    )
+                }
+            }
         }
     }
 
@@ -77,52 +74,8 @@ class ShopPage(
         data: ShopEventData,
     ) {
         if (isDismissed) return
-        val offer = shop.offers.getOrNull(data.itemIndex) ?: return
-        if (teamNameOf(store, ref) != shop.team) {
-            playerRef.sendMessage(Message.raw("You are no longer on the ${shop.team} team."))
-            return
-        }
-        val balance = Wallets.balance(playerRef.uuid)
-        if (balance < offer.cost) {
-            playerRef.sendMessage(Message.raw("You cannot afford ${offer.name}."))
-            return
-        }
-
-        val inventory = InventoryComponent.getCombined(store, ref, *InventoryComponent.HOTBAR_FIRST)
-        val stack = runCatching { ItemStack(offer.itemId, offer.quantity) }.getOrNull()
-        if (stack == null) {
-            playerRef.sendMessage(Message.raw("That item is unavailable right now."))
-            return
-        }
-        if (!inventory.canAddItemStack(stack)) {
-            playerRef.sendMessage(Message.raw("Your inventory is full."))
-            return
-        }
-        if (!Wallets.spend(playerRef.uuid, offer.cost)) {
-            playerRef.sendMessage(Message.raw("Transaction failed."))
-            return
-        }
-
-        val transaction = runCatching { inventory.addItemStack(stack) }.getOrNull()
-        if (transaction == null) {
-            Wallets.earn(playerRef.uuid, offer.cost)
-            playerRef.sendMessage(Message.raw("Transaction failed — coins refunded."))
-            return
-        }
-        val remainder = transaction.remainder
-        if (remainder != null && !remainder.isEmpty) {
-            val added = stack.quantity - remainder.quantity
-            if (added > 0) {
-                val notifyStack = stack.withQuantity(added) ?: stack
-                Player.notifyPickupItem(ref, notifyStack, null, store)
-            }
-            ItemUtils.dropItem(ref, remainder, store)
-        } else {
-            Player.notifyPickupItem(ref, stack, null, store)
-        }
-
-        playerRef.sendMessage(Message.raw(
-            "Bought ${offer.name} for ${offer.cost} coins — balance: ${Wallets.balance(playerRef.uuid)}"))
+        val message = PurchaseService.buy(store, ref, playerRef, session, shop, data.itemIndex)
+        playerRef.sendMessage(Message.raw(message))
         refreshUI(ref, store)
     }
 
@@ -163,11 +116,6 @@ class ShopPage(
     override fun onDismiss(ref: Ref<EntityStore>, store: Store<EntityStore>) {
         super.onDismiss(ref, store)
         isDismissed = true
-    }
-
-    private fun teamNameOf(store: Store<EntityStore>, actor: Ref<EntityStore>): String? {
-        val teamRef = store.getComponent(actor, TeamRef.componentType)?.teamRef ?: return null
-        return store.getComponent(teamRef, TeamData.componentType)?.name
     }
 
     class ShopEventData {

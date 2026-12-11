@@ -16,16 +16,20 @@ object WorldContract {
      *  own markers fall back to the generic `spawn` pool. */
     const val SPAWN_KWEEBECS = "SPAWN_KWEEBECS"
     const val SPAWN_TRORKS = "SPAWN_TRORKS"
+    const val SPAWN_GOBLIN = "SPAWN_GOBLIN"
 
     /** One per cage site: the plugin manages cage state at this anchor. */
     const val CAGE = "CAGE"
 
-    /** Point tags: where each team's shopkeeper NPC spawns. */
-    const val SHOP_KWEEBEC = "KWEEBEC_SHOP"
-    const val SHOP_TRORK = "TRORK_SHOP"
-
     const val TEAM_KWEEBEC = "Kweebecs"
     const val TEAM_TRORK = "Trorks"
+    const val TEAM_GOBLIN = "Goblins"
+    const val SHOP_ITEM = "SaveTheKweebecs_Store"
+    const val LEAF_SWORD = "SaveTheKweebecs_LeafSword"
+    const val LEAF_SHIELD = "SaveTheKweebecs_LeafShield"
+
+    fun isDefender(team: String?): Boolean = team == TEAM_TRORK || team == TEAM_GOBLIN
+    fun canPlace(team: String?, item: String?): Boolean = isDefender(team) && item == BARRICADE_BLOCK_ID
 
     // The only breakable block ids (see BlockGate): the cage bars, and
     // the fortification wall trorks place.
@@ -63,9 +67,9 @@ object WorldContract {
 
     /** Basic kit items each member receives on entering the instance (vanilla item ids).
      *  Kweebecs carry a pickaxe: the cage bars are the rescue path. */
-    const val KIT_KWEEBEC_ITEM = "Weapon_Spear_Tribal"
-    const val KIT_KWEEBEC_TOOL = "Tool_Pickaxe_Iron"
-    const val KIT_TRORK_ITEM = "Weapon_Club_Stone_Trork"
+    const val KIT_KWEEBEC_ITEM = "SaveTheKweebecs_LeafSpear"
+    const val KIT_KWEEBEC_TOOL = "Tool_Pickaxe_Crude"
+    const val KIT_TRORK_ITEM = "Weapon_Axe_Stone_Trork"
 
     /** Framework stat ids double as the coin ledger (player-scoped + total). */
     const val STAT_KILLS = "kills"

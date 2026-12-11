@@ -1,0 +1,29 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.SaveTheKweebecs_Store.name",
+    "Description": "server.items.SaveTheKweebecs_Store.description"
+  },
+  "Icon": "Icons/ItemsGenerated/SaveTheKweebecs_StoreGift.png",
+  "Model": "Items/SaveTheKweebecs/StoreGift.blockymodel",
+  "Texture": "Items/SaveTheKweebecs/StoreGift.png",
+  "PlayerAnimationsId": "Block",
+  "Quality": "Common",
+  "MaxStack": 1,
+  "Interactions": {
+    "Primary": "SaveTheKweebecs_OpenStore",
+    "Secondary": "SaveTheKweebecs_OpenStore"
+  },
+  "Scale": 0.5,
+  "IconProperties": {
+    "Scale": 0.6,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0.305,
+      -12
+    ]
+  }
+}

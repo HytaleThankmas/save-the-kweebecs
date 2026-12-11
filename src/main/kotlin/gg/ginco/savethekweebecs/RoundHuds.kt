@@ -7,14 +7,14 @@ import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder
 import com.hypixel.hytale.server.core.universe.PlayerRef
 import java.util.UUID
 
-class CountdownHud(playerRef: PlayerRef, private val kweebec: Boolean, private var shown: Int) :
+class CountdownHud(playerRef: PlayerRef, private val kweebec: Boolean, private var shown: Int, private val defenders: String = WorldContract.TEAM_TRORK) :
     CustomUIHud(playerRef, UUID.randomUUID().toString()) {
 
     override fun build(ui: UICommandBuilder) {
         ui.append("SaveTheKweebecs/CountdownHud.ui")
         ui.set("#CrestKweebecs.Visible", kweebec)
-        ui.set("#CrestTrorks.Visible", !kweebec)
-        ui.set("#TeamName.Text", if (kweebec) "YOU ARE A KWEEBEC" else "YOU ARE A TRORK")
+        ui.set("#CrestTrorks.Visible", !kweebec && defenders != WorldContract.TEAM_GOBLIN)
+        ui.set("#TeamName.Text", if (kweebec) "YOU ARE A KWEEBEC" else if (defenders == WorldContract.TEAM_GOBLIN) "YOU ARE A GOBLIN" else "YOU ARE A TRORK")
         ui.set("#TeamName.Style.TextColor", if (kweebec) "#B8F28A" else "#FF9A6B")
         ui.set("#TeamHint.Text", if (kweebec) "Free the caged kweebecs!" else "Keep the cages shut!")
         show(ui, shown)
@@ -73,14 +73,16 @@ class WinHud(
     private val kills: Int,
     private val rescues: Int,
     private val coins: Int,
+    private val defenders: String = WorldContract.TEAM_TRORK,
 ) : CustomUIHud(playerRef, UUID.randomUUID().toString()) {
 
     override fun build(ui: UICommandBuilder) {
         ui.append("SaveTheKweebecs/WinHud.ui")
         ui.set("#CrestKweebecs.Visible", kweebecsWon)
-        ui.set("#CrestTrorks.Visible", !kweebecsWon)
+        ui.set("#CrestTrorks.Visible", !kweebecsWon && defenders != WorldContract.TEAM_GOBLIN)
         ui.set("#TitleKweebecs.Visible", kweebecsWon)
-        ui.set("#TitleTrorks.Visible", !kweebecsWon)
+        ui.set("#TitleTrorks.Visible", !kweebecsWon && defenders != WorldContract.TEAM_GOBLIN)
+        ui.set("#TitleGoblins.Visible", !kweebecsWon && defenders == WorldContract.TEAM_GOBLIN)
         ui.set("#Reason.Text",
             if (kweebecsWon) "Every caged kweebec was rescued!" else "Time ran out with kweebecs still caged.")
         ui.set("#Kills.Text", kills.toString())

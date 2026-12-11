@@ -69,20 +69,20 @@ class HudBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-hud") 
                 val n = ceil(phase.seconds).toInt().coerceIn(1, CountdownHud.MAX)
                 forEachMember(ctx) { player, playerRef, kweebec ->
                     val hud = huds[playerRef.uuid] as? CountdownHud
-                    if (hud != null) hud.set(n) else swap(ctx, player, playerRef, CountdownHud(playerRef, kweebec, n))
+                    if (hud != null) hud.set(n) else swap(ctx, player, playerRef, CountdownHud(playerRef, kweebec, n, Rounds.get(ctx.world.name)?.defenders ?: WorldContract.TEAM_TRORK))
                 }
             }
             Phase.Kind.PLAYING -> {
-                val total = BlockGate.sitesOf(ctx.world.name).size
-                val left = BlockGate.remainingSites(ctx.world.name)
-                val secondsLeft = (WorldContract.ROUND_SECONDS - phase.seconds.toInt()).coerceAtLeast(0)
+                val total = Rounds.get(ctx.world.name)?.state?.snapshot()?.size ?: 0
+                val left = Rounds.get(ctx.world.name)?.state?.remaining() ?: 0
+                val secondsLeft = Rounds.get(ctx.world.name)?.state?.secondsLeft() ?: 0
                 forEachMember(ctx) { player, playerRef, kweebec ->
                     val current = huds[playerRef.uuid]
                     if (goTicks > 0 && current is CountdownHud) {
                         current.set(0)
                         return@forEachMember
                     }
-                    val state = GameHud.State(left, total, secondsLeft, Wallets.balance(playerRef.uuid))
+                    val state = GameHud.State(left, total, secondsLeft, Rounds.get(ctx.world.name)?.state?.balance(playerRef.uuid) ?: 0)
                     if (current is GameHud) current.set(state) else swap(ctx, player, playerRef, GameHud(playerRef, state))
                 }
             }
@@ -105,7 +105,8 @@ class HudBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-hud") 
             val stat = { id: String -> Stats.playerTotal(ctx.store, ctx.controllerRef, playerRef, id) }
             swap(ctx, player, playerRef, WinHud(
                 playerRef, kweebec, kweebecsWon,
-                stat(WorldContract.STAT_KILLS), stat(WorldContract.STAT_RESCUES), stat(WorldContract.STAT_COINS)))
+                stat(WorldContract.STAT_KILLS), stat(WorldContract.STAT_RESCUES), stat(WorldContract.STAT_COINS),
+                Rounds.get(ctx.world.name)?.defenders ?: WorldContract.TEAM_TRORK))
         }
     }
 

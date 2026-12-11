@@ -30,8 +30,8 @@ class ShopCommand :
         playerRef: PlayerRef,
         world: World,
     ) {
-        val coins = Wallets.balance(playerRef.uuid)
+        val coins = Rounds.get(world.name)?.takeIf { Rounds.member(store, it, player) }?.state?.balance(playerRef.uuid) ?: 0
         context.sendMessage(Message.raw(
-            "Coins: $coins — visit your team's shopkeeper to spend them."))
+            "Coins: $coins — hold your Team Store item and click to spend them."))
     }
 }
