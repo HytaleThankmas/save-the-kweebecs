@@ -99,6 +99,7 @@ class GameHud(
         ui.set("#Time.Style.TextColor", if (s.secondsLeft <= FINAL_SECONDS) "#FF6B5B" else "#FFFFFF")
         ui.set("#Coins.Text", s.coins.toString())
         ui.set("#CoinGain.Text", if (s.gain > 0) "+${s.gain}" else "")
+        ui.set("#CoinGain.Visible", s.gain > 0)
     }
 
     private companion object {

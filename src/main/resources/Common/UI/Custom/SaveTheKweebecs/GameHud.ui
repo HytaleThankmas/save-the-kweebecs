@@ -85,14 +85,15 @@ Group #Root {
         Background: (TexturePath: "../ThankmasKit/icon_coin.png");
       }
       Label #Coins {
-        Anchor: (Width: 40);
+        Anchor: (Width: 30);
         Style: (...@ValueStyle, TextColor: #FFE08A);
         Text: "0";
       }
       Label #CoinGain {
-        Anchor: (Width: 36);
+        Anchor: (Left: 4);
         Style: (...@ValueStyle, FontSize: 13, TextColor: #FFD54F);
         Text: "";
+        Visible: false;
       }
     }
   }
