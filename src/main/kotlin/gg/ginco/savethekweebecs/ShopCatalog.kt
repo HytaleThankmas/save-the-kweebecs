@@ -20,7 +20,7 @@ enum class ShopKind(val team: String, val title: String, val offers: List<ShopOf
         ShopOffer("Rune_Enrage", "Enrage Rune", "Deal 30% more attack damage for 8s, but take 20% more weapon and elemental damage.", 35),
         ShopOffer("Weapon_Shortbow_Crude", "Bow", "A Bow for Ranged combat", 25),
         ShopOffer("Weapon_Arrow_Crude", "Arrow Bundle", "Sixteen arrows for your bow.", 8, 16),
-        ShopOffer("Weapon_Battleaxe_Stone_Trork", "Battle Axe", "A heavy defender weapon.", 35),
+        ShopOffer(WorldContract.BATTLEAXE, "Battle Axe", "A heavy defender weapon.", 35),
         ShopOffer("Potion_Health_Small", "Small Potion", "Restore some health.", 10),
         ShopOffer("Potion_Health_Large", "Big Potion", "Restore more health.", 20),
         ShopOffer(WorldContract.BARRICADE_BLOCK_ID, "Blocks", "Four breakable fortification blocks.", 10, 4),

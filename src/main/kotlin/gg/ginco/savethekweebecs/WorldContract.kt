@@ -27,6 +27,7 @@ object WorldContract {
     const val SHOP_ITEM = "SaveTheKweebecs_Store"
     const val LEAF_SWORD = "SaveTheKweebecs_LeafSword"
     const val LEAF_SHIELD = "SaveTheKweebecs_LeafShield"
+    const val BATTLEAXE = "SaveTheKweebecs_Battleaxe"
 
     fun isDefender(team: String?): Boolean = team == TEAM_TRORK || team == TEAM_GOBLIN
     fun canPlace(team: String?, item: String?): Boolean = isDefender(team) && item == BARRICADE_BLOCK_ID
@@ -53,6 +54,12 @@ object WorldContract {
     const val BARRICADE_BLOCK_ID = "Wood_Village_Wall_Full"
 
     const val ROUND_SECONDS = 7 * 60
+    const val COUNTDOWN_SECONDS = 30
+    const val ENDING_SECONDS = 10
+    const val RESPAWN_SECONDS = 8
+
+    /** GameModeType asset a dying member enters in place until [RESPAWN_SECONDS] pass. */
+    const val DEATH_GAME_MODE_TYPE = "Spectator"
 
     /** The NPC role the caged kweebecs spawn with. Role builder ids are BARE
      *  FILENAMES of spawnable role assets under Server/NPC/Roles/…

@@ -65,8 +65,13 @@ class HudBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-hud") 
     private fun refresh(ctx: MinigameContext) {
         val phase = ctx.store.getComponent(ctx.controllerRef, Phase.componentType) ?: return
         when (phase.kind) {
+            Phase.Kind.WAITING -> forEachMember(ctx) { player, playerRef, _ ->
+                if (huds[playerRef.uuid] is CountdownHud) remove(ctx, player, playerRef)
+            }
             Phase.Kind.COUNTDOWN -> {
-                val n = ceil(phase.seconds).toInt().coerceIn(1, CountdownHud.MAX)
+                val seconds = ceil(phase.seconds).toInt()
+                if (seconds > CountdownHud.MAX) return
+                val n = seconds.coerceAtLeast(1)
                 forEachMember(ctx) { player, playerRef, kweebec ->
                     val hud = huds[playerRef.uuid] as? CountdownHud
                     if (hud != null) hud.set(n) else swap(ctx, player, playerRef, CountdownHud(playerRef, kweebec, n, Rounds.get(ctx.world.name)?.defenders ?: WorldContract.TEAM_TRORK))

@@ -37,8 +37,12 @@ class EconomyBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-ec
             session.state.earn(player.uuid, coins)
             Stats.addForPlayer(store, controllerRef, player, stat, 1)
             Stats.addForPlayer(store, controllerRef, player, WorldContract.STAT_COINS, coins)
-            player.sendMessage(
-                Message.raw("+$coins coins ($verb) — balance: ${session.state.balance(player.uuid)}"))
+            val teamColor = player.reference?.let { FxBehavior.teamColor(store, it) } ?: "#FFFFFF"
+            player.sendMessage(Message.join(
+                Message.raw("+$coins coins").color("#FFD54F").bold(true),
+                Message.raw(" ($verb)").color(teamColor),
+                Message.raw(". Balance: ${session.state.balance(player.uuid)}").color("#BDBDBD"),
+            ))
         }
     }
 }

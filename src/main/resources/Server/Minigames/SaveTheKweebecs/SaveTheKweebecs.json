@@ -12,8 +12,11 @@
     "save-the-kweebecs-economy",
     "save-the-kweebecs-round",
     "save-the-kweebecs-kits",
+    "save-the-kweebecs-respawn",
     "save-the-kweebecs-nameplates",
-    "save-the-kweebecs-hud"
+    "save-the-kweebecs-hud",
+    "save-the-kweebecs-appearance",
+    "save-the-kweebecs-fx"
   ],
   "Teams": [
     {
@@ -27,6 +30,6 @@
       "MaxPlayers": -1
     }
   ],
-  "MinPlayers": 10,
+  "MinPlayers": 6,
   "MaxPlayers": 20
 }

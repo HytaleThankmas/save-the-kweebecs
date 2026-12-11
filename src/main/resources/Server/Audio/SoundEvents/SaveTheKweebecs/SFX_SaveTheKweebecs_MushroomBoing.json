@@ -1,0 +1,16 @@
+{
+  "Parent": "SFX_Attn_Moderate",
+  "AudioCategory": "AudioCat_SFX",
+  "Layers": [
+    {
+      "Files": [
+        "Sounds/SaveTheKweebecs/MushroomBoing.ogg"
+      ],
+      "RandomSettings": {
+        "MinPitch": -1,
+        "MaxPitch": 1
+      }
+    }
+  ],
+  "Volume": -2
+}

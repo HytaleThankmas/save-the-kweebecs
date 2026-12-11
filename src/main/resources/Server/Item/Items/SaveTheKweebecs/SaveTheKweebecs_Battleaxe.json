@@ -1,0 +1,13 @@
+{
+  "Parent": "Weapon_Battleaxe_Stone_Trork",
+  "TranslationProperties": {
+    "Name": "server.items.SaveTheKweebecs_Battleaxe.name",
+    "Description": "server.items.SaveTheKweebecs_Battleaxe.description"
+  },
+  "Recipe": null,
+  "Interactions": {
+    "Primary": "SaveTheKweebecs_BattleaxeAttack",
+    "Secondary": "Root_Weapon_Battleaxe_Secondary_Guard",
+    "Ability1": "Root_Weapon_Battleaxe_Signature_Whirlwind"
+  }
+}

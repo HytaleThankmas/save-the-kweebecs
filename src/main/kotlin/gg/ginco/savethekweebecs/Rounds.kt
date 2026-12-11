@@ -45,11 +45,23 @@ object Rounds {
         if (!current(store, session) || session.reported ||
             store.getComponent(session.controller, Phase.componentType)?.kind != Phase.Kind.PLAYING) return
         session.reported = true
-        val reason = if (result == RoundState.Result.KWEEBECS) EndReason.WIN_CONDITION else EndReason.TIMEOUT
+        // HudBehavior reads the winner from the reason, so forfeits reuse the objective reasons.
+        val reason = when (result) {
+            RoundState.Result.KWEEBECS -> EndReason.WIN_CONDITION
+            RoundState.Result.TRORKS -> EndReason.TIMEOUT
+            RoundState.Result.ABANDONED -> EndReason.ALL_LEFT
+        }
         // Commit the result before optional player-facing work.
-        Phases.set(store, session.controller, Phase.ending(reason))
-        PlayerSet(store, session.controller).sendMessage(Message.raw(
-            if (result == RoundState.Result.KWEEBECS) "Every kweebec is rescued — Kweebecs win!"
-            else "Time is up with kweebecs still caged — ${session.defenders} win!"))
+        Phases.set(store, session.controller, Phase.ending(reason, WorldContract.ENDING_SECONDS.toFloat()))
+        val forfeited = session.state.forfeited
+        PlayerSet(store, session.controller).sendMessage(Message.raw(when (result) {
+            RoundState.Result.KWEEBECS ->
+                if (forfeited) "The ${session.defenders} team is empty, so the Kweebecs win!"
+                else "Every kweebec is rescued — Kweebecs win!"
+            RoundState.Result.TRORKS ->
+                if (forfeited) "The Kweebecs team is empty, so the ${session.defenders} win!"
+                else "Time is up with kweebecs still caged — ${session.defenders} win!"
+            RoundState.Result.ABANDONED -> "Every player has left, so the round is over."
+        }))
     }
 }

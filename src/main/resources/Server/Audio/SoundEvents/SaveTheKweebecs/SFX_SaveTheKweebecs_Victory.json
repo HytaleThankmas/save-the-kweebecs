@@ -1,0 +1,22 @@
+{
+  "AudioCategory": "AudioCat_SFX",
+  "Layers": [
+    {
+      "Files": [
+        "Sounds/SaveTheKweebecs/Victory.ogg"
+      ]
+    }
+  ],
+  "Volume": 0,
+  "PreventSoundInterruption": true,
+  "DuckingRules": [
+    {
+      "TargetCategory": "AudioCat_Music",
+      "DuckingVolumeDb": -9,
+      "AttackMs": 200,
+      "ReleaseMs": 1500,
+      "Curve": "SCurve",
+      "ReleaseCurve": "SCurve"
+    }
+  ]
+}

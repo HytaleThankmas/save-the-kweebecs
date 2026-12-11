@@ -2,7 +2,7 @@ package gg.ginco.savethekweebecs
 
 import com.hypixel.hytale.component.Ref
 import com.hypixel.hytale.component.Store
-import com.hypixel.hytale.server.core.Message
+import com.hypixel.hytale.protocol.Color
 import com.hypixel.hytale.server.core.entity.nameplate.Nameplate
 import com.hypixel.hytale.server.core.universe.PlayerRef
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore
@@ -52,25 +52,25 @@ class NameplateBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-
         val team = teamRef?.takeIf { it.isValid() }
             ?.let { store.getComponent(it, TeamData.componentType) }
         if (team == null) {
-            setNameplate(store, player, playerRef.username)
+            setNameplate(store, player, playerRef.username, null)
             return
         }
-        val color = "#%06X".format(team.color and 0xFFFFFF)
-        val text = Message.raw("[${team.name}] ${playerRef.username}").color(color).ansiMessage
-        setNameplate(store, player, text)
+        val color = Color((team.color shr 16).toByte(), (team.color shr 8).toByte(), team.color.toByte())
+        setNameplate(store, player, "[${team.name}] ${playerRef.username}", color)
     }
 
     private fun clear(store: Store<EntityStore>, player: Ref<EntityStore>) {
         val playerRef = store.getComponent(player, PlayerRef.getComponentType()) ?: return
-        setNameplate(store, player, playerRef.username)
+        setNameplate(store, player, playerRef.username, null)
     }
 
-    private fun setNameplate(store: Store<EntityStore>, player: Ref<EntityStore>, text: String) {
+    private fun setNameplate(store: Store<EntityStore>, player: Ref<EntityStore>, text: String, color: Color?) {
         val nameplate = store.getComponent(player, Nameplate.getComponentType())
         if (nameplate == null) {
-            store.addComponent(player, Nameplate.getComponentType(), Nameplate(text))
+            store.addComponent(player, Nameplate.getComponentType(), Nameplate(text).apply { setColor(color) })
         } else {
             nameplate.setText(text)
+            nameplate.setColor(color)
         }
     }
 }

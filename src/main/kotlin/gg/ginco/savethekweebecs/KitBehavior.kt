@@ -35,6 +35,9 @@ class KitBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-kits")
         val death = MutableDeathConfig(worldConfig.deathConfigOverride ?: ctx.world.deathConfig)
         death.respawnController = TeamRespawnController()
         death.itemsLossMode = DeathConfig.ItemsLossMode.NONE
+        // Vanilla revives a dying player in place into this type instead of opening the respawn page.
+        // RespawnBehavior runs the delayed respawn from there.
+        death.gameModeTypeOnDeath = WorldContract.DEATH_GAME_MODE_TYPE
         worldConfig.deathConfigOverride = death
         ctx.world.resendGameplayConfig()
 

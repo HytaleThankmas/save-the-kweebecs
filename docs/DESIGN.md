@@ -24,19 +24,47 @@ messages that explain the playtest reason.
   timer runs out (`Phase.ending(WIN_CONDITION)`).
 - **Trorks win** when the timer expires with any kweebec still unrescued
   (`Phase.ending(TIMEOUT)`).
-- The winner is announced to the instance in chat; Ending is a short
-  teardown window (no results board yet).
+- **A team that empties ends the round.** Once a team that had players
+  has none connected (left or disconnected), the other team wins at once.
+  If everyone is gone the round ends with `ALL_LEFT`.
+- The winner is announced in chat and on the win screen. Ending lasts
+  10 seconds (`WorldContract.ENDING_SECONDS`) with fireworks over the
+  winners; there is no results board yet.
 - Caged kweebecs are **unkillable** (damage shielded) — the rescue is the
   click, not a kill.
-- Players **respawn** (eliminations feed the economy but never end the
-  round early — revisit only if playtest disagrees).
+- Players **respawn** after 8 seconds (`WorldContract.RESPAWN_SECONDS`).
+  A dying member spectates in place (the world's death game mode is
+  `Spectator`) under a "Respawning in N" title, then returns to a team
+  spawn with full health. Eliminations feed the economy but never end the
+  round on their own.
+
+## Round flow
+
+- The round auto-starts at 6 players (`MinPlayers`), up to 20.
+- The countdown lasts 30 seconds (`WorldContract.COUNTDOWN_SECONDS`) and
+  returns to waiting if the connected headcount drops below `MinPlayers`.
+- The round lasts 7 minutes (`WorldContract.ROUND_SECONDS`).
+
+## Presentation
+
+- Every member is dressed as their faction for the round: a random
+  Kweebec sapling look at 1.2x scale (still smaller than the defenders), a
+  random Trork, or a random Goblin. Their own skin returns when they leave
+  or the instance ends.
+- Nameplates read `[Team] Name` in the team colour.
+- The original Save the Kweebecs theme loops through the round. Kills,
+  rescues and victory use the original sound effects; the last seconds of
+  the countdown tick.
+- Titles mark the round start (per team), each kill (for the killer) and
+  the result (victory or defeat).
+- Each rescue puffs leaves at the prisoner and makes every remaining
+  prisoner glow for 5 seconds.
 
 ## Kits
 
 - Members receive their team's **basic kit** the moment they join the
   instance (and again on reconnect — a disconnect destroys the entity and
-  its inventory): Kweebecs a tribal spear, Trorks a stone trork club
-  (`WorldContract` kit ids). Joining replaces whatever the player carried in.
+  its inventory). The starting gear per team is listed under Economy. Joining replaces whatever the player carried in.
 - **Items are never dropped on death**: the instance world's death config
   is pinned to `ItemsLossMode.NONE` at activation, so kits persist across
   respawns — the economy, not item loss, is the death consequence.
@@ -50,15 +78,19 @@ messages that explain the playtest reason.
   survival).
 - Coins live in the instance stats (`kills`, `rescues`, `coins` per
   player — the ledger) mirrored into an in-memory wallet for fast reads;
-  `/shop` shows the balance, the shopkeeper NPCs spend from the wallet.
-- Each team has an in-world **shopkeeper NPC** at every `KWEEBEC_SHOP` /
-  `TRORK_SHOP` point. Clicking one opens the coin shop page; the other
-  team's shopkeeper refuses the click.
+  `/shop` shows the balance, the shop page spends from the wallet.
+- Every member carries a **Team Store Gift** in hotbar slot 9. Using it
+  opens their team's shop page.
+- Upgrades are **permanent** for the round: purchases survive respawns.
+- **One rune is active at a time.** A bought rune is equipped
+  automatically; buying a different rune replaces the equipped one, so
+  swapping back means buying the old rune again.
 
-| Team | Shop |
-|---|---|
-| Kweebecs | pickaxes, spears, health potions |
-| Trorks | trork weapons, bombs, potions |
+| Team | Starts with | Shop |
+|---|---|---|
+| Kweebecs | Leaf Spear, crude pickaxe | runes, upgraded pickaxe, Leaf Sword, Kweebec Shield, small and big potions |
+| Trorks | stone axe, throwable rubble | runes, bow, arrow bundles, battle axe, small and big potions, barricade blocks |
+| Goblins | scrap club | runes, bombs, scrap shield, scrap sword, rocket boots |
 
 - Trork-placed **fortification blocks** are the **only breakable blocks on
   the map**, alongside the cage bars. All world blocks (the fort shell,
@@ -89,12 +121,13 @@ console than silent wrong-plugin-on-wrong-map behavior).
   Ending → Cleanup); the round clock starts at the Countdown→Playing
   transition (`PhaseChangedEvent`), and both win paths end the round via
   `Phases.set` + `Phase.ending(reason)`.
-- Behaviors (`save-the-kweebecs-cages`, `save-the-kweebecs-economy`,
-  `save-the-kweebecs-round`, `save-the-kweebecs-kits`,
-  `save-the-kweebecs-shops`) + ECS gate systems (block
-  damage/break/place, rescue click, shop click, kill coins, kweebec
-  shield — see `BlockGate.kt` and `ShopGate.kt`) registered once at plugin
-  setup, active only in gated instance worlds.
+- Behaviors (`save-the-kweebecs-cages`, `-economy`, `-round`, `-kits`,
+  `-respawn`, `-nameplates`, `-hud`, `-appearance`, `-fx`) and ECS gate
+  systems (block damage/break/place, rescue click, kill coins, kweebec
+  shield, team damage; see `BlockGate.kt`, `RescueGate.kt` and
+  `CombatGates.kt`) are registered once at plugin setup and active only in
+  gated instance worlds. The shop opens from the store item
+  (`OpenStoreInteraction`).
 - Coins: `InstanceStats` counters (per-player `kills`/`rescues`/`coins` +
   instance totals) with the wallet as the fast read layer.
 

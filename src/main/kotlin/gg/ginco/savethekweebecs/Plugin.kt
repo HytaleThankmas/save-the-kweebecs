@@ -18,8 +18,13 @@ class Plugin(init: JavaPluginInit) : JavaPlugin(init) {
         GameBehaviors.register("save-the-kweebecs-economy") { ctx -> EconomyBehavior(ctx) }
         GameBehaviors.register("save-the-kweebecs-round") { ctx -> RoundBehavior(ctx) }
         GameBehaviors.register("save-the-kweebecs-kits") { ctx -> KitBehavior(ctx) }
+        GameBehaviors.register("save-the-kweebecs-respawn") { ctx -> RespawnBehavior(ctx) }
         GameBehaviors.register("save-the-kweebecs-nameplates") { ctx -> NameplateBehavior(ctx) }
         GameBehaviors.register("save-the-kweebecs-hud") { ctx -> HudBehavior(ctx) }
+        GameBehaviors.register("save-the-kweebecs-appearance") { ctx -> AppearanceBehavior(ctx) }
+        eventRegistry.registerGlobal(com.hypixel.hytale.server.core.event.events.player.AddPlayerToWorldEvent::class.java,
+            AppearanceBehavior::restoreOnWorldChange)
+        GameBehaviors.register("save-the-kweebecs-fx") { ctx -> FxBehavior(ctx) }
         // Round-critical ECS gates — see BlockGate.
         entityStoreRegistry.registerSystem(BlockGate.DamageGate())
         entityStoreRegistry.registerSystem(BlockGate.BreakGate())

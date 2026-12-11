@@ -62,7 +62,8 @@ class CageBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-cages
                 com.hypixel.hytale.logger.HytaleLogger.forEnclosingClass().atSevere().withCause(failure)
                     .log("Prisoner initialization failed; aborting round")
                 gg.ginco.minigame.util.Phases.set(ctx.store, ctx.controllerRef,
-                    gg.ginco.minigame.component.Phase.ending(gg.ginco.minigame.component.EndReason.FORCED))
+                    gg.ginco.minigame.component.Phase.ending(gg.ginco.minigame.component.EndReason.FORCED,
+                        WorldContract.ENDING_SECONDS.toFloat()))
             }
         }
     }
