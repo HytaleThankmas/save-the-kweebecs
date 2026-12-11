@@ -50,6 +50,9 @@
     "Type": "Hytale"
   },
   "Plugin": {
+    "WorldEvents": {
+      "EnableWorldEvents": false
+    },
     "Instance": {
       "RemovalConditions": [
         {

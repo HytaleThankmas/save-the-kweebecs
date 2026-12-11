@@ -45,6 +45,8 @@ hytale {
     depends("Hytale:Instances", "*")
     depends("Hytale:TriggerVolumes", "*")
     depends("Hytale:Points", "*")
+    // Round worlds switch off world events such as goblin breaches.
+    optDepends("Hytale:WorldEvents", "*")
     // GamesUI starts rounds through its GameStartEvent. Optional: the event is
     // resolved by name at start(), so the build never links against GamesUI.
     optDepends("Melodic:ThankmasGames", "*")

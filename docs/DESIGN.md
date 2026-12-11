@@ -41,9 +41,9 @@ A map missing from the table plays with Trorks on `SPAWN_TRORKS`.
 - **A team that empties ends the round.** Once a team that had players
   has none connected (left or disconnected), the other team wins at once.
   If everyone is gone the round ends with `ALL_LEFT`.
-- The winner is announced in chat and on the win screen, which shows the
-  winning faction's vanilla Memories category icon (`Faction.memory`) as
-  its crest. Ending lasts
+- The winner is announced in chat and on the win card (see HUD and shop
+  below), which shows the winning faction's vanilla Memories category icon
+  (`Faction.memory`) as its crest. Ending lasts
   10 seconds (`WorldContract.ENDING_SECONDS`) with fireworks over the
   winners; there is no results board yet.
 - Caged kweebecs are **unkillable** (damage shielded) — the rescue is the
@@ -115,6 +115,39 @@ A map missing from the table plays with Trorks on `SPAWN_TRORKS`.
 - Defenders see a green "Kweebec" label above every caged prisoner, through
   walls, from the countdown until the round ends. Kweebecs do not.
 
+### HUD and shop
+
+The round HUDs (`RoundHuds.kt`, driven by `HudBehavior`) are small,
+translucent and anchored to the screen edges and centre, so they scale with
+the client's 1080 reference height at any resolution. They keep clear of the
+vanilla compass (top centre, down to 46 px with a marker name) and of the
+Major event titles (89 to 311 px), which announce the round start and the
+result. Team colours are `#7CB342` for the Kweebecs and `Faction.color` for
+the defenders. Text uses a lighter tint of the same colour.
+
+- **Countdown** (last 10 seconds of preparing): a stack centred at 318 px
+  with a "Round starts in" caption, the number (96 px tall art, "Go!" at 0
+  for a second) and a 30 px chip with a team colour bar, the player's own
+  faction crest, "You are a Kweebec" (or the defender) and a one line hint.
+- **Round strip** (playing): one 28 px bar centred at 50 px, under the
+  compass. It shows the player's team name with a colour bar, the kweebecs
+  still caged as `left/total` with one pip per cage (green saved, gold
+  broken open, grey caged, up to 12 pips, more cages show the count alone),
+  the round timer (red for the last 30 seconds) and the coin balance with a
+  gold `+N` beside it for 3 seconds after a gain.
+- **Win card** (ending): an 88 px card centred at 318 px with a winner
+  colour bar, the 64 px crest, "<Winner> win!", the reason, and one row of
+  the player's kills, kweebecs freed (Kweebecs only) and coins earned. The
+  rest of the screen stays clear for the 10 second ending.
+- **Shop** (`ShopPage`): a 648 px wide dialog that sizes itself to the
+  offers, with the balance and a hint on top, then Gear and Runes sections
+  of 298 x 58 cards, two per row (eight offers fit in four rows without
+  scrolling). A card shows the item, its quantity, name, a two line
+  description and the price in gold, red when unaffordable. Unaffordable
+  cards and equipped runes are dimmed and cannot be clicked. An equipped
+  rune's card turns green and reads EQUIPPED. The close button or Escape
+  closes it.
+
 ## Kits
 
 - Members receive their team's **basic kit** the moment they join the
@@ -144,7 +177,10 @@ A map missing from the table plays with Trorks on `SPAWN_TRORKS`.
 - The **Scrap Flamethrower** is the vanilla one without its `PlaceFluid`
   fire on block hits (`SaveTheKweebecs_FlamethrowerBurn`). Vanilla fire hurts
   anyone standing in it, teammates included, and spreads to flammable
-  blocks.
+  blocks. Each burst costs 8 Mana (`SaveTheKweebecs_FlamethrowerFuel`). A
+  full 100 Mana pool regenerates 1 point every 0.3s, so the flamethrower
+  fires about 6 seconds from full and refills in 30. The Goblin runes
+  draw on the same pool (Fireball 30, Poison Imbue 40).
 - **Spears are never lost.** The Leaf Spear and the Bone Spear share
   `SaveTheKweebecs_SpearAttack`: a quick click stabs, holding for 0.85s
   throws. The throw (`SaveTheKweebecs_SpearThrow`) keeps the spear in hand
@@ -264,7 +300,7 @@ the same as the average attacker's rescues buy. Kills fund the rest on both
 sides. When the attackers win early the round stops paying early too: a win
 at 5 minutes leaves the defenders 10 of their 13 paydays.
 
-Paydays show as a "+N COINS" flash under the HUD coin counter for 3 seconds
+Paydays show as a gold "+N" beside the HUD coin counter for 3 seconds
 instead of a chat line (kills and rescues flash there too, next to their
 chat line). When play starts, defenders get one chat line saying they are
 paid every 30 seconds.

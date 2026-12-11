@@ -9,9 +9,8 @@ import java.util.UUID
 import kotlin.math.ceil
 
 /**
- * Round HUDs: start countdown, in-round bar (kweebecs left, time left, coins)
- * and the winner screen. , refreshed once a second from the
- * phase clock.
+ * Round HUDs: start countdown, in-round strip (team, kweebecs left, time left,
+ * coins) and the winner card, refreshed once a second from the phase clock.
  */
 class HudBehavior : GameBehavior("save-the-kweebecs-hud") {
 
@@ -71,18 +70,19 @@ class HudBehavior : GameBehavior("save-the-kweebecs-hud") {
                 }
             }
             Phase.Kind.PLAYING -> {
-                val total = Rounds.get(ctx.world.name)?.state?.snapshot()?.size ?: 0
-                val left = Rounds.get(ctx.world.name)?.state?.remaining() ?: 0
-                val secondsLeft = Rounds.get(ctx.world.name)?.state?.secondsLeft() ?: 0
+                val session = Rounds.get(ctx.world.name)
+                val cages = session?.state?.snapshot()?.values?.toList().orEmpty()
+                val secondsLeft = session?.state?.secondsLeft() ?: 0
+                val defenders = session?.defenders ?: WorldContract.TEAM_TRORK
                 forEachMember(ctx) { player, playerRef, kweebec ->
                     val current = huds[playerRef.uuid]
                     if (goTicks > 0 && current is CountdownHud) {
                         current.set(0)
                         return@forEachMember
                     }
-                    val coins = Rounds.get(ctx.world.name)?.state?.balance(playerRef.uuid) ?: 0
-                    val state = GameHud.State(left, total, secondsLeft, coins, gain(playerRef.uuid, coins))
-                    if (current is GameHud) current.set(state) else swap(ctx, player, playerRef, GameHud(playerRef, state))
+                    val coins = session?.state?.balance(playerRef.uuid) ?: 0
+                    val state = GameHud.State(cages, secondsLeft, coins, gain(playerRef.uuid, coins))
+                    if (current is GameHud) current.set(state) else swap(ctx, player, playerRef, GameHud(playerRef, kweebec, defenders, state))
                 }
             }
             else -> {}

@@ -1,63 +1,78 @@
 $C = "../Common.ui";
 
-Group {
-    Anchor: (Full: 0);
-    LayoutMode: CenterMiddle;
+@SectionStyle = LabelStyle(FontSize: 12, TextColor: #c8d5e3, RenderBold: true, RenderUppercase: true, LetterSpacing: 2, VerticalAlignment: Center);
 
-    $C.@DecoratedContainer {
-        Anchor: (Width: 920, Height: 620);
-        #CloseButton {
-            Visible: true;
-        }
+// The container has no height: the Middle layout sizes it to the offers, two cards per row.
+$C.@PageOverlay {
+  LayoutMode: Middle;
 
-        #Title {
-            Label #ShopTitle {
-                Style: (...$C.@TitleStyle, HorizontalAlignment: Center);
-                Padding: (Horizontal: 19);
-                Text: "Team Store";
-            }
-        }
+  $C.@DecoratedContainer {
+    Anchor: (Width: 648);
 
-        #Content {
-            LayoutMode: Top;
-            Padding: (Horizontal: 16, Vertical: 12);
-
-            Label #PlayerBalance {
-                Anchor: (Height: 30);
-                Style: (FontSize: 18, TextColor: #f0c040, RenderBold: true, VerticalAlignment: Center);
-                Padding: (Left: 8);
-                Text: "0 Coins";
-            }
-            Group { Anchor: (Height: 10); }
-            Label {
-                Anchor: (Height: 26);
-                Padding: (Left: 8);
-                Style: (FontSize: 14, TextColor: #c8d5e3, RenderBold: true, LetterSpacing: 2, VerticalAlignment: Center);
-                Text: "EQUIPMENT";
-            }
-            Group #EquipmentGrid {
-                Anchor: (Height: 288);
-                LayoutMode: Top;
-            }
-            Group { Anchor: (Height: 12); }
-            Label {
-                Anchor: (Height: 26);
-                Padding: (Left: 8);
-                Style: (FontSize: 14, TextColor: #B8F28A, RenderBold: true, LetterSpacing: 2, VerticalAlignment: Center);
-                Text: "UPGRADES";
-            }
-            Group #UpgradesGrid {
-                Anchor: (Height: 96);
-                LayoutMode: Top;
-            }
-            Label {
-                Anchor: (Height: 30);
-                Padding: (Left: 8);
-                Style: (FontSize: 12, TextColor: #8a9aaa, VerticalAlignment: Center);
-                Text: "Click an item to buy. Rune upgrades equip automatically.";
-            }
-        }
+    #CloseButton {
+      Visible: true;
     }
+
+    #Title {
+      Label #ShopTitle {
+        Style: (...$C.@TitleStyle, HorizontalAlignment: Center);
+        Padding: (Horizontal: 19);
+        Text: "Team Store";
+      }
+    }
+
+    #Content {
+      LayoutMode: Top;
+      Padding: (Horizontal: 17, Top: 10, Bottom: 14);
+
+      Group {
+        Anchor: (Height: 26);
+        LayoutMode: Left;
+        Padding: (Horizontal: 3);
+
+        Group {
+          Anchor: (Width: 18, Height: 18, Right: 6);
+          Background: (TexturePath: "../ThankmasKit/icon_coin.png");
+        }
+        Label #PlayerBalance {
+          Style: (FontSize: 17, TextColor: #f0c040, RenderBold: true, VerticalAlignment: Center);
+          Text: "0";
+        }
+        Label {
+          Anchor: (Left: 5);
+          Style: (FontSize: 11, TextColor: #8a9aaa, RenderBold: true, RenderUppercase: true, LetterSpacing: 1, VerticalAlignment: Center);
+          Text: "coins";
+        }
+        Group {
+          FlexWeight: 1;
+        }
+        Label {
+          Style: (FontSize: 12, TextColor: #8a9aaa, VerticalAlignment: Center);
+          Text: "Click to buy. Runes equip automatically.";
+        }
+      }
+
+      Label #GearHeader {
+        Anchor: (Height: 22, Top: 6);
+        Padding: (Left: 3);
+        Style: @SectionStyle;
+        Text: "Gear";
+      }
+      Group #GearGrid {
+        LayoutMode: LeftWrap;
+      }
+
+      Label #RunesHeader {
+        Anchor: (Height: 22, Top: 6);
+        Padding: (Left: 3);
+        Style: (...@SectionStyle, TextColor: #B8F28A);
+        Text: "Runes";
+      }
+      Group #RunesGrid {
+        LayoutMode: LeftWrap;
+      }
+    }
+  }
 }
 
-$C.@BackButton { }
+$C.@BackButton {}

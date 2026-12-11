@@ -1,0 +1,19 @@
+{
+  "Type": "StatsCondition",
+  "Costs": {
+    "Mana": 8
+  },
+  "Next": {
+    "Type": "Serial",
+    "Interactions": [
+      {
+        "Type": "ChangeStat",
+        "StatModifiers": {
+          "Mana": -8
+        }
+      },
+      "SaveTheKweebecs_FlamethrowerBurn"
+    ]
+  },
+  "Failed": "Staff_Cast_Fail"
+}

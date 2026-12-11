@@ -1,54 +1,98 @@
+// Slim strip centred under the vanilla compass, which with a focused marker name reaches Top 46.
+@BarTop = 50;
+@BarHeight = 28;
+
+@ValueStyle = LabelStyle(FontSize: 16, TextColor: #ffffff, RenderBold: true, VerticalAlignment: Center);
+@CaptionStyle = LabelStyle(FontSize: 11, TextColor: #8fa0b3, RenderBold: true, RenderUppercase: true, LetterSpacing: 1, VerticalAlignment: Center);
+
+@Separator = Group {
+  Anchor: (Width: 1, Height: 14, Horizontal: 10);
+  Background: #ffffff(0.18);
+};
+
+@Pip = Group {
+  Anchor: (Width: 6, Height: 12, Right: 3);
+  Background: #5b6573;
+  Visible: false;
+};
+
 Group #Root {
   Anchor: (Full: 0);
-  LayoutMode: CenterMiddle;
 
-  Group #Stage {
-    Anchor: (Width: 1920, Height: 1080);
+  Group {
+    Anchor: (Top: @BarTop, Height: @BarHeight);
+    LayoutMode: Center;
 
     Group #Bar {
-      Anchor: (Top: 52, Left: 640, Width: 640, Height: 92);
-      Background: PatchStyle(TexturePath: "../ThankmasKit/panel_dialog.png", Border: 30);
-      Group #KweebecsIcon {
-        Anchor: (Top: 25, Left: 14, Width: 56, Height: 42);
-        Background: (TexturePath: "../ThankmasStk/emblem_kweebecs.png");
+      LayoutMode: Left;
+      Padding: (Horizontal: 10);
+      Background: #0b1016(0.6);
+
+      Group #TeamAccent {
+        Anchor: (Width: 3, Height: 16, Right: 7);
+        Background: #7CB342;
+      }
+      Label #TeamName {
+        Style: (...@CaptionStyle, FontSize: 12, TextColor: #B0D18E);
+        Text: "Kweebecs";
+      }
+
+      @Separator {}
+
+      Group {
+        Anchor: (Width: 18, Height: 18, Right: 6);
+        Background: (TexturePath: "../ThankmasKit/icon_kweebec.png");
       }
       Label #Kweebecs {
-        Anchor: (Top: 10, Left: 78, Width: 130, Height: 44);
-        Style: (FontSize: 30, TextColor: #FFFFFF, RenderBold: true, HorizontalAlignment: Start, VerticalAlignment: Center);
-        Text: "";
+        Style: @ValueStyle;
+        Text: "0/0";
       }
-      Label #KweebecsCaption {
-        Anchor: (Top: 52, Left: 78, Width: 130, Height: 24);
-        Style: (FontSize: 12, TextColor: #9FB0C4, RenderBold: true, LetterSpacing: 2, HorizontalAlignment: Start, VerticalAlignment: Center);
-        Text: "KWEEBECS LEFT";
+      Label {
+        Anchor: (Left: 5);
+        Style: @CaptionStyle;
+        Text: "left";
       }
-      Group #TimeIcon {
-        Anchor: (Top: 24, Left: 236, Width: 44, Height: 44);
-        Background: (TexturePath: "../ThankmasKit/icon_clock.png");
+      Group #Pips {
+        LayoutMode: Left;
+        Anchor: (Left: 8);
+
+        @Pip #Pip1 {}
+        @Pip #Pip2 {}
+        @Pip #Pip3 {}
+        @Pip #Pip4 {}
+        @Pip #Pip5 {}
+        @Pip #Pip6 {}
+        @Pip #Pip7 {}
+        @Pip #Pip8 {}
+        @Pip #Pip9 {}
+        @Pip #Pip10 {}
+        @Pip #Pip11 {}
+        @Pip #Pip12 {}
       }
+
+      @Separator {}
+
       Label #Time {
-        Anchor: (Top: 10, Left: 292, Width: 130, Height: 44);
-        Style: (FontSize: 30, TextColor: #FFE08A, RenderBold: true, HorizontalAlignment: Start, VerticalAlignment: Center);
-        Text: "";
+        Anchor: (Width: 48);
+        Style: (...@ValueStyle, FontSize: 18, HorizontalAlignment: Center);
+        Text: "0:00";
       }
-      Label #TimeCaption {
-        Anchor: (Top: 52, Left: 292, Width: 130, Height: 24);
-        Style: (FontSize: 12, TextColor: #9FB0C4, RenderBold: true, LetterSpacing: 2, HorizontalAlignment: Start, VerticalAlignment: Center);
-        Text: "TIME LEFT";
-      }
-      Group #CoinsIcon {
-        Anchor: (Top: 24, Left: 450, Width: 44, Height: 44);
+
+      @Separator {}
+
+      Group {
+        Anchor: (Width: 18, Height: 18, Right: 6);
         Background: (TexturePath: "../ThankmasKit/icon_coin.png");
       }
       Label #Coins {
-        Anchor: (Top: 10, Left: 506, Width: 130, Height: 44);
-        Style: (FontSize: 30, TextColor: #FFE08A, RenderBold: true, HorizontalAlignment: Start, VerticalAlignment: Center);
-        Text: "";
+        Anchor: (Width: 40);
+        Style: (...@ValueStyle, TextColor: #FFE08A);
+        Text: "0";
       }
-      Label #CoinsCaption {
-        Anchor: (Top: 52, Left: 506, Width: 130, Height: 24);
-        Style: (FontSize: 12, TextColor: #9FB0C4, RenderBold: true, LetterSpacing: 2, HorizontalAlignment: Start, VerticalAlignment: Center);
-        Text: "COINS";
+      Label #CoinGain {
+        Anchor: (Width: 36);
+        Style: (...@ValueStyle, FontSize: 13, TextColor: #FFD54F);
+        Text: "";
       }
     }
   }

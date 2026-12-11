@@ -1,7 +1,0 @@
-Group {
-    Anchor: (Width: 888, Height: 96);
-    Group #Cells {
-        Anchor: (Full: 0);
-        LayoutMode: Left;
-    }
-}

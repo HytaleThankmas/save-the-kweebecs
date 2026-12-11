@@ -1,5 +1,7 @@
 package gg.ginco.savethekweebecs
 
+import com.hypixel.hytale.builtin.adventure.worldevents.WorldEventsPlugin
+import com.hypixel.hytale.builtin.adventure.worldevents.WorldEventsWorldConfig
 import com.hypixel.hytale.server.core.Message
 import kotlin.math.ceil
 
@@ -12,6 +14,12 @@ class RoundBehavior : GameBehavior("save-the-kweebecs-round") {
     override fun onActivate(ctx: RoundContext) {
         // The instance is discarded after the round, so the provider is never restored.
         ctx.world.worldMapManager.markerProviders.remove(DEATH_MARKER_PROVIDER)
+        // World events include goblin breaches, which would spawn hostile goblins mid-round.
+        val worldEvents = WorldEventsWorldConfig.getOrCreate(ctx.world.worldConfig)
+        if (worldEvents.isEnableWorldEvents && WorldEventsPlugin.get() != null) {
+            worldEvents.setEnableWorldEvents(false)
+            WorldEventsPlugin.stopAllWorldEvents(ctx.world)
+        }
         ctx.onEvent<PhaseChangedEvent> { e ->
             if (e.new != Phase.Kind.PLAYING && e.new != Phase.Kind.PREPARING) return@onEvent
             val session = Rounds.get(ctx.world.name)
