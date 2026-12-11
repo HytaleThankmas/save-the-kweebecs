@@ -76,7 +76,7 @@ object WorldContract {
      *  Kweebecs carry a pickaxe: the cage bars are the rescue path. */
     const val KIT_KWEEBEC_ITEM = "SaveTheKweebecs_LeafSpear"
     const val KIT_KWEEBEC_TOOL = "Tool_Pickaxe_Crude"
-    const val KIT_TRORK_ITEM = "Weapon_Axe_Stone_Trork"
+    const val KIT_TRORK_BOW = "Weapon_Shortbow_Crude"
 
     /** Framework stat ids double as the coin ledger (player-scoped + total). */
     const val STAT_KILLS = "kills"
