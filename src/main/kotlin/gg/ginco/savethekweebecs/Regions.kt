@@ -58,9 +58,6 @@ object Regions {
         return out
     }
 
-    /** The per-team spawn tag: "Kweebecs" becomes `SPAWN_KWEEBECS`. */
-    fun spawnTypeFor(teamName: String): String = "SPAWN_" + teamName.uppercase()
-
     /** The builtin persists a valueless tag as the literal "Empty". */
     private fun typeOf(volume: VolumeEntry): String? {
         volume.rawTags[LEGACY_TAG]?.takeUnless(::isNoValue)?.let { return it }

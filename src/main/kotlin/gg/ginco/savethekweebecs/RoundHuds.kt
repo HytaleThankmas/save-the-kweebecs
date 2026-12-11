@@ -13,8 +13,8 @@ class CountdownHud(playerRef: PlayerRef, private val kweebec: Boolean, private v
     override fun build(ui: UICommandBuilder) {
         ui.append("SaveTheKweebecs/CountdownHud.ui")
         ui.set("#CrestKweebecs.Visible", kweebec)
-        ui.set("#CrestTrorks.Visible", !kweebec && defenders != WorldContract.TEAM_GOBLIN)
-        ui.set("#TeamName.Text", if (kweebec) "YOU ARE A KWEEBEC" else if (defenders == WorldContract.TEAM_GOBLIN) "YOU ARE A GOBLIN" else "YOU ARE A TRORK")
+        ui.set("#CrestTrorks.Visible", !kweebec && defenders == WorldContract.TEAM_TRORK)
+        ui.set("#TeamName.Text", if (kweebec) "YOU ARE A KWEEBEC" else "YOU ARE ${Faction.of(defenders)?.member ?: "a defender"}".uppercase())
         ui.set("#TeamName.Style.TextColor", if (kweebec) "#B8F28A" else "#FF9A6B")
         ui.set("#TeamHint.Text", if (kweebec) "Free the caged kweebecs!" else "Keep the cages shut!")
         show(ui, shown)
@@ -44,7 +44,8 @@ class CountdownHud(playerRef: PlayerRef, private val kweebec: Boolean, private v
 class GameHud(playerRef: PlayerRef, private var state: State) :
     CustomUIHud(playerRef, UUID.randomUUID().toString()) {
 
-    data class State(val left: Int, val total: Int, val secondsLeft: Int, val coins: Int)
+    /** [gain] is the recent coin increase shown under the balance, 0 for none. */
+    data class State(val left: Int, val total: Int, val secondsLeft: Int, val coins: Int, val gain: Int = 0)
 
     override fun build(ui: UICommandBuilder) {
         ui.append("SaveTheKweebecs/GameHud.ui")
@@ -63,6 +64,8 @@ class GameHud(playerRef: PlayerRef, private var state: State) :
         ui.set("#Kweebecs.Text", "${s.left} / ${s.total}")
         ui.set("#Time.Text", "%d:%02d".format(s.secondsLeft / 60, s.secondsLeft % 60))
         ui.set("#Coins.Text", s.coins.toString())
+        ui.set("#CoinsCaption.Text", if (s.gain > 0) "+${s.gain} COINS" else "COINS")
+        ui.set("#CoinsCaption.Style.TextColor", if (s.gain > 0) "#FFD54F" else "#9FB0C4")
     }
 }
 
@@ -78,11 +81,12 @@ class WinHud(
 
     override fun build(ui: UICommandBuilder) {
         ui.append("SaveTheKweebecs/WinHud.ui")
-        ui.set("#CrestKweebecs.Visible", kweebecsWon)
-        ui.set("#CrestTrorks.Visible", !kweebecsWon && defenders != WorldContract.TEAM_GOBLIN)
+        ui.set("#Crest.AssetPath",
+            Faction.crestPath(if (kweebecsWon) "Kweebec" else Faction.of(defenders)?.memory ?: "Trork"))
         ui.set("#TitleKweebecs.Visible", kweebecsWon)
-        ui.set("#TitleTrorks.Visible", !kweebecsWon && defenders != WorldContract.TEAM_GOBLIN)
-        ui.set("#TitleGoblins.Visible", !kweebecsWon && defenders == WorldContract.TEAM_GOBLIN)
+        ui.set("#TitleTrorks.Visible", !kweebecsWon && defenders == WorldContract.TEAM_TRORK)
+        ui.set("#TitleGoblins.Visible", !kweebecsWon && defenders != WorldContract.TEAM_TRORK)
+        ui.set("#TitleGoblins.Text", "${defenders.uppercase()} WIN!")
         ui.set("#Reason.Text",
             if (kweebecsWon) "Every caged kweebec was rescued!" else "Time ran out with kweebecs still caged.")
         ui.set("#Kills.Text", kills.toString())

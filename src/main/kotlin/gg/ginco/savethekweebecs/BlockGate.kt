@@ -12,7 +12,9 @@ import com.hypixel.hytale.server.core.asset.type.blocktype.config.RotationTuple
 import com.hypixel.hytale.server.core.entity.UUIDComponent
 import com.hypixel.hytale.server.core.event.events.ecs.BreakBlockEvent
 import com.hypixel.hytale.server.core.event.events.ecs.DamageBlockEvent
+import com.hypixel.hytale.server.core.event.events.ecs.InteractivelyPickupItemEvent
 import com.hypixel.hytale.server.core.event.events.ecs.PlaceBlockEvent
+import com.hypixel.hytale.server.core.event.events.ecs.UseBlockEvent
 import com.hypixel.hytale.server.core.universe.world.SetBlockSettings
 import com.hypixel.hytale.server.core.universe.world.chunk.BlockOperations
 import com.hypixel.hytale.server.core.universe.world.World
@@ -39,9 +41,17 @@ object BlockGate {
         store.forEachChunk(Archetype.of(UUIDComponent.getComponentType()), consumer)
     }
 
-    private fun breakable(blockTypeId: String): Boolean =
-        blockTypeId in WorldContract.CAGE_BLOCK_IDS ||
-            blockTypeId == WorldContract.BARRICADE_BLOCK_ID
+    /**
+     * The asset id a placed block was declared under. Block states (connected
+     * shapes like `*Deco_Iron_Bars_State_Definitions_T`) get generated ids of
+     * their own, so gates compare the declaring block instead.
+     */
+    private fun baseId(blockType: BlockType): String = blockType.defaultStateKey ?: blockType.id
+
+    private fun breakable(blockType: BlockType): Boolean {
+        val id = baseId(blockType)
+        return id in WorldContract.CAGE_BLOCK_IDS || id == WorldContract.BARRICADE_BLOCK_ID
+    }
 
     /**
      * The CAGE site a broken bar belongs to. The authored volume covers the
@@ -72,7 +82,7 @@ object BlockGate {
             val worldName = worldOf(store).name
             if (!gated(worldName)) return
             val session = Rounds.get(worldName) ?: return
-            if (!Rounds.playing(store, session) || !breakable(event.blockType.id)) event.isCancelled = true
+            if (!Rounds.playing(store, session) || !breakable(event.blockType)) event.isCancelled = true
         }
 
         override fun getQuery(): Query<EntityStore>? = Archetype.empty()
@@ -99,12 +109,11 @@ object BlockGate {
             val session = Rounds.get(world.name) ?: return
             val actor = chunk.getReferenceTo(index)
             if (!Rounds.playing(store, session) || !Rounds.member(store, session, actor)) { event.isCancelled = true; return }
-            val typeId = event.blockType.id
-            if (!breakable(typeId)) {
+            if (!breakable(event.blockType)) {
                 event.isCancelled = true
                 return
             }
-            if (typeId !in WorldContract.CAGE_BLOCK_IDS) return
+            if (baseId(event.blockType) !in WorldContract.CAGE_BLOCK_IDS) return
             // Cancel the vanilla break so the cage cannot drop its item, then
             // remove the block ourselves on the world queue.
             event.isCancelled = true
@@ -152,6 +161,36 @@ object BlockGate {
             if (!Rounds.playing(store, session) || !Rounds.member(store, session, actor) || !WorldContract.canPlace(Rounds.team(store, actor), event.itemInHand?.itemId)) {
                 event.isCancelled = true
             }
+        }
+
+        override fun getQuery(): Query<EntityStore>? = Archetype.empty()
+    }
+
+    /** World plants such as berry bushes cannot be harvested with Use. */
+    class HarvestGate : EntityEventSystem<EntityStore, UseBlockEvent.Pre>(UseBlockEvent.Pre::class.java) {
+        override fun handle(
+            index: Int,
+            chunk: ArchetypeChunk<EntityStore>,
+            store: Store<EntityStore>,
+            buffer: CommandBuffer<EntityStore>,
+            event: UseBlockEvent.Pre,
+        ) {
+            if (gated(worldOf(store).name) && event.blockType.gathering?.isHarvestable == true) event.isCancelled = true
+        }
+
+        override fun getQuery(): Query<EntityStore>? = Archetype.empty()
+    }
+
+    /** Items gathered straight from the world never reach a round inventory. */
+    class PickupGate : EntityEventSystem<EntityStore, InteractivelyPickupItemEvent>(InteractivelyPickupItemEvent::class.java) {
+        override fun handle(
+            index: Int,
+            chunk: ArchetypeChunk<EntityStore>,
+            store: Store<EntityStore>,
+            buffer: CommandBuffer<EntityStore>,
+            event: InteractivelyPickupItemEvent,
+        ) {
+            if (gated(worldOf(store).name)) event.isCancelled = true
         }
 
         override fun getQuery(): Query<EntityStore>? = Archetype.empty()

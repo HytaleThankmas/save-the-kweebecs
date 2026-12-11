@@ -14,7 +14,7 @@ Hytale asset ids break the machine-id rule on purpose: asset keys must be
 PascalCase (vanilla asset-store format check), so pack asset files and the
 ids they mint are `SaveTheKweebecs` / `Canyon` — see `docs/ASSETS.md`.
 
-No `stk` abbreviation; bare `kweebecs` never names the project. `Kweebecs`/`Trorks` are the in-game factions only (team names, the `SPAWN_KWEEBECS` region tag, the NPC role `Intelligent/Neutral/Kweebec`).
+No `stk` abbreviation; bare `kweebecs` never names the project. `Kweebecs`, `Trorks`, `Goblins`, `Ferans` and `Outlanders` are the in-game factions only (team names, the `SPAWN_KWEEBECS` region tag, the NPC role `Intelligent/Neutral/Kweebec`).
 
 ## Development
 
@@ -67,7 +67,7 @@ players home.
    sends the queued players in.
 2. GamesUI dispatches `com.melodic.thankmasgames.GameStartEvent`. When the
    map's `Instance` is one of ours (or its `Game` reads "Save the Kweebecs"),
-   a round starts in that world: players are split into Kweebecs and Trorks
+   a round starts in that world: players are split into Kweebecs and the map's defenders
    (queue order, smaller team first, random tie-break) and placed on their
    team spawns. After a 10 second preparation the 7 minute round runs.
 3. Players who arrive later (late GamesUI arrivals, cross-server transfers)

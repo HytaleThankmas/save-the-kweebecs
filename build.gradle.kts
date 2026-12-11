@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "gg.ginco"
-version = "0.3.0"
+version = "0.4.0"
 
 // Dependency plugin jars deployed into the dev server's mods/ at boot. hygradle
 // rebuilds mods/ from scratch on every runServer (stale jars from renamed or

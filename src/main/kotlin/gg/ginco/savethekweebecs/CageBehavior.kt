@@ -70,7 +70,7 @@ class CageBehavior : GameBehavior("save-the-kweebecs-cages") {
         spawned.clear()
     }
 
-    /** Puts a map marker on every cage site that still holds a prisoner. */
+    /** Puts a map and compass marker, visible at any distance, on every cage site that still holds a prisoner. */
     private fun registerCageMarkers(ctx: RoundContext, sites: List<Regions.RegionInfo>) {
         val centers = sites.associate { it.id to it.center() }
         val worldName = ctx.world.name
@@ -79,7 +79,7 @@ class CageBehavior : GameBehavior("save-the-kweebecs-cages") {
             for ((siteId, center) in centers) {
                 val state = snapshot[siteId] ?: continue
                 if (state == RoundState.Site.SAVED) continue
-                collector.add(
+                collector.addIgnoreViewDistance(
                     MapMarkerBuilder("stk_prisoner_$siteId", "HuntSite.png", Transform(center))
                         .withName(Message.raw("Kweebec prisoner"))
                         .build(),

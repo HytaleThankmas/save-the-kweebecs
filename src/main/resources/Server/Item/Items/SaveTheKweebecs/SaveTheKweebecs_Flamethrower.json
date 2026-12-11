@@ -1,0 +1,7 @@
+{
+  "Parent": "Weapon_Flamethrower_Scrap",
+  "Recipe": null,
+  "Interactions": {
+    "Primary": "SaveTheKweebecs_FlamethrowerAttack"
+  }
+}

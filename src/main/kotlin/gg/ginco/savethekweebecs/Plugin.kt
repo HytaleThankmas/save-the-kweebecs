@@ -15,6 +15,8 @@ class Plugin(init: JavaPluginInit) : JavaPlugin(init) {
             "SaveTheKweebecs", TeamRespawnController::class.java, TeamRespawnController.CODEC)
         getCodecRegistry(com.hypixel.hytale.server.core.modules.interaction.interaction.config.Interaction.CODEC)
             .register("SaveTheKweebecs_OpenStore", OpenStoreInteraction::class.java, OpenStoreInteraction.CODEC)
+        getCodecRegistry(com.hypixel.hytale.server.core.modules.interaction.interaction.config.Interaction.CODEC)
+            .register("SaveTheKweebecs_SpectateTeam", SpectateTeamInteraction::class.java, SpectateTeamInteraction.CODEC)
         eventRegistry.registerGlobal(AddPlayerToWorldEvent::class.java, AppearanceBehavior::restoreOnWorldChange)
         eventRegistry.registerGlobal(PlayerReadyEvent::class.java) { e ->
             val ref = e.playerRef
@@ -32,11 +34,14 @@ class Plugin(init: JavaPluginInit) : JavaPlugin(init) {
         entityStoreRegistry.registerSystem(BlockGate.DamageGate())
         entityStoreRegistry.registerSystem(BlockGate.BreakGate())
         entityStoreRegistry.registerSystem(BlockGate.PlaceGate())
+        entityStoreRegistry.registerSystem(BlockGate.HarvestGate())
+        entityStoreRegistry.registerSystem(BlockGate.PickupGate())
         entityStoreRegistry.registerSystem(RescueGate())
         entityStoreRegistry.registerSystem(KillCoinGate())
         entityStoreRegistry.registerSystem(RescueNpcShield())
         entityStoreRegistry.registerSystem(TeamDamageGate())
         entityStoreRegistry.registerSystem(RoundExit())
+        entityStoreRegistry.registerSystem(WeaponDurability.Gate())
     }
 
     override fun start() {

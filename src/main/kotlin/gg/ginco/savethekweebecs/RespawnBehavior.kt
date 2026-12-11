@@ -17,8 +17,9 @@ import kotlin.math.ceil
 
 /**
  * Delayed respawn. The instance's death config ([KitBehavior]) puts a dying member into
- * [WorldContract.DEATH_GAME_MODE_TYPE] in place. This behavior counts down
- * [WorldContract.RESPAWN_SECONDS] with a title, then takes them out of the type and sends
+ * [WorldContract.DEATH_GAME_MODE_TYPE] in place. This behavior keeps their camera on a living
+ * teammate ([TeamSpectate]), counts down [WorldContract.RESPAWN_SECONDS] with a title, then
+ * takes them out of the type, which detaches the camera, and sends
  * them to a team spawn through the world's [TeamRespawnController]. Outside live play a
  * spectating member is revived at once. State is touched on the world thread only.
  */
@@ -59,8 +60,14 @@ class RespawnBehavior : GameBehavior("save-the-kweebecs-respawn") {
             val entry = pending.getOrPut(playerRef.uuid) { Pending(now + WorldContract.RESPAWN_SECONDS * 1_000_000_000L) }
             val left = ceil((entry.deadline - now) / 1_000_000_000.0).toInt()
             if (!live || left <= 0) {
-                if (revive(ctx, player)) pending.remove(playerRef.uuid)
-            } else if (left != entry.shown) {
+                if (revive(ctx, player)) {
+                    pending.remove(playerRef.uuid)
+                    if (live && entry.shown > 0) EventTitleUtil.hideEventTitleFromPlayer(playerRef, 0f)
+                }
+                continue
+            }
+            TeamSpectate.enforce(ctx.store, player)
+            if (left != entry.shown) {
                 entry.shown = left
                 EventTitleUtil.showEventTitleToPlayer(playerRef, Message.raw("Respawning in $left"), Message.empty(),
                     EventTitleStyle.Default, null, TITLE_SECONDS, 0f, 0f)

@@ -4,6 +4,7 @@ import com.hypixel.hytale.event.IBaseEvent
 import com.hypixel.hytale.server.core.plugin.JavaPlugin
 import com.hypixel.hytale.server.core.universe.PlayerRef
 import com.hypixel.hytale.server.core.universe.world.World
+import java.util.UUID
 import java.util.function.Consumer
 import java.util.logging.Level
 
@@ -30,6 +31,7 @@ object GamesUi {
         val getPlayers = eventClass.getMethod("getPlayers")
         val getInstance = getMap.returnType.getMethod("getInstance")
         val getGame = getMap.returnType.getMethod("getGame")
+        val getParties = eventClass.methods.firstOrNull { it.name == "getParties" && it.parameterCount == 0 }
 
         @Suppress("UNCHECKED_CAST")
         plugin.eventRegistry.registerGlobal(eventClass as Class<in IBaseEvent<Void>>, Consumer<IBaseEvent<Void>> { event ->
@@ -39,8 +41,10 @@ object GamesUi {
                 if (!WorldContract.isOurGame(instance, getGame.invoke(map) as String)) return@Consumer
                 val world = getWorld.invoke(event) as World
                 val players = (getPlayers.invoke(event) as List<*>).filterIsInstance<PlayerRef>()
+                val parties = (getParties?.invoke(event) as? List<*>).orEmpty()
+                    .map { party -> (party as? List<*>).orEmpty().filterIsInstance<UUID>() }
                 world.execute {
-                    if (Round.start(world, instance, players) == null) {
+                    if (Round.start(world, instance, players, parties) == null) {
                         plugin.logger.at(Level.WARNING).log("%s already runs a round; ignoring the GamesUI start", world.name)
                     }
                 }

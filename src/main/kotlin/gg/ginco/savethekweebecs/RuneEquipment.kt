@@ -26,7 +26,7 @@ object RuneEquipment {
         return id in primaryRunes(slots.inventory).values
     }
 
-    /** One rune is active at a time: buying a different rune replaces the equipped one. */
+    /** Each ability line holds one rune. Once every line is full, a new rune replaces the first. */
     fun buy(store: Store<EntityStore>, ref: Ref<EntityStore>, session: Rounds.Session,
             player: java.util.UUID, offer: ShopOffer): String {
         val stack = ItemStack(offer.itemId, offer.quantity)
@@ -38,16 +38,15 @@ object RuneEquipment {
         val container = slots.inventory
         val current = primaryRunes(container)
         if (offer.itemId in current.values) return "${offer.name} is already equipped."
-        val target = RuneSlots.primary(container.capacity.toInt(), InventoryComponent.ABILITIES_LINE_WIDTH.toInt())
-            .first()
+        val lines = RuneSlots.primary(container.capacity.toInt(), InventoryComponent.ABILITIES_LINE_WIDTH.toInt())
+        val target = lines.firstOrNull { it !in current } ?: lines.first()
+        val replacing = current[target]
         val equipped = session.state.purchase(player, offer.cost) {
-            container.setItemStackForSlot(target, stack, true).succeeded().also { placed ->
-                if (placed) current.keys.filter { it != target }.forEach { container.removeItemStackFromSlot(it, true) }
-            }
+            container.setItemStackForSlot(target, stack, true).succeeded()
         }
         if (!equipped) return "Rune could not be equipped. No coins were charged."
         val balance = session.state.balance(player)
-        return if (current.isEmpty()) "Equipped ${offer.name}. Balance: $balance"
-        else "Swapped your rune for ${offer.name}. Balance: $balance"
+        return if (replacing == null) "Equipped ${offer.name}. Balance: $balance"
+        else "Swapped a rune for ${offer.name}. Balance: $balance"
     }
 }

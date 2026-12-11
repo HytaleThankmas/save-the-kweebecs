@@ -1,0 +1,17 @@
+{
+  "SwitchTo": "PostColor",
+  "PostColorOpacity": 0.0,
+  "NoiseScale": {
+    "X": 1.0,
+    "Y": 1.0
+  },
+  "AnimationDuration": 2.0,
+  "EffectDirection": "BottomUp",
+  "AnimationRange": {
+    "Y": 1.0
+  },
+  "UseBloomOnHighlight": true,
+  "HighlightThickness": 1.0,
+  "HighlightColor": "#8fcf62",
+  "LoopOption": "Loop"
+}

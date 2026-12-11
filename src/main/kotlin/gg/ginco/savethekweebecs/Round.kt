@@ -23,9 +23,10 @@ class Round private constructor(val world: World, val map: String) {
 
     class TeamData(var name: String, var color: Int)
 
+    val defenders = MapFactions.defendersFor(map)
     val teams = listOf(
         TeamData(WorldContract.TEAM_KWEEBEC, 0x7CB342),
-        TeamData(WorldContract.TEAM_TRORK, 0xC62828),
+        TeamData(defenders.faction.team, defenders.faction.color),
     )
     val store: Store<EntityStore> get() = world.entityStore.store
     val stats = RoundStats()
@@ -115,7 +116,7 @@ class Round private constructor(val world: World, val map: String) {
         Rounds.remove(world.name, this)
     }
 
-    private fun begin(roster: List<PlayerRef>) {
+    private fun begin(roster: List<PlayerRef>, parties: List<List<UUID>>) {
         try {
             for (behavior in behaviors()) {
                 behavior.onActivate(ctx)
@@ -128,13 +129,8 @@ class Round private constructor(val world: World, val map: String) {
             finish()
             return
         }
-        val counts = HashMap<TeamData, Int>()
-        for (player in roster) {
-            if (player.uuid in members) continue
-            val team = smallerTeam(counts)
-            members[player.uuid] = team
-            counts.merge(team, 1, Int::plus)
-        }
+        val split = TeamSplit.split(roster.map { it.uuid }.filter { it !in members }, parties)
+        split.forEachIndexed { index, uuids -> uuids.forEach { members[it] = teams[index] } }
         // Queued after the behaviors' own activation work, so cages exist before anyone joins.
         world.execute {
             if (!live) return@execute
@@ -213,12 +209,15 @@ class Round private constructor(val world: World, val map: String) {
         fun of(store: Store<EntityStore>): Round? = rounds[store.externalData.world.name]
         fun all(): Collection<Round> = rounds.values
 
-        /** Starts a round in [world] with [roster] in queue order. World thread. Null when one is already running. */
-        fun start(world: World, map: String, roster: List<PlayerRef>): Round? {
+        /**
+         * Starts a round in [world] with [roster], keeping each of [parties] on one team where the sizes allow.
+         * World thread. Null when one is already running.
+         */
+        fun start(world: World, map: String, roster: List<PlayerRef>, parties: List<List<UUID>> = emptyList()): Round? {
             val round = Round(world, map)
             if (rounds.putIfAbsent(world.name, round) != null) return null
             LOGGER.atInfo().log("Starting a round of %s in %s with %d players", map, world.name, roster.size)
-            round.begin(roster)
+            round.begin(roster, parties)
             return round
         }
 

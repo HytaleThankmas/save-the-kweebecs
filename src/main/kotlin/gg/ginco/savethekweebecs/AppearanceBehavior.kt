@@ -3,6 +3,7 @@ package gg.ginco.savethekweebecs
 import com.hypixel.hytale.component.Holder
 import com.hypixel.hytale.component.Ref
 import com.hypixel.hytale.component.Store
+import com.hypixel.hytale.math.shape.Box
 import com.hypixel.hytale.server.core.asset.type.model.config.Model
 import com.hypixel.hytale.server.core.asset.type.model.config.ModelAsset
 import com.hypixel.hytale.server.core.cosmetics.CosmeticsModule
@@ -105,14 +106,33 @@ class AppearanceBehavior : GameBehavior("save-the-kweebecs-appearance") {
             WorldContract.TEAM_GOBLIN to listOf(
                 "Goblin_Scrapper", "Goblin_Miner", "Goblin_Thief", "Goblin_Guardian",
             ),
+            WorldContract.TEAM_FERAN to listOf(
+                "Feran", "Feran_Burrower", "Feran_Longtooth", "Feran_Sharptooth", "Feran_Windwalker",
+            ),
+            WorldContract.TEAM_OUTLANDER to listOf(
+                "Outlander", "Outlander_Berserker", "Outlander_Cultist", "Outlander_Hunter", "Outlander_Marauder",
+                "Outlander_Peon", "Outlander_Priest", "Outlander_Sorcerer", "Outlander_Stalker",
+            ),
         )
+
+        /**
+         * The client mantles only when a probe half a block ahead of the player's centre lands inside
+         * the ledge (MantlingState.AdjustMantlingPosition), so wider hitboxes, such as the Trork's
+         * 0.5 half-width, are narrowed to this.
+         */
+        private const val MAX_HALF_WIDTH = 0.4
 
         /** Player uuid to the instance world they were dressed in. Survives the behavior so a player who leaves the world any other way is still caught. */
         private val disguised = ConcurrentHashMap<UUID, String>()
 
         private fun createModel(id: String, scale: Float): Model {
             val asset = requireNotNull(ModelAsset.getAssetMap().getAsset(id)) { "Unknown team model $id" }
-            return Model.createScaledModel(asset, scale)
+            val box = asset.boundingBox
+            val limit = MAX_HALF_WIDTH / scale
+            val hitbox = if (maxOf(-box.min.x, box.max.x, -box.min.z, box.max.z) <= limit) null
+                else Box(-limit, box.min.y, -limit, limit, box.max.y, limit)
+            return Model.createScaledModel(
+                asset, scale, asset.generateRandomAttachmentIds(), asset.generateConditionalAttachmentIds(), hitbox, false)
         }
 
         /** Moving worlds keeps the current model, so a player still dressed when arriving elsewhere is restored to their skin. */

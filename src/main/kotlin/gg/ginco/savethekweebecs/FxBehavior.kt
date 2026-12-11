@@ -6,9 +6,14 @@ import com.hypixel.hytale.component.Holder
 import com.hypixel.hytale.component.Ref
 import com.hypixel.hytale.component.Store
 import com.hypixel.hytale.logger.HytaleLogger
+import com.hypixel.hytale.math.matrix.Matrix4dUtil
 import com.hypixel.hytale.protocol.Color
+import com.hypixel.hytale.protocol.DebugFlags
+import com.hypixel.hytale.protocol.DebugShape
 import com.hypixel.hytale.protocol.SoundCategory
 import com.hypixel.hytale.protocol.packets.interface_.EventTitleStyle
+import com.hypixel.hytale.protocol.packets.player.ClearDebugShapes
+import com.hypixel.hytale.protocol.packets.player.DisplayDebug
 import com.hypixel.hytale.server.core.Message
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.OverlapBehavior
@@ -21,14 +26,16 @@ import com.hypixel.hytale.server.core.universe.world.ParticleUtil
 import com.hypixel.hytale.server.core.universe.world.SoundUtil
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore
 import com.hypixel.hytale.server.core.util.EventTitleUtil
+import org.joml.Matrix4d
 import org.joml.Vector3d
+import org.joml.Vector3f
 import kotlin.math.ceil
 import kotlin.random.Random
 
 /**
- * Round presentation: titles, sounds, the looping theme, countdown ticks and
- * ending fireworks. Kill and rescue effects are triggered by the gates through
- * the companion.
+ * Round presentation: titles, sounds, the looping theme, countdown ticks,
+ * the prisoner outline, the defenders' prisoner labels and ending fireworks.
+ * Kill and rescue effects are triggered by the gates through the companion.
  */
 class FxBehavior : GameBehavior("save-the-kweebecs-fx") {
 
@@ -50,6 +57,7 @@ class FxBehavior : GameBehavior("save-the-kweebecs-fx") {
             startMusic(ctx.store, player)
         }
         tick(ctx)
+        labelTick(ctx)
     }
 
     override fun onDeactivate(ctx: RoundContext) {
@@ -60,7 +68,16 @@ class FxBehavior : GameBehavior("save-the-kweebecs-fx") {
     private fun tick(ctx: RoundContext) {
         ctx.runLater(5L) {
             onClock(ctx)
+            holdDuringCountdown(ctx)
+            outlinePrisoners(ctx.store)
             tick(ctx)
+        }
+    }
+
+    private fun labelTick(ctx: RoundContext) {
+        ctx.runLater(LABEL_REFRESH_TICKS) {
+            Rounds.get(ctx.world.name)?.let { labelPrisoners(ctx.store, it) }
+            labelTick(ctx)
         }
     }
 
@@ -101,6 +118,7 @@ class FxBehavior : GameBehavior("save-the-kweebecs-fx") {
 
     private fun roundEnded(ctx: RoundContext) {
         for (player in ctx.players().all()) stopMusic(ctx.store, player)
+        forEachMember(ctx.round) { _, playerRef -> playerRef.packetHandler.write(ClearDebugShapes()) }
         val kweebecsWon = kweebecsWon(ctx.phase) ?: return
         val winner = winningTeam(ctx, kweebecsWon)
         val winnerColor = teamHex(ctx, winner)
@@ -156,6 +174,15 @@ class FxBehavior : GameBehavior("save-the-kweebecs-fx") {
         private const val DEFEAT = "SFX_Sleep_Fail"
         private const val PRISONER_GLOW = "SaveTheKweebecs_PrisonerGlow"
         private const val PRISONER_GLOW_SECONDS = 5f
+        private const val PRISONER_OUTLINE = "SaveTheKweebecs_PrisonerOutline"
+        private const val COUNTDOWN_FREEZE = "SaveTheKweebecs_CountdownFreeze"
+        private const val COUNTDOWN_FREEZE_SECONDS = 1f
+        private const val LABEL_TEXT = "Kweebec"
+        private const val LABEL_REFRESH_TICKS = 20L
+        private const val LABEL_SECONDS = 1.5f
+        private const val LABEL_HEIGHT = 2.0
+        private const val LABEL_SIZE = 0.6
+        private val LABEL_COLOR = Vector3f(0x8F / 255f, 0xCF / 255f, 0x62 / 255f)
 
         private const val FIREWORK_TINTED = "Firework_GS"
         private val FIREWORKS = listOf("Firework_Mix2", "Firework_Mix3", "Firework_Mix4", FIREWORK_TINTED)
@@ -193,6 +220,7 @@ class FxBehavior : GameBehavior("save-the-kweebecs-fx") {
                     ParticleUtil.spawnParticleEffect("Teleport", at, members, store)
                 }
                 glowRemaining(store, prisonerRef)
+                labelPrisoners(store, session, except = prisonerRef)
                 val left = session.state.remaining()
                 val name = rescuer?.username ?: "Someone"
                 session.round.players().sendMessage(Message.join(
@@ -211,17 +239,79 @@ class FxBehavior : GameBehavior("save-the-kweebecs-fx") {
             return Rounds.teamData(store, player)?.let { hex(it.color) }
         }
 
+        /**
+         * The client draws one model VFX per entity and clears it whenever any effect ends,
+         * so the outline is taken off for the glow and [outlinePrisoners] puts it back once
+         * the glow has expired.
+         */
         private fun glowRemaining(store: Store<EntityStore>, rescued: Ref<EntityStore>) {
             val effect = EntityEffect.getAssetMap().getAsset(PRISONER_GLOW) ?: return
+            val outline = EntityEffect.getAssetMap().getIndex(PRISONER_OUTLINE)
+            for (npcRef in prisoners(store)) {
+                if (npcRef == rescued) continue
+                val effects = store.getComponent(npcRef, EffectControllerComponent.getComponentType()) ?: continue
+                if (outline != AssetMapWithIndexes.NOT_FOUND && effects.hasEffect(outline)) {
+                    effects.removeEffect(npcRef, outline, store)
+                }
+                effects.addEffect(npcRef, effect, PRISONER_GLOW_SECONDS, OverlapBehavior.OVERWRITE, store)
+            }
+        }
+
+        /**
+         * Debug text is the one world-space element the client draws with the depth test off, so
+         * defenders see these labels through walls. Each pass clears the defender's debug shapes
+         * before redrawing, which drops rescued prisoners at once, and the short lifetime removes the
+         * labels for anyone who stops receiving them. World thread.
+         */
+        private fun labelPrisoners(store: Store<EntityStore>, session: Rounds.Session, except: Ref<EntityStore>? = null) {
+            val phase = session.round.phase.kind
+            if (phase != Phase.Kind.PREPARING && phase != Phase.Kind.PLAYING) return
+            val labels = prisoners(store).filter { it != except }.mapNotNull { npcRef ->
+                val position = store.getComponent(npcRef, TransformComponent.getComponentType())?.position ?: return@mapNotNull null
+                val matrix = Matrix4d().translate(position.x, position.y + LABEL_HEIGHT, position.z).scale(LABEL_SIZE)
+                DisplayDebug(DebugShape.Text, Matrix4dUtil.asFloatData(matrix), LABEL_COLOR, LABEL_SECONDS,
+                    DebugFlags.None, null, 1f, LABEL_TEXT)
+            }
+            forEachMember(session.round) { player, playerRef ->
+                if (Rounds.team(store, player) != session.defenders) return@forEachMember
+                playerRef.packetHandler.write(ClearDebugShapes())
+                for (label in labels) playerRef.packetHandler.write(label)
+            }
+        }
+
+        /** Keeps a dim outline on every caged prisoner that is not glowing. World thread. */
+        private fun outlinePrisoners(store: Store<EntityStore>) {
+            val outline = EntityEffect.getAssetMap().getAsset(PRISONER_OUTLINE) ?: return
+            val glow = EntityEffect.getAssetMap().getAsset(PRISONER_GLOW)
+            for (npcRef in prisoners(store)) {
+                val effects = store.getComponent(npcRef, EffectControllerComponent.getComponentType()) ?: continue
+                if (effects.hasEffect(outline) || effects.hasEffect(glow)) continue
+                effects.addEffect(npcRef, outline, store)
+            }
+        }
+
+        /**
+         * Members cannot move while the countdown runs. The freeze is short and refreshed every
+         * pass, so it also wears off for anyone who leaves the round world mid-countdown.
+         */
+        private fun holdDuringCountdown(ctx: RoundContext) {
+            val freeze = EntityEffect.getAssetMap().getAsset(COUNTDOWN_FREEZE) ?: return
+            val preparing = ctx.phase.kind == Phase.Kind.PREPARING
+            for (player in ctx.round.players().all()) {
+                val effects = ctx.store.getComponent(player, EffectControllerComponent.getComponentType()) ?: continue
+                if (preparing) {
+                    effects.addEffect(player, freeze, COUNTDOWN_FREEZE_SECONDS, OverlapBehavior.OVERWRITE, ctx.store)
+                } else if (effects.hasEffect(freeze)) {
+                    effects.removeEffect(player, EntityEffect.getAssetMap().getIndex(COUNTDOWN_FREEZE), ctx.store)
+                }
+            }
+        }
+
+        /** Collected first: [BlockGate.forEachAlivePrisoner] holds the store processing lock. */
+        private fun prisoners(store: Store<EntityStore>): List<Ref<EntityStore>> {
             val prisoners = mutableListOf<Ref<EntityStore>>()
-            BlockGate.forEachAlivePrisoner(store, store.externalData.world.name) { npcRef, _ ->
-                if (npcRef != rescued) prisoners.add(npcRef)
-            }
-            for (npcRef in prisoners) {
-                if (!npcRef.isValid) continue
-                store.getComponent(npcRef, EffectControllerComponent.getComponentType())
-                    ?.addEffect(npcRef, effect, PRISONER_GLOW_SECONDS, OverlapBehavior.OVERWRITE, store)
-            }
+            BlockGate.forEachAlivePrisoner(store, store.externalData.world.name) { npcRef, _ -> prisoners.add(npcRef) }
+            return prisoners.filter { it.isValid }
         }
 
         private fun startMusic(store: Store<EntityStore>, player: Ref<EntityStore>) {

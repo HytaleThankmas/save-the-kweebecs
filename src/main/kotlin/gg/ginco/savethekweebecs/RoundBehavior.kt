@@ -10,6 +10,8 @@ class RoundBehavior : GameBehavior("save-the-kweebecs-round") {
     private val populatedTeams = HashSet<String>()
 
     override fun onActivate(ctx: RoundContext) {
+        // The instance is discarded after the round, so the provider is never restored.
+        ctx.world.worldMapManager.markerProviders.remove(DEATH_MARKER_PROVIDER)
         ctx.onEvent<PhaseChangedEvent> { e ->
             if (e.new != Phase.Kind.PLAYING && e.new != Phase.Kind.PREPARING) return@onEvent
             val session = Rounds.get(ctx.world.name)
@@ -72,5 +74,10 @@ class RoundBehavior : GameBehavior("save-the-kweebecs-round") {
             else -> RoundState.Result.KWEEBECS
         }
         session.state.forfeit(winner)
+    }
+
+    private companion object {
+        /** WorldMapManager's built-in key for the death position markers on the map and compass. */
+        const val DEATH_MARKER_PROVIDER = "death"
     }
 }

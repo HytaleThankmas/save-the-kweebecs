@@ -1,0 +1,43 @@
+{
+  "Type": "CooldownCondition",
+  "Id": "SaveTheKweebecs_SpearThrow",
+  "Next": {
+    "Type": "Simple",
+    "Effects": {
+      "ItemAnimationId": "ThrowCharged",
+      "LocalSoundEventId": "SFX_Spear_Throw_Local",
+      "WorldSoundEventId": "SFX_Spear_Throw"
+    },
+    "RunTime": 0,
+    "Next": {
+      "Type": "Parallel",
+      "Interactions": [
+        {
+          "Interactions": [
+            {
+              "Type": "Replace",
+              "DefaultValue": {
+                "Interactions": [
+                  "Spear_Throw_Charged_Projectile"
+                ]
+              },
+              "Var": "Spear_Throw_Charged_Projectile"
+            }
+          ]
+        },
+        {
+          "Interactions": [
+            {
+              "Type": "TriggerCooldown",
+              "Cooldown": {
+                "Id": "SaveTheKweebecs_SpearThrow",
+                "Cooldown": 5
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "Failed": "Spear_Stab"
+}

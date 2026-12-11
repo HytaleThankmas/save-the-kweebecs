@@ -20,6 +20,11 @@ class HudBehavior : GameBehavior("save-the-kweebecs-hud") {
     private val huds = HashMap<UUID, CustomUIHud>()
     private var goTicks = 0
 
+    private class Gain(val amount: Int, val until: Long)
+
+    private val lastCoins = HashMap<UUID, Int>()
+    private val gains = HashMap<UUID, Gain>()
+
     override fun onActivate(ctx: RoundContext) {
         ctx.onEvent<PhaseChangedEvent> { e ->
             when (e.new) {
@@ -29,7 +34,11 @@ class HudBehavior : GameBehavior("save-the-kweebecs-hud") {
             }
             refresh(ctx)
         }
-        ctx.onEvent<PlayerLeftRoundEvent> { e -> huds.remove(e.uuid) }
+        ctx.onEvent<PlayerLeftRoundEvent> { e ->
+            huds.remove(e.uuid)
+            lastCoins.remove(e.uuid)
+            gains.remove(e.uuid)
+        }
         tick(ctx)
     }
 
@@ -71,12 +80,24 @@ class HudBehavior : GameBehavior("save-the-kweebecs-hud") {
                         current.set(0)
                         return@forEachMember
                     }
-                    val state = GameHud.State(left, total, secondsLeft, Rounds.get(ctx.world.name)?.state?.balance(playerRef.uuid) ?: 0)
+                    val coins = Rounds.get(ctx.world.name)?.state?.balance(playerRef.uuid) ?: 0
+                    val state = GameHud.State(left, total, secondsLeft, coins, gain(playerRef.uuid, coins))
                     if (current is GameHud) current.set(state) else swap(ctx, player, playerRef, GameHud(playerRef, state))
                 }
             }
             else -> {}
         }
+    }
+
+    /** Coins gained since the last refresh, summed while the notice is still showing. */
+    private fun gain(uuid: UUID, coins: Int): Int {
+        val now = System.nanoTime()
+        val before = lastCoins.put(uuid, coins)
+        val showing = gains[uuid]?.takeIf { now < it.until }
+        if (before != null && coins > before) {
+            gains[uuid] = Gain((showing?.amount ?: 0) + coins - before, now + GAIN_SECONDS * 1_000_000_000L)
+        }
+        return gains[uuid]?.takeIf { now < it.until }?.amount ?: 0
     }
 
     private fun showWinners(ctx: RoundContext) {
@@ -128,5 +149,6 @@ class HudBehavior : GameBehavior("save-the-kweebecs-hud") {
 
     private companion object {
         const val GO_SECONDS = 1
+        const val GAIN_SECONDS = 3
     }
 }

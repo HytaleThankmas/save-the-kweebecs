@@ -27,7 +27,7 @@ class TeamRespawnController : RespawnController {
                 }
                 WeaponDurability.restore(store, ref)
                 val team = Rounds.team(store, ref) ?: error("Respawning member has no team")
-                val spawns = Regions.spawnPointsOf(world, if (team == WorldContract.TEAM_GOBLIN) WorldContract.SPAWN_GOBLIN else Regions.spawnTypeFor(team))
+                val spawns = Regions.spawnPointsOf(world, MapFactions.spawnTag(session.round, team))
                 check(spawns.isNotEmpty()) { "No spawn points for $team" }
                 val target = spawns[Math.floorMod(session.nextSpawn++, spawns.size)]
                 val rotation = target.rotation ?: store.getComponent(ref, TransformComponent.getComponentType())!!.rotation

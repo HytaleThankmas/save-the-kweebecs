@@ -23,7 +23,7 @@ is a trigger volume. Conversely spawns/shops authored as volumes are ignored
 | Purpose | Marker | Tag key (no value) | Count we need |
 |---|---|---|---|
 | Kweebec spawn pool | point | `SPAWN_KWEEBECS` | 10 recommended |
-| Trork spawn pool | point | `SPAWN_TRORKS` | 10 recommended |
+| Defender spawn pool | point | `SPAWN_TRORKS` (the Goblins map uses `SPAWN_GOBLIN`) | 10 recommended |
 | Kweebec shopkeeper | point | `KWEEBEC_SHOP` | 1–2 |
 | Trork shopkeeper | point | `TRORK_SHOP` | 1–2 |
 | Cage site | trigger volume | `CAGE` | 6–8 |
@@ -92,6 +92,10 @@ So the box must be **one block above the standing spot**, not centred on it:
 - Do **not** place kweebec NPCs. The plugin spawns `Kweebec_Sapling` frozen at
   each site and makes it clickable.
 
+Which faction defends a map, and which tag its spawn points carry, is set per
+map in `MapFactions.kt`. Add a new map there too, or it plays with Trorks on
+`SPAWN_TRORKS`.
+
 ## Instance settings the plugin does not fix for you
 
 The plugin only pins item loss (`ItemsLossMode.NONE`) and Adventure gamemode at
@@ -121,7 +125,7 @@ chunk you did not export, that area is empty air.
 4. Volumes: 6–8 `CAGE` boxes, bottom face on the floor, cages built from
    breakable bars.
 5. Drop the folder in `src/main/resources/Server/Instances/<Map>/`, add
-   `<Map>` to `WorldContract.MAPS` and list it in GamesUI's `config.json`
+   `<Map>` to `WorldContract.MAPS` (and to `MapFactions` for a defender other than Trorks) and list it in GamesUI's `config.json`
    (`"Instance": "<Map>"`).
 
 ## Acceptance test

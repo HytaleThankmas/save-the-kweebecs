@@ -5,14 +5,9 @@ Group #Root {
   Group #Stage {
     Anchor: (Width: 1920, Height: 1080);
 
-    Group #CrestKweebecs {
-      Anchor: (Top: 139, Left: 814, Width: 292, Height: 221);
-      Background: (TexturePath: "../ThankmasStk/emblem_kweebecs.png");
-    }
-    Group #CrestTrorks {
-      Anchor: (Top: 139, Left: 818, Width: 284, Height: 223);
-      Visible: false;
-      Background: (TexturePath: "../ThankmasStk/emblem_trorks.png");
+    AssetImage #Crest {
+      Anchor: (Top: 129, Left: 840, Width: 240, Height: 240);
+      FallbackTexturePath: "UI/Custom/Pages/Memories/MissingIcon.png";
     }
     Group #TitleKweebecs {
       Anchor: (Top: 368, Left: 540, Width: 843, Height: 182);
