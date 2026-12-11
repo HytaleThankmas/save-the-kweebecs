@@ -1,0 +1,12 @@
+{
+  "AudioCategory": "AudioCat_SFX",
+  "Layers": [
+    {
+      "Files": [
+        "Sounds/SaveTheKweebecs/Kill.ogg"
+      ]
+    }
+  ],
+  "Volume": -4,
+  "PreventSoundInterruption": true
+}

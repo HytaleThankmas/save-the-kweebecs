@@ -1,0 +1,15 @@
+{
+  "RequireNewClick": true,
+  "ClickQueuingTimeout": 1.0,
+  "Cooldown": {
+    "Cooldown": 0.652
+  },
+  "Interactions": [
+    "Weapon_Battleaxe_Primary"
+  ],
+  "Tags": {
+    "Attack": [
+      "Melee"
+    ]
+  }
+}

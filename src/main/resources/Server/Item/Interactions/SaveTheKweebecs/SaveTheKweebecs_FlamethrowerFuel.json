@@ -1,0 +1,9 @@
+{
+  "Type": "ModifyInventory",
+  "ItemToRemove": {
+    "Id": "Ingredient_Fire_Essence",
+    "Quantity": 1
+  },
+  "Next": "SaveTheKweebecs_FlamethrowerBurn",
+  "Failed": "Staff_Cast_Fail"
+}

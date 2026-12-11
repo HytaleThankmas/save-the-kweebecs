@@ -36,34 +36,42 @@ class ShopPage(
         commandBuilder.append("SaveTheKweebecs/ShopPage.ui")
         commandBuilder.set("#ShopTitle.Text", shop.title)
         val balance = session.state.balance(playerRef.uuid)
-        commandBuilder.set("#PlayerBalance.Text", "$balance Coins")
-        for ((section, upgrades) in listOf("#EquipmentGrid" to false, "#UpgradesGrid" to true)) {
-            commandBuilder.clear(section)
+        commandBuilder.set("#PlayerBalance.Text", balance.toString())
+        commandBuilder.set("#ShopHint.Text", if (shop.offers.any { it.isRune })
+            "Click to buy. Runes equip automatically." else "Click to buy.")
+        eventBuilder.addEventBinding(
+            CustomUIEventBindingType.Activating,
+            "#CloseButton",
+            EventData(mapOf(ShopEventData.ITEM_INDEX to ShopEventData.CLOSE.toString())),
+            false,
+        )
+        for ((section, runes) in listOf("Gear" to false, "Runes" to true)) {
+            val grid = "#${section}Grid"
+            commandBuilder.clear(grid)
             // Keep the catalog index in the event payload when splitting items into sections.
-            val offers = shop.offers.withIndex().filter { it.value.isRune == upgrades }
-            for ((rowIndex, row) in offers.chunked(2).withIndex()) {
-                commandBuilder.append(section, "SaveTheKweebecs/ShopItemRow.ui")
-                val rowSelector = "$section[$rowIndex] #Cells"
-                for ((column, indexedOffer) in row.withIndex()) {
-                    val offer = indexedOffer.value
-                    val selector = "$rowSelector[$column]"
-                    val equipped = offer.isRune && RuneEquipment.isEquipped(store, ref, offer.itemId)
-                    commandBuilder.append(rowSelector, "SaveTheKweebecs/ShopItemCard.ui")
-                    commandBuilder.set("$selector #ItemIcon.ItemId", offer.itemId)
-                    commandBuilder.set("$selector #ItemQuantity.Text", if (offer.quantity > 1) "${offer.quantity}x" else "")
-                    commandBuilder.set("$selector #ItemName.Text", offer.name)
-                    commandBuilder.set("$selector #ItemDescription.Text", offer.description)
-                    commandBuilder.set("$selector #ItemCost.Text", if (equipped) "Equipped" else "${offer.cost} Coins")
-                    commandBuilder.set("$selector #ItemCost.Style.TextColor",
-                        if (equipped) "#B8F28A" else if (balance >= offer.cost) "#a0c8e0" else "#e57373")
-                    commandBuilder.set("$selector #BuyButton.Disabled", equipped || balance < offer.cost)
-                    eventBuilder.addEventBinding(
-                        CustomUIEventBindingType.Activating,
-                        "$selector #BuyButton",
-                        EventData(mapOf(ShopEventData.ITEM_INDEX to indexedOffer.index.toString())),
-                        false,
-                    )
-                }
+            val offers = shop.offers.withIndex().filter { it.value.isRune == runes }
+            commandBuilder.set("#${section}Header.Visible", offers.isNotEmpty())
+            for ((card, indexedOffer) in offers.withIndex()) {
+                val offer = indexedOffer.value
+                val selector = "$grid[$card]"
+                val equipped = offer.isRune && RuneEquipment.isEquipped(store, ref, offer.itemId)
+                commandBuilder.append(grid, "SaveTheKweebecs/ShopItemCard.ui")
+                commandBuilder.set("$selector #ItemIcon.ItemId", offer.itemId)
+                commandBuilder.set("$selector #ItemQuantity.Text", if (offer.quantity > 1) "${offer.quantity}" else "")
+                commandBuilder.set("$selector #ItemName.Text", offer.name)
+                commandBuilder.set("$selector #ItemDescription.Text", offer.description)
+                commandBuilder.set("$selector #ItemCost.Text", if (equipped) "EQUIPPED" else offer.cost.toString())
+                commandBuilder.set("$selector #ItemCost.Style.TextColor",
+                    if (equipped) "#9CE06B" else if (balance >= offer.cost) "#f0c040" else "#e57373")
+                commandBuilder.set("$selector #CostIcon.Visible", !equipped)
+                if (equipped) commandBuilder.set("$selector #Card.Background", "#1f3324")
+                commandBuilder.set("$selector #BuyButton.Disabled", equipped || balance < offer.cost)
+                eventBuilder.addEventBinding(
+                    CustomUIEventBindingType.Activating,
+                    "$selector #BuyButton",
+                    EventData(mapOf(ShopEventData.ITEM_INDEX to indexedOffer.index.toString())),
+                    false,
+                )
             }
         }
     }
@@ -74,6 +82,10 @@ class ShopPage(
         data: ShopEventData,
     ) {
         if (isDismissed) return
+        if (data.itemIndex == ShopEventData.CLOSE) {
+            close()
+            return
+        }
         val message = PurchaseService.buy(store, ref, playerRef, session, shop, data.itemIndex)
         playerRef.sendMessage(Message.raw(message))
         refreshUI(ref, store)
@@ -123,6 +135,7 @@ class ShopPage(
 
         companion object {
             const val ITEM_INDEX = "ItemIndex"
+            const val CLOSE = -2
 
             @JvmField
             val CODEC: BuilderCodec<ShopEventData> =

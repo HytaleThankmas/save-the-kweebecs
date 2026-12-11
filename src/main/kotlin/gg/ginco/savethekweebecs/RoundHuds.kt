@@ -1,21 +1,39 @@
 package gg.ginco.savethekweebecs
 
 import com.hypixel.hytale.server.core.entity.entities.player.hud.CustomUIHud
-import com.hypixel.hytale.server.core.ui.Anchor
-import com.hypixel.hytale.server.core.ui.Value
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder
 import com.hypixel.hytale.server.core.universe.PlayerRef
 import java.util.UUID
+
+/** Team colours and crests shared by the round HUDs. */
+private object TeamLook {
+    const val KWEEBEC_COLOR = 0x7CB342
+
+    fun color(kweebec: Boolean, defenders: String): Int =
+        if (kweebec) KWEEBEC_COLOR else (Faction.of(defenders) ?: Faction.TRORKS).color
+
+    fun crest(kweebec: Boolean, defenders: String): String =
+        Faction.crestPath(if (kweebec) "Kweebec" else (Faction.of(defenders) ?: Faction.TRORKS).memory)
+
+    fun hex(rgb: Int): String = "#%06X".format(rgb and 0xFFFFFF)
+
+    /** [rgb] mixed 40% toward white, so dark team colours stay readable as text on the dark HUD panels. */
+    fun text(rgb: Int): String {
+        fun lift(shift: Int) = (rgb shr shift and 0xFF).let { it + (0xFF - it) * 2 / 5 } shl shift
+        return hex(lift(16) or lift(8) or lift(0))
+    }
+}
 
 class CountdownHud(playerRef: PlayerRef, private val kweebec: Boolean, private var shown: Int, private val defenders: String = WorldContract.TEAM_TRORK) :
     CustomUIHud(playerRef, UUID.randomUUID().toString()) {
 
     override fun build(ui: UICommandBuilder) {
         ui.append("SaveTheKweebecs/CountdownHud.ui")
-        ui.set("#CrestKweebecs.Visible", kweebec)
-        ui.set("#CrestTrorks.Visible", !kweebec && defenders != WorldContract.TEAM_GOBLIN)
-        ui.set("#TeamName.Text", if (kweebec) "YOU ARE A KWEEBEC" else if (defenders == WorldContract.TEAM_GOBLIN) "YOU ARE A GOBLIN" else "YOU ARE A TRORK")
-        ui.set("#TeamName.Style.TextColor", if (kweebec) "#B8F28A" else "#FF9A6B")
+        val color = TeamLook.color(kweebec, defenders)
+        ui.set("#TeamAccent.Background", TeamLook.hex(color))
+        ui.set("#Crest.AssetPath", TeamLook.crest(kweebec, defenders))
+        ui.set("#TeamName.Text", if (kweebec) "You are a Kweebec" else "You are ${Faction.of(defenders)?.member ?: "a defender"}")
+        ui.set("#TeamName.Style.TextColor", TeamLook.text(color))
         ui.set("#TeamHint.Text", if (kweebec) "Free the caged kweebecs!" else "Keep the cages shut!")
         show(ui, shown)
     }
@@ -41,13 +59,22 @@ class CountdownHud(playerRef: PlayerRef, private val kweebec: Boolean, private v
     }
 }
 
-class GameHud(playerRef: PlayerRef, private var state: State) :
-    CustomUIHud(playerRef, UUID.randomUUID().toString()) {
+class GameHud(
+    playerRef: PlayerRef,
+    private val kweebec: Boolean,
+    private val defenders: String,
+    private var state: State,
+) : CustomUIHud(playerRef, UUID.randomUUID().toString()) {
 
-    data class State(val left: Int, val total: Int, val secondsLeft: Int, val coins: Int)
+    /** [cages] holds one entry per cage site. [gain] is the recent coin increase shown next to the balance, 0 for none. */
+    data class State(val cages: List<RoundState.Site>, val secondsLeft: Int, val coins: Int, val gain: Int = 0)
 
     override fun build(ui: UICommandBuilder) {
         ui.append("SaveTheKweebecs/GameHud.ui")
+        val color = TeamLook.color(kweebec, defenders)
+        ui.set("#TeamAccent.Background", TeamLook.hex(color))
+        ui.set("#TeamName.Text", if (kweebec) WorldContract.TEAM_KWEEBEC else defenders)
+        ui.set("#TeamName.Style.TextColor", TeamLook.text(color))
         values(ui, state)
     }
 
@@ -60,9 +87,30 @@ class GameHud(playerRef: PlayerRef, private var state: State) :
     }
 
     private fun values(ui: UICommandBuilder, s: State) {
-        ui.set("#Kweebecs.Text", "${s.left} / ${s.total}")
+        ui.set("#Kweebecs.Text", "${s.cages.count { it != RoundState.Site.SAVED }}/${s.cages.size}")
+        // Saved cages first, so the pips fill up like a progress bar.
+        val pips = if (s.cages.size <= PIPS) s.cages.sortedDescending() else emptyList()
+        for (i in 1..PIPS) {
+            val site = pips.getOrNull(i - 1)
+            ui.set("#Pip$i.Visible", site != null)
+            if (site != null) ui.set("#Pip$i.Background", PIP_COLORS.getValue(site))
+        }
         ui.set("#Time.Text", "%d:%02d".format(s.secondsLeft / 60, s.secondsLeft % 60))
+        ui.set("#Time.Style.TextColor", if (s.secondsLeft <= FINAL_SECONDS) "#FF6B5B" else "#FFFFFF")
         ui.set("#Coins.Text", s.coins.toString())
+        ui.set("#CoinGain.Text", if (s.gain > 0) "+${s.gain}" else "")
+        ui.set("#CoinGain.Visible", s.gain > 0)
+    }
+
+    private companion object {
+        /** Pip elements in GameHud.ui. Rounds with more cages show the count alone. */
+        const val PIPS = 12
+        const val FINAL_SECONDS = 30
+        val PIP_COLORS = mapOf(
+            RoundState.Site.INTACT to "#5B6573",
+            RoundState.Site.BROKEN to "#FFD54F",
+            RoundState.Site.SAVED to TeamLook.hex(TeamLook.KWEEBEC_COLOR),
+        )
     }
 }
 
@@ -78,27 +126,16 @@ class WinHud(
 
     override fun build(ui: UICommandBuilder) {
         ui.append("SaveTheKweebecs/WinHud.ui")
-        ui.set("#CrestKweebecs.Visible", kweebecsWon)
-        ui.set("#CrestTrorks.Visible", !kweebecsWon && defenders != WorldContract.TEAM_GOBLIN)
-        ui.set("#TitleKweebecs.Visible", kweebecsWon)
-        ui.set("#TitleTrorks.Visible", !kweebecsWon && defenders != WorldContract.TEAM_GOBLIN)
-        ui.set("#TitleGoblins.Visible", !kweebecsWon && defenders == WorldContract.TEAM_GOBLIN)
+        val color = TeamLook.color(kweebecsWon, defenders)
+        ui.set("#Accent.Background", TeamLook.hex(color))
+        ui.set("#Crest.AssetPath", TeamLook.crest(kweebecsWon, defenders))
+        ui.set("#Title.Text", "${if (kweebecsWon) WorldContract.TEAM_KWEEBEC else defenders} win!")
+        ui.set("#Title.Style.TextColor", TeamLook.text(color))
         ui.set("#Reason.Text",
             if (kweebecsWon) "Every caged kweebec was rescued!" else "Time ran out with kweebecs still caged.")
         ui.set("#Kills.Text", kills.toString())
         ui.set("#Rescues.Text", rescues.toString())
         ui.set("#Earned.Text", coins.toString())
-        if (!kweebec) {
-            ui.set("#RescuesStat.Visible", false)
-            ui.setObject("#KillsStat.Anchor", statAnchor(130))
-            ui.setObject("#EarnedStat.Anchor", statAnchor(390))
-        }
-    }
-
-    private fun statAnchor(left: Int) = Anchor().apply {
-        setTop(Value.of(0))
-        setLeft(Value.of(left))
-        setWidth(Value.of(260))
-        setHeight(Value.of(120))
+        ui.set("#RescuesStat.Visible", kweebec)
     }
 }

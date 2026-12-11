@@ -1,0 +1,12 @@
+{
+  "AudioCategory": "AudioCat_UI",
+  "Layers": [
+    {
+      "Files": [
+        "Sounds/UI/MenuTileSelect_Stereo.ogg"
+      ]
+    }
+  ],
+  "Volume": 0,
+  "PreventSoundInterruption": true
+}

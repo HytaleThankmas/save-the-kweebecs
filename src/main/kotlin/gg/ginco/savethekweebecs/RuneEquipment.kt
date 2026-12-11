@@ -5,6 +5,7 @@ import com.hypixel.hytale.component.Store
 import com.hypixel.hytale.server.core.asset.type.item.config.CoreItemAbility
 import com.hypixel.hytale.server.core.inventory.InventoryComponent
 import com.hypixel.hytale.server.core.inventory.ItemStack
+import com.hypixel.hytale.server.core.inventory.container.ItemContainer
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore
 
 /** Uses the same filtered AbilitySlots container as the vanilla ability bench. World thread only. */
@@ -15,16 +16,17 @@ object RuneEquipment {
         store.getComponent(ref, InventoryComponent.RuneBag.getComponentType())?.inventory?.clear()
     }
 
-    private fun choice(container: com.hypixel.hytale.server.core.inventory.container.ItemContainer, id: String) =
-        RuneSlots.choose(id, container.capacity.toInt(), InventoryComponent.ABILITIES_LINE_WIDTH.toInt()) { slot ->
-            container.getItemStack(slot)?.takeUnless { it.isEmpty }?.itemId
-        }
+    private fun primaryRunes(container: ItemContainer): Map<Short, String> =
+        RuneSlots.primary(container.capacity.toInt(), InventoryComponent.ABILITIES_LINE_WIDTH.toInt())
+            .mapNotNull { slot -> container.getItemStack(slot)?.takeUnless { it.isEmpty }?.let { slot to it.itemId } }
+            .toMap()
 
     fun isEquipped(store: Store<EntityStore>, ref: Ref<EntityStore>, id: String): Boolean {
         val slots = store.getComponent(ref, InventoryComponent.AbilitySlots.getComponentType()) ?: return false
-        return choice(slots.inventory, id) == RuneSlots.Choice.Equipped
+        return id in primaryRunes(slots.inventory).values
     }
 
+    /** Each ability line holds one rune. Once every line is full, a new rune replaces the first. */
     fun buy(store: Store<EntityStore>, ref: Ref<EntityStore>, session: Rounds.Session,
             player: java.util.UUID, offer: ShopOffer): String {
         val stack = ItemStack(offer.itemId, offer.quantity)
@@ -33,16 +35,18 @@ object RuneEquipment {
             ?: InventoryComponent.AbilitySlots(InventoryComponent.DEFAULT_ABILITIES_CAPACITY).also {
                 store.addComponent(ref, InventoryComponent.AbilitySlots.getComponentType(), it)
             }
-        return when (val target = choice(slots.inventory, offer.itemId)) {
-            RuneSlots.Choice.Equipped -> "${offer.name} is already equipped."
-            RuneSlots.Choice.Full -> "Your rune slots are full. Unequip a rune before buying another."
-            is RuneSlots.Choice.Empty -> {
-                val equipped = session.state.purchase(player, offer.cost) {
-                    slots.inventory.addItemStackToSlot(target.slot, stack, true, true).succeeded()
-                }
-                if (equipped) "Equipped ${offer.name} — balance: ${session.state.balance(player)}"
-                else "Rune could not be equipped. No coins were charged."
-            }
+        val container = slots.inventory
+        val current = primaryRunes(container)
+        if (offer.itemId in current.values) return "${offer.name} is already equipped."
+        val lines = RuneSlots.primary(container.capacity.toInt(), InventoryComponent.ABILITIES_LINE_WIDTH.toInt())
+        val target = lines.firstOrNull { it !in current } ?: lines.first()
+        val replacing = current[target]
+        val equipped = session.state.purchase(player, offer.cost) {
+            container.setItemStackForSlot(target, stack, true).succeeded()
         }
+        if (!equipped) return "Rune could not be equipped. No coins were charged."
+        val balance = session.state.balance(player)
+        return if (replacing == null) "Equipped ${offer.name}. Balance: $balance"
+        else "Swapped a rune for ${offer.name}. Balance: $balance"
     }
 }

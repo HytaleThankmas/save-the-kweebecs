@@ -1,0 +1,8 @@
+{
+  "Parent": "Weapon_Spear_Bone",
+  "Recipe": null,
+  "Interactions": {
+    "Primary": "SaveTheKweebecs_SpearAttack",
+    "Secondary": "Spear_Block"
+  }
+}

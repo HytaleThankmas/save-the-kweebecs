@@ -1,0 +1,9 @@
+{
+  "AudioCategory": "AudioCat_Music_In_Game",
+  "Type": "SingleTrack",
+  "NameTranslationKey": "server_no_translation.music.Track_SaveTheKweebecs_Theme.name",
+  "Track": "Music/SaveTheKweebecs/MainTheme.ogg",
+  "LoopCount": 0,
+  "TransitionType": "Immediate",
+  "FadeOutDuration": 1.0
+}

@@ -1,0 +1,8 @@
+{
+  "ApplicationEffects": {
+    "ModelVFXId": "SaveTheKweebecs_PrisonerOutline"
+  },
+  "Infinite": true,
+  "RemovalBehavior": "Complete",
+  "OverlapBehavior": "Ignore"
+}

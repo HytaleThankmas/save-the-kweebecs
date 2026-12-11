@@ -1,0 +1,11 @@
+{
+  "Parent": "Weapon_Flamethrower_Scrap",
+  "TranslationProperties": {
+    "Name": "server.items.SaveTheKweebecs_Flamethrower.name",
+    "Description": "server.items.SaveTheKweebecs_Flamethrower.description"
+  },
+  "Recipe": null,
+  "Interactions": {
+    "Primary": "SaveTheKweebecs_FlamethrowerAttack"
+  }
+}

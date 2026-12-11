@@ -1,0 +1,25 @@
+{
+  "Parent": "Spectator",
+  "InteractionOverrides": {
+    "Primary": {
+      "Interactions": [
+        {
+          "Type": "SaveTheKweebecs_SpectateTeam",
+          "Action": "Prev"
+        }
+      ],
+      "RequireNewClick": true,
+      "HudInputBindingEntry": "server.hud.inputBinding.spectatePreviousPlayer"
+    },
+    "Secondary": {
+      "Interactions": [
+        {
+          "Type": "SaveTheKweebecs_SpectateTeam",
+          "Action": "Next"
+        }
+      ],
+      "RequireNewClick": true,
+      "HudInputBindingEntry": "server.hud.inputBinding.spectateNextPlayer"
+    }
+  }
+}

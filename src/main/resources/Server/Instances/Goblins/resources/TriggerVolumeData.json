@@ -202,6 +202,172 @@
         "CAGE": ""
       },
       "Name": "cage_7"
+    },
+    "1404c3bc-36bb-4c2c-96ee-cb97bfe5b2d4": {
+      "Position": {
+        "X": 180.0,
+        "Y": 86.0,
+        "Z": -35.5
+      },
+      "Shape": {
+        "Type": "Box",
+        "Min": {
+          "X": -10.0,
+          "Y": -10.0,
+          "Z": -2.0
+        },
+        "Max": {
+          "X": 10.0,
+          "Y": 10.0,
+          "Z": 2.0
+        },
+        "Rotation": {
+          "X": 0.0,
+          "Y": 3.141592502593994,
+          "Z": 0.0
+        }
+      },
+      "Conditions": [
+        {
+          "Type": "TagCondition",
+          "Event": "SIGNAL_RECEIVED",
+          "Source": "Event",
+          "TagKey": "Barrier2",
+          "Comparison": "Exactly",
+          "CompareAgainst": "Value",
+          "Inverted": false,
+          "Radius": 50.0,
+          "Center": "Volume"
+        }
+      ],
+      "Effects": [
+        {
+          "Type": "SetVelocity",
+          "Event": "ENTER",
+          "Interval": 0.0,
+          "Delay": 0.0,
+          "Velocity": {
+            "X": -0.0,
+            "Y": 5.0,
+            "Z": -20.0
+          },
+          "Additive": false,
+          "RelativeMode": "Absolute"
+        },
+        {
+          "Type": "PlayVfx",
+          "Event": "ENTER",
+          "Interval": 0.0,
+          "Delay": 0.0,
+          "ParticleSystem": "Dungeon_Goblin_Energy_Barrier_Reveal",
+          "Offset": {
+            "X": 0.2,
+            "Y": 0.0,
+            "Z": -2.0
+          },
+          "Anchor": "Volume",
+          "Scale": 0.9300000071525574,
+          "Rotation": {
+            "X": 179.99998474121094,
+            "Y": 0.0,
+            "Z": 0.0
+          },
+          "Duration": 0.0
+        },
+        {
+          "Type": "PlayVfx",
+          "Event": "ENTER",
+          "Interval": 0.0,
+          "Delay": 0.0,
+          "ParticleSystem": "Dungeon_Goblin_Energy_Barrier_Impact",
+          "Offset": {
+            "X": 0.0,
+            "Y": 0.0,
+            "Z": 0.0
+          },
+          "Anchor": "Entity",
+          "Scale": 1.0,
+          "Rotation": {
+            "X": 0.0,
+            "Y": 0.0,
+            "Z": 0.0
+          },
+          "Duration": 0.0
+        },
+        {
+          "Type": "PlaySound",
+          "Event": "ENTER",
+          "Interval": 0.0,
+          "Delay": 0.0,
+          "SoundEvent": "SFX_Deployable_Totem_Heal_Despawn",
+          "PitchSemitones": 5.999999523162842,
+          "Location": "Entity",
+          "Offset": {
+            "X": 0.0,
+            "Y": 0.0,
+            "Z": 0.0
+          }
+        },
+        {
+          "Type": "SendSignal",
+          "Event": "ENTER",
+          "Interval": 0.0,
+          "Delay": 0.0,
+          "MatchKey": "Barrier",
+          "Radius": 10.0,
+          "Center": "Volume",
+          "SignalKeys": [
+            "Barrier1"
+          ]
+        },
+        {
+          "Type": "SendSignal",
+          "Event": "ENTER",
+          "Interval": 0.0,
+          "Delay": 0.0,
+          "MatchKey": "Barrier",
+          "Radius": 10.0,
+          "Center": "Volume",
+          "SignalKeys": [
+            "Barrier3"
+          ]
+        },
+        {
+          "Type": "PlayVfx",
+          "Event": "SIGNAL_RECEIVED",
+          "Interval": 0.0,
+          "Delay": 0.0,
+          "ParticleSystem": "Dungeon_Goblin_Energy_Barrier_Reveal",
+          "Offset": {
+            "X": 0.2,
+            "Y": 0.0,
+            "Z": -2.0
+          },
+          "Anchor": "Volume",
+          "Scale": 0.9300000071525574,
+          "Rotation": {
+            "X": 179.99998474121094,
+            "Y": 0.0,
+            "Z": 0.0
+          },
+          "Duration": 0.0
+        }
+      ],
+      "TargetTypes": [
+        "Player"
+      ],
+      "Enabled": true,
+      "GroupId": "a3414de1-8043-4e8e-9ffb-224fef7e81c3",
+      "Color": {
+        "X": 0.800000011920929,
+        "Y": 0.0,
+        "Z": 0.0
+      },
+      "KeepLoaded": false,
+      "Tags": {
+        "Barrier": "True"
+      },
+      "Name": "Player_Pushback"
     }
   }
 }

@@ -38,8 +38,9 @@ class RescueGate : EntityEventSystem<EntityStore, UseEntityEvent.Pre>(UseEntityE
             }) return@execute
             // A reward failure cannot strand the round; successful stats precede the win HUD.
             try {
+                FxBehavior.rescued(store, session, clickerRef, targetRef)
                 store.getComponent(clickerRef, PlayerRef.getComponentType())?.let {
-                    EconomyBehavior.awardRescue(store, session.controller, it)
+                    EconomyBehavior.awardRescue(store, session.round, it)
                 }
             } finally {
                 try {

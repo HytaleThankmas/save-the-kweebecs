@@ -1,26 +1,41 @@
 package gg.ginco.savethekweebecs
 
-import com.hypixel.hytale.builtin.points.PointsPlugin
-import gg.ginco.minigame.behavior.MinigameContext
-import gg.ginco.minigame.component.TeamData
-import gg.ginco.minigame.util.Regions
-import gg.ginco.minigame.util.Teams
+/**
+ * A defending faction. Kits, shops and looks are keyed by [team] (TeamKits, ShopKind, AppearanceBehavior).
+ * [memory] names the vanilla Memories category icon used as the faction's crest.
+ */
+enum class Faction(val team: String, val color: Int, val member: String, val memory: String) {
+    TRORKS(WorldContract.TEAM_TRORK, 0xC62828, "a Trork", "Trork"),
+    GOBLINS(WorldContract.TEAM_GOBLIN, 0x83B84D, "a Goblin", "Goblin"),
+    FERANS(WorldContract.TEAM_FERAN, 0xE0A040, "a Feran", "Feran"),
+    OUTLANDERS(WorldContract.TEAM_OUTLANDER, 0x7E57C2, "an Outlander", "Outlander");
 
-/** Keep two teams: a map with SPAWN_GOBLIN points replaces its Trork defenders. */
-object MapFactions {
-    fun configure(ctx: MinigameContext): String {
-        val points = ctx.store.getResource(PointsPlugin.get().managerResourceType)
-        val goblinSpawns = points.getPointsWithTags(WorldContract.SPAWN_GOBLIN).filter { it.isEnabled }
-        if (goblinSpawns.isEmpty()) return WorldContract.TEAM_TRORK
-        // Framework initial spawning derives SPAWN_GOBLINS from the team name.
-        // Alias the author-facing singular tag through PointManager so its tag index stays current.
-        for (point in goblinSpawns) points.setTag(point.id, Regions.spawnTypeFor(WorldContract.TEAM_GOBLIN), "")
-        val defenders = requireNotNull(Teams.findByName(ctx.store, ctx.controllerRef, WorldContract.TEAM_TRORK)) {
-            "Goblin map is missing the defender team"
-        }
-        val data = requireNotNull(ctx.store.getComponent(defenders.ref, TeamData.componentType))
-        data.name = WorldContract.TEAM_GOBLIN
-        data.color = 0x83B84D
-        return data.name
+    companion object {
+        fun of(team: String?): Faction? = entries.firstOrNull { it.team == team }
+
+        fun crestPath(memory: String): String = "UI/Custom/Pages/Memories/categories/$memory.png"
     }
+}
+
+/** Kweebecs attack on every map; the defenders and the tag their spawn points carry depend on the map. */
+object MapFactions {
+    class Defenders(val faction: Faction, val spawnTag: String)
+
+    private val DEFAULT = Defenders(Faction.TRORKS, WorldContract.SPAWN_TRORKS)
+
+    /** Keyed by instance name. Canyon and Circus reuse their SPAWN_TRORKS points for the new factions. */
+    private val BY_MAP = mapOf(
+        "Runes" to DEFAULT,
+        "Goblins" to Defenders(Faction.GOBLINS, WorldContract.SPAWN_GOBLIN),
+        "Canyon" to Defenders(Faction.FERANS, WorldContract.SPAWN_TRORKS),
+        "Circus" to Defenders(Faction.OUTLANDERS, WorldContract.SPAWN_TRORKS),
+    )
+
+    fun defendersFor(map: String): Defenders = BY_MAP[map] ?: DEFAULT
+
+    /** The round's defending team name. */
+    fun configure(ctx: RoundContext): String = ctx.round.defenders.faction.team
+
+    fun spawnTag(round: Round, team: String): String =
+        if (team == WorldContract.TEAM_KWEEBEC) WorldContract.SPAWN_KWEEBECS else round.defenders.spawnTag
 }

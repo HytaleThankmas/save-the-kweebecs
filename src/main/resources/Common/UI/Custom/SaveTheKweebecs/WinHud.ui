@@ -1,91 +1,98 @@
+// Sits just below the band of the vanilla Major event title (Top 89 to 311), which announces Victory or Defeat.
+@CardTop = 318;
+
+@StatValueStyle = LabelStyle(FontSize: 15, TextColor: #FFE08A, RenderBold: true, VerticalAlignment: Center);
+@StatCaptionStyle = LabelStyle(FontSize: 11, TextColor: #8fa0b3, RenderBold: true, RenderUppercase: true, LetterSpacing: 1, VerticalAlignment: Center);
+
+@StatIcon = Group {
+  Anchor: (Width: 16, Height: 16, Right: 5);
+};
+
 Group #Root {
   Anchor: (Full: 0);
-  LayoutMode: CenterMiddle;
 
-  Group #Stage {
-    Anchor: (Width: 1920, Height: 1080);
+  Group {
+    Anchor: (Top: @CardTop, Height: 88);
+    LayoutMode: Center;
 
-    Group #CrestKweebecs {
-      Anchor: (Top: 139, Left: 814, Width: 292, Height: 221);
-      Background: (TexturePath: "../ThankmasStk/emblem_kweebecs.png");
-    }
-    Group #CrestTrorks {
-      Anchor: (Top: 139, Left: 818, Width: 284, Height: 223);
-      Visible: false;
-      Background: (TexturePath: "../ThankmasStk/emblem_trorks.png");
-    }
-    Group #TitleKweebecs {
-      Anchor: (Top: 368, Left: 540, Width: 843, Height: 182);
-      Background: (TexturePath: "../ThankmasKit/hud_win_kweebecs.png");
-    }
-    Group #TitleTrorks {
-      Anchor: (Top: 368, Left: 627, Width: 675, Height: 182);
-      Visible: false;
-      Background: (TexturePath: "../ThankmasKit/hud_win_trorks.png");
-    }
-    Label #TitleGoblins {
-      Anchor: (Top: 368, Left: 540, Width: 843, Height: 140);
-      Visible: false;
-      Style: (FontSize: 64, TextColor: #B8F28A, RenderBold: true, FontName: "Secondary", HorizontalAlignment: Center, VerticalAlignment: Center);
-      Text: "GOBLINS WIN!";
-    }
-    Label #Reason {
-      Anchor: (Top: 512, Left: 0, Width: 1920, Height: 34);
-      Style: (FontSize: 22, TextColor: #FFFFFF, FontName: "Secondary", OutlineColor: #1A0F06, HorizontalAlignment: Center, VerticalAlignment: Center);
-      Text: "";
-    }
-    Group #Tallies {
-      Anchor: (Top: 570, Left: 570, Width: 780, Height: 120);
-      Background: PatchStyle(TexturePath: "../ThankmasKit/panel_inset.png", Border: 30);
-      Group #KillsStat {
-        Anchor: (Top: 0, Left: 0, Width: 260, Height: 120);
-        Group #KillsIcon {
-          Anchor: (Top: 34, Left: 46, Width: 52, Height: 52);
-          Background: (TexturePath: "../ThankmasKit/icon_star_gold.png");
-        }
-        Label #Kills {
-          Anchor: (Top: 22, Left: 110, Width: 120, Height: 50);
-          Style: (FontSize: 42, TextColor: #FFE08A, RenderBold: true, FontName: "Secondary", OutlineColor: #1A0F06, HorizontalAlignment: Start, VerticalAlignment: Center);
-          Text: "";
-        }
-        Label #KillsCaption {
-          Anchor: (Top: 70, Left: 110, Width: 140, Height: 26);
-          Style: (FontSize: 15, TextColor: #E9EEF5, RenderBold: true, LetterSpacing: 3, FontName: "Secondary", OutlineColor: #1A0F06, HorizontalAlignment: Start, VerticalAlignment: Center);
-          Text: "KILLS";
-        }
+    Group {
+      LayoutMode: Left;
+      Padding: (Right: 18);
+      Background: #0b1016(0.6);
+
+      Group #Accent {
+        Anchor: (Width: 3);
+        Background: #7CB342;
       }
-      Group #RescuesStat {
-        Anchor: (Top: 0, Left: 260, Width: 260, Height: 120);
-        Group #RescuesIcon {
-          Anchor: (Top: 34, Left: 46, Width: 52, Height: 52);
-          Background: (TexturePath: "../ThankmasKit/icon_kweebec.png");
-        }
-        Label #Rescues {
-          Anchor: (Top: 22, Left: 110, Width: 120, Height: 50);
-          Style: (FontSize: 42, TextColor: #FFE08A, RenderBold: true, FontName: "Secondary", OutlineColor: #1A0F06, HorizontalAlignment: Start, VerticalAlignment: Center);
-          Text: "";
-        }
-        Label #RescuesCaption {
-          Anchor: (Top: 70, Left: 110, Width: 140, Height: 26);
-          Style: (FontSize: 15, TextColor: #E9EEF5, RenderBold: true, LetterSpacing: 3, FontName: "Secondary", OutlineColor: #1A0F06, HorizontalAlignment: Start, VerticalAlignment: Center);
-          Text: "FREED";
-        }
+
+      AssetImage #Crest {
+        Anchor: (Width: 64, Height: 64, Horizontal: 12);
+        FallbackTexturePath: "UI/Custom/Pages/Memories/MissingIcon.png";
       }
-      Group #EarnedStat {
-        Anchor: (Top: 0, Left: 520, Width: 260, Height: 120);
-        Group #EarnedIcon {
-          Anchor: (Top: 34, Left: 46, Width: 52, Height: 52);
-          Background: (TexturePath: "../ThankmasKit/icon_coin.png");
+
+      Group {
+        LayoutMode: Middle;
+
+        Label #Title {
+          Style: (FontSize: 26, TextColor: #B0D18E, RenderBold: true, RenderUppercase: true, FontName: "Secondary", OutlineColor: #0c151e);
+          Text: "Kweebecs win!";
         }
-        Label #Earned {
-          Anchor: (Top: 22, Left: 110, Width: 120, Height: 50);
-          Style: (FontSize: 42, TextColor: #FFE08A, RenderBold: true, FontName: "Secondary", OutlineColor: #1A0F06, HorizontalAlignment: Start, VerticalAlignment: Center);
+        Label #Reason {
+          Style: (FontSize: 13, TextColor: #d1dae6);
           Text: "";
         }
-        Label #EarnedCaption {
-          Anchor: (Top: 70, Left: 110, Width: 140, Height: 26);
-          Style: (FontSize: 15, TextColor: #E9EEF5, RenderBold: true, LetterSpacing: 3, FontName: "Secondary", OutlineColor: #1A0F06, HorizontalAlignment: Start, VerticalAlignment: Center);
-          Text: "COINS";
+
+        Group {
+          Anchor: (Top: 6, Height: 18);
+          LayoutMode: Left;
+
+          Group #KillsStat {
+            LayoutMode: Left;
+            Anchor: (Right: 14);
+            @StatIcon {
+              Background: (TexturePath: "../ThankmasKit/icon_star_gold.png");
+            }
+            Label #Kills {
+              Style: @StatValueStyle;
+              Text: "0";
+            }
+            Label {
+              Anchor: (Left: 4);
+              Style: @StatCaptionStyle;
+              Text: "kills";
+            }
+          }
+          Group #RescuesStat {
+            LayoutMode: Left;
+            Anchor: (Right: 14);
+            @StatIcon {
+              Background: (TexturePath: "../ThankmasKit/icon_kweebec.png");
+            }
+            Label #Rescues {
+              Style: @StatValueStyle;
+              Text: "0";
+            }
+            Label {
+              Anchor: (Left: 4);
+              Style: @StatCaptionStyle;
+              Text: "freed";
+            }
+          }
+          Group #EarnedStat {
+            LayoutMode: Left;
+            @StatIcon {
+              Background: (TexturePath: "../ThankmasKit/icon_coin.png");
+            }
+            Label #Earned {
+              Style: @StatValueStyle;
+              Text: "0";
+            }
+            Label {
+              Anchor: (Left: 4);
+              Style: @StatCaptionStyle;
+              Text: "coins";
+            }
+          }
         }
       }
     }

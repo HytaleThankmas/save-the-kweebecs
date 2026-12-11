@@ -5,7 +5,7 @@ import java.util.UUID
 /** One instance's rules and ledger. Mutations belong to its world thread. */
 class RoundState(private val clock: () -> Long = System::nanoTime) {
     enum class Site { INTACT, BROKEN, SAVED }
-    enum class Result { KWEEBECS, TRORKS }
+    enum class Result { KWEEBECS, TRORKS, ABANDONED }
     private val sites = linkedMapOf<String, Site>()
     private val prisoners = mutableMapOf<UUID, String>()
     private val balances = mutableMapOf<UUID, Int>()
@@ -13,6 +13,9 @@ class RoundState(private val clock: () -> Long = System::nanoTime) {
     private var closed = false
     private var deadline: Long? = null
     var result: Result? = null
+        private set
+    /** True when [result] came from [forfeit] rather than the objective or the clock. */
+    var forfeited = false
         private set
 
     @Synchronized
@@ -49,6 +52,15 @@ class RoundState(private val clock: () -> Long = System::nanoTime) {
     fun expire(): Result? {
         if (!closed && result == null && deadline?.let { clock() >= it } == true) result = Result.TRORKS
         return result
+    }
+
+    /** Ends a live round because a team has no connected members left. */
+    @Synchronized
+    fun forfeit(winner: Result): Boolean {
+        if (!playing()) return false
+        result = winner
+        forfeited = true
+        return true
     }
 
     @Synchronized

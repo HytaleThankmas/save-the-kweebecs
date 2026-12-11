@@ -1,0 +1,91 @@
+{
+  "Parent": "Tool_Pickaxe_Crude",
+  "TranslationProperties": {
+    "Name": "server.items.SaveTheKweebecs_StarterPickaxe.name",
+    "Description": "server.items.SaveTheKweebecs_StarterPickaxe.description"
+  },
+  "Recipe": null,
+  "Tool": {
+    "Specs": [
+      {
+        "Power": 1,
+        "GatherType": "SoftBlocks"
+      },
+      {
+        "Power": 0.35,
+        "GatherType": "Soils"
+      },
+      {
+        "Power": 0.05,
+        "GatherType": "Woods"
+      },
+      {
+        "Power": 0.075,
+        "GatherType": "Rocks",
+        "Quality": 1
+      },
+      {
+        "Power": 0.5,
+        "GatherType": "Benches"
+      },
+      {
+        "Power": 0.001,
+        "GatherType": "Metals",
+        "IsIncorrect": true,
+        "HitSoundLayer": "SFX_Pickaxe_Impact_Poor"
+      },
+      {
+        "Power": 0.084,
+        "GatherType": "VolcanicRocks"
+      },
+      {
+        "Power": 0.125,
+        "GatherType": "OreCopper"
+      },
+      {
+        "Power": 0.084,
+        "GatherType": "OreIron"
+      },
+      {
+        "Power": 0.084,
+        "GatherType": "OreSilver"
+      },
+      {
+        "Power": 0.084,
+        "GatherType": "OreGold"
+      },
+      {
+        "Power": 0.063,
+        "GatherType": "OreThorium"
+      },
+      {
+        "Power": 0.063,
+        "GatherType": "OreCobalt"
+      },
+      {
+        "Power": 0.05,
+        "GatherType": "OreAdamantite"
+      },
+      {
+        "Power": 0.042,
+        "GatherType": "OreMithril"
+      },
+      {
+        "Power": 0.12,
+        "GatherType": "GoblinMetal"
+      }
+    ],
+    "DurabilityLossBlockTypes": [
+      {
+        "BlockSets": [
+          "Stone",
+          "Rock",
+          "Ores",
+          "Soil",
+          "Wood"
+        ],
+        "DurabilityLossOnHit": 0.25
+      }
+    ]
+  }
+}

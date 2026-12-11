@@ -1,0 +1,10 @@
+{
+  "Parent": "SaveTheKweebecs_Battleaxe",
+  "TranslationProperties": {
+    "Name": "server.items.SaveTheKweebecs_OutlanderBattleaxe.name",
+    "Description": "server.items.SaveTheKweebecs_Battleaxe.description"
+  },
+  "Model": "NPC/Intelligent/Outlander_Brute/Models/Weapons/Battleaxe/Doomed.blockymodel",
+  "Texture": "NPC/Intelligent/Outlander_Brute/Models/Weapons/Battleaxe/Doomed_Texture.png",
+  "Icon": "Icons/ItemsGenerated/Weapon_Battleaxe_Doomed.png"
+}
