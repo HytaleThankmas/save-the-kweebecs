@@ -8,7 +8,8 @@ object TeamKits {
             WorldContract.TEAM_KWEEBEC -> listOf(
                 Item(WorldContract.LEAF_SWORD), Item(WorldContract.KIT_KWEEBEC_ITEM), Item(WorldContract.KIT_KWEEBEC_TOOL))
             WorldContract.TEAM_TRORK -> listOf(
-                Item(WorldContract.BATTLEAXE), Item(WorldContract.KIT_TRORK_BOW), Item("Rubble_Stone", 16))
+                Item(WorldContract.BATTLEAXE), Item(WorldContract.KIT_TRORK_BOW), Item("Weapon_Arrow_Crude", 16),
+                Item("Rubble_Stone", 16))
             WorldContract.TEAM_GOBLIN -> listOf(Item("Weapon_Club_Scrap"))
             else -> return emptyList()
         }

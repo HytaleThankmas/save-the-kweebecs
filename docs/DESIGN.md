@@ -89,7 +89,7 @@ messages that explain the playtest reason.
 | Team | Starts with | Shop |
 |---|---|---|
 | Kweebecs | Leaf Sword, Leaf Spear, crude pickaxe | runes, upgraded pickaxe, Leaf Sword, Kweebec Shield, small and big potions |
-| Trorks | battle axe, bow, throwable rubble | runes, bow, arrow bundles, battle axe, small and big potions, barricade blocks |
+| Trorks | battle axe, bow, 16 arrows, throwable rubble | runes, bow, arrow bundles, battle axe, small and big potions, barricade blocks |
 | Goblins | scrap club | runes, bombs, scrap shield, scrap sword, rocket boots |
 
 - Trork-placed **fortification blocks** are the **only breakable blocks on
