@@ -1,78 +1,163 @@
 $C = "../Common.ui";
 
-@SectionStyle = LabelStyle(FontSize: 12, TextColor: #c8d5e3, RenderBold: true, RenderUppercase: true, LetterSpacing: 2, VerticalAlignment: Center);
+@GoldLabel = LabelStyle(FontSize: 22, TextColor: #2A1A0A, RenderBold: true, LetterSpacing: 2, HorizontalAlignment: Center, VerticalAlignment: Center);
+@MutedLabel = LabelStyle(...@GoldLabel, TextColor: #9FB0C4);
+@GoldButton = TextButtonStyle(
+  Default: (Background: PatchStyle(TexturePath: "../ThankmasKit/button_gold_default.png", Border: 30), LabelStyle: @GoldLabel),
+  Hovered: (Background: PatchStyle(TexturePath: "../ThankmasKit/button_gold_hover.png", Border: 30), LabelStyle: @GoldLabel),
+  Pressed: (Background: PatchStyle(TexturePath: "../ThankmasKit/button_gold_pressed.png", Border: 30), LabelStyle: @GoldLabel),
+  Disabled: (Background: PatchStyle(TexturePath: "../ThankmasKit/button_disabled.png", Border: 30), LabelStyle: @MutedLabel),
+  Sounds: $C.@ButtonSounds,
+);
+@CloseStyle = ButtonStyle(
+  Default: (Background: PatchStyle(TexturePath: "../ThankmasKit/close_default.png", Border: 20)),
+  Hovered: (Background: PatchStyle(TexturePath: "../ThankmasKit/close_hover.png", Border: 20)),
+  Pressed: (Background: PatchStyle(TexturePath: "../ThankmasKit/close_hover.png", Border: 20)),
+  Sounds: $C.@ButtonSounds,
+);
 
-// The container has no height: the Middle layout sizes it to the offers, two cards per row.
-$C.@PageOverlay {
-  LayoutMode: Middle;
+Group #Root {
+  Anchor: (Full: 0);
+  LayoutMode: CenterMiddle;
 
-  $C.@DecoratedContainer {
-    Anchor: (Width: 648);
+  Group #Stage {
+    Anchor: (Width: 1920, Height: 1080);
 
-    #CloseButton {
-      Visible: true;
-    }
+    Group #Frame {
+      Anchor: (Top: 105, Left: 80, Width: 900, Height: 790);
+      Background: PatchStyle(TexturePath: "../ThankmasKit/panel_frame_green.png", Border: 60);
 
-    #Title {
-      Label #ShopTitle {
-        Style: (...$C.@TitleStyle, HorizontalAlignment: Center);
-        Padding: (Horizontal: 19);
-        Text: "Team Store";
+      Group #Wordmark {
+        Anchor: (Top: 42, Left: 54, Width: 190, Height: 24);
+        Background: (TexturePath: "../ThankmasKit/logo_wordmark.png");
       }
-    }
 
-    #Content {
-      LayoutMode: Top;
-      Padding: (Horizontal: 17, Top: 10, Bottom: 14);
+      Label #ShopTitle {
+        Anchor: (Top: 66, Left: 54, Width: 500, Height: 60);
+        Style: (FontSize: 42, TextColor: #FFC864, RenderBold: true, HorizontalAlignment: Start, VerticalAlignment: Center);
+        Text: "";
+      }
 
-      Group {
-        Anchor: (Height: 26);
-        LayoutMode: Left;
-        Padding: (Horizontal: 3);
+      Group #BalancePill {
+        Anchor: (Top: 50, Left: 572, Width: 200, Height: 60);
+        Background: PatchStyle(TexturePath: "../ThankmasKit/pill_dark.png", Border: 21);
 
-        Group {
-          Anchor: (Width: 18, Height: 18, Right: 6);
+        Group #BalanceIcon {
+          Anchor: (Top: 15, Left: 15, Width: 30, Height: 30);
           Background: (TexturePath: "../ThankmasKit/icon_coin.png");
         }
+
         Label #PlayerBalance {
-          Style: (FontSize: 17, TextColor: #f0c040, RenderBold: true, VerticalAlignment: Center);
-          Text: "0";
-        }
-        Label {
-          Anchor: (Left: 5);
-          Style: (FontSize: 11, TextColor: #8a9aaa, RenderBold: true, RenderUppercase: true, LetterSpacing: 1, VerticalAlignment: Center);
-          Text: "coins";
-        }
-        Group {
-          FlexWeight: 1;
-        }
-        Label #ShopHint {
-          Style: (FontSize: 12, TextColor: #8a9aaa, VerticalAlignment: Center);
-          Text: "Click to buy. Runes equip automatically.";
+          Anchor: (Top: 0, Left: 56, Width: 130, Height: 60);
+          Style: (FontSize: 24, TextColor: #FFE08A, RenderBold: true, HorizontalAlignment: Start, VerticalAlignment: Center);
+          Text: "";
         }
       }
 
-      Label #GearHeader {
-        Anchor: (Height: 22, Top: 6);
-        Padding: (Left: 3);
-        Style: @SectionStyle;
-        Text: "Gear";
-      }
-      Group #GearGrid {
-        LayoutMode: LeftWrap;
+      Button #Close {
+        Anchor: (Top: 50, Left: 786, Width: 60, Height: 60);
+        Style: @CloseStyle;
+
+        Group #CloseIcon {
+          Anchor: (Top: 15, Left: 15, Width: 30, Height: 30);
+          Background: (TexturePath: "../ThankmasKit/icon_close.png");
+        }
       }
 
-      Label #RunesHeader {
-        Anchor: (Height: 22, Top: 6);
-        Padding: (Left: 3);
-        Style: (...@SectionStyle, TextColor: #B8F28A);
-        Text: "Runes";
+      Group #Rule {
+        Anchor: (Top: 128, Left: 54, Width: 792, Height: 33);
+        Background: (TexturePath: "../ThankmasKit/divider_orange_792.png");
       }
-      Group #RunesGrid {
-        LayoutMode: LeftWrap;
+
+      Group #ItemsGridContainer {
+        Anchor: (Top: 170, Left: 54, Width: 396, Height: 566);
+        LayoutMode: TopScrolling;
+        ScrollbarStyle: ScrollbarStyle(Spacing: 6, Size: 6, Background: (TexturePath: "../ThankmasKit/bar_track_s.png", Border: 3), Handle: (TexturePath: "../ThankmasKit/bar_fill_flat.png", Border: 3));
+
+        Group #ItemsGrid {
+          LayoutMode: Top;
+        }
       }
+
+      Group #ItemInfoContainer {
+        Anchor: (Top: 170, Left: 464, Width: 382, Height: 566);
+        Background: PatchStyle(TexturePath: "../ThankmasKit/panel_inset.png", Border: 30);
+
+        Group #PreviewSlot {
+          Anchor: (Top: 22, Left: 93, Width: 196, Height: 196);
+          Background: PatchStyle(TexturePath: "../ThankmasKit/slot_selected.png", Border: 30);
+
+          ItemSlot #ItemIcon {
+            Anchor: (Top: 23, Left: 23, Width: 150, Height: 150);
+            ShowQualityBackground: false;
+          }
+
+          AssetImage #CosmeticIcon {
+            Anchor: (Top: 23, Left: 23, Width: 150, Height: 150);
+            Visible: false;
+          }
+        }
+
+        Label #ItemName {
+          Anchor: (Top: 228, Left: 20, Width: 342, Height: 64);
+          Style: (FontSize: 24, TextColor: #FFFFFF, RenderBold: true, Wrap: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+          Text: "";
+        }
+
+        Label #ItemStatus {
+          Anchor: (Top: 294, Left: 20, Width: 342, Height: 26);
+          Style: (FontSize: 18, TextColor: #7FD08F, HorizontalAlignment: Center, VerticalAlignment: Center);
+          Text: "";
+        }
+
+        Label #ItemDescription {
+          Anchor: (Top: 328, Left: 24, Width: 334, Height: 112);
+          Style: (FontSize: 16, TextColor: #9FB0C4, Wrap: true, HorizontalAlignment: Center, VerticalAlignment: Start);
+          Text: "";
+        }
+
+        Label #CostKey {
+          Anchor: (Top: 452, Left: 24, Width: 150, Height: 24);
+          Style: (FontSize: 16, TextColor: #F5C04A, RenderBold: true, LetterSpacing: 3, HorizontalAlignment: Start, VerticalAlignment: Center);
+          Text: "COST";
+        }
+
+        Group #CostCoin {
+          Anchor: (Top: 482, Left: 24, Width: 32, Height: 32);
+          Background: (TexturePath: "../ThankmasKit/icon_coin.png");
+        }
+
+        Label #ItemCost {
+          Anchor: (Top: 476, Left: 64, Width: 110, Height: 44);
+          Style: (FontSize: 28, TextColor: #FFE08A, RenderBold: true, HorizontalAlignment: Start, VerticalAlignment: Center);
+          Text: "";
+        }
+
+        TextButton #DetailBuy {
+          Anchor: (Top: 464, Left: 186, Width: 172, Height: 72);
+          Style: @GoldButton;
+          Text: "BUY";
+        }
+      }
+    }
+
+    Group #XmasLeft {
+      Anchor: (Top: 65, Left: 30, Width: 70, Height: 156);
+      Background: (TexturePath: "../ThankmasXmas/garland_left.png");
+    }
+
+    Group #XmasTop {
+      Anchor: (Top: 65, Left: 100, Width: 850, Height: 90);
+      Background: (TexturePath: "../ThankmasXmas/garland_top.png");
+    }
+
+    Group #XmasRight {
+      Anchor: (Top: 65, Left: 950, Width: 80, Height: 164);
+      Background: (TexturePath: "../ThankmasXmas/garland_right.png");
+    }
+
+    Group #Subtitle {
+      Anchor: (Top: 915, Left: 80, Width: 900, Height: 70);
     }
   }
 }
-
-$C.@BackButton {}
