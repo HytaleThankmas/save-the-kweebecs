@@ -3,13 +3,12 @@
 
 Edits the pack's world resources in place:
 
-    Server/Instances/<Map>/resources/PointData.json          points (spawn/spawn, shops)
+    Server/Instances/<Map>/resources/PointData.json          points (team spawns)
     Server/Instances/<Map>/resources/TriggerVolumeData.json  CAGE volumes
 
 Contract (WorldContract.kt / docs/ASSETS.md): a marker carries exactly one bare
 tag key naming its type — no value. Spawn markers are keyed `SPAWN_<TEAM>`
-(framework `Regions.spawnTypeFor`), shops `KWEEBEC_SHOP` / `TRORK_SHOP` (points
-only), cage sites `CAGE` (**volumes only** — CageBehavior reads regions, which
+(framework `Regions.spawnTypeFor`; Goblins use `SPAWN_GOBLIN`), cage sites `CAGE` (**volumes only** — CageBehavior reads regions, which
 are trigger volumes; a CAGE point does nothing).
 
     tools/mapmarkers.py harvest <Map> <TAG> [--prefix spawn_kwee] [--volumes] [--live DIR] [--dry-run]
@@ -17,8 +16,7 @@ are trigger volumes; a CAGE point does nothing).
 
 Usage:
     tools/mapmarkers.py list  <Map>
-    tools/mapmarkers.py spawn <Map> <kweebecs|trorks> X Y Z [yawDeg]
-    tools/mapmarkers.py shop  <Map> <kweebecs|trorks> X Y Z [yawDeg]
+    tools/mapmarkers.py spawn <Map> <kweebecs|trorks|goblins> X Y Z [yawDeg]
     tools/mapmarkers.py cage  <Map> X Y Z [--half 2.0]   # X Y Z = prisoner's feet
     tools/mapmarkers.py rm    <Map> <id-or-name>...
     tools/mapmarkers.py tag   <Map> <point-name> <TAG>      # re-tag existing points by name
@@ -40,8 +38,9 @@ ROOT = Path(__file__).resolve().parent.parent
 INSTANCES = ROOT / "src/main/resources/Server/Instances"
 
 TEAMS = {
-    "kweebecs": ("SPAWN_KWEEBECS", "spawn_kwee", "KWEEBEC_SHOP", "shop_kweebec"),
-    "trorks": ("SPAWN_TRORKS", "spawn_tror", "TRORK_SHOP", "shop_trork"),
+    "kweebecs": ("SPAWN_KWEEBECS", "spawn_kwee"),
+    "trorks": ("SPAWN_TRORKS", "spawn_tror"),
+    "goblins": ("SPAWN_GOBLIN", "spawn_goblin"),
 }
 
 
@@ -67,7 +66,7 @@ def save(path, data):
 def team_of(word):
     key = word.lower()
     if key not in TEAMS:
-        sys.exit(f"unknown team '{word}' (kweebecs | trorks)")
+        sys.exit(f"unknown team '{word}' (kweebecs | trorks | goblins)")
     return TEAMS[key]
 
 
@@ -263,7 +262,7 @@ def describe(map_name):
     print(f"   points: {len(points)}   volumes: {len(volumes)}")
     point_tags = tally(points.values())
     volume_tags = tally(volumes.values())
-    for tag in ("SPAWN_KWEEBECS", "SPAWN_TRORKS", "KWEEBEC_SHOP", "TRORK_SHOP"):
+    for tag in ("SPAWN_KWEEBECS", "SPAWN_TRORKS", "SPAWN_GOBLIN"):
         print(f"   {tag:14} points={point_tags.get(tag, 0):3}  volumes={volume_tags.get(tag, 0):3}")
     print(f"   {'CAGE':14} points={point_tags.get('CAGE', 0):3}  volumes={volume_tags.get('CAGE', 0):3}")
     for key, entry in sorted(volumes.items()):
@@ -281,11 +280,10 @@ def main(argv):
 
     if cmd == "list":
         describe(map_name)
-    elif cmd in ("spawn", "shop"):
+    elif cmd == "spawn":
         if len(rest) < 4:
-            sys.exit(f"usage: {cmd} <Map> <kweebecs|trorks> X Y Z [yawDeg]")
-        spawn_tag, spawn_prefix, shop_tag, shop_prefix = team_of(rest[0])
-        tag, prefix = (spawn_tag, spawn_prefix) if cmd == "spawn" else (shop_tag, shop_prefix)
+            sys.exit(f"usage: {cmd} <Map> <kweebecs|trorks|goblins> X Y Z [yawDeg]")
+        tag, prefix = team_of(rest[0])
         x, y, z = rest[1], rest[2], rest[3]
         yaw = rest[4] if len(rest) > 4 else None
         pid, name = add_point(map_name, tag, prefix, x, y, z, yaw)

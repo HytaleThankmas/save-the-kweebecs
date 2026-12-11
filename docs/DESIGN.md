@@ -140,3 +140,8 @@ console than silent wrong-plugin-on-wrong-map behavior).
 - **Timer**: `MinigameContext.runLater` (tick-scheduled, world thread)
   started by the Playing transition; expiry re-checks the live phase
   before declaring the Trork win.
+
+The reusable Team Store Gift is placed directly in hotbar slot 9 when kits are
+given. Its gift-box model and texture are bundled from Thankmas Delivery; primary
+and secondary clicks still open the shop. On respawn, retained weapons across
+the player's inventory have their durability restored to their current maximum.

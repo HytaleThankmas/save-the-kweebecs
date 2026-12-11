@@ -6,7 +6,7 @@ Group #Root {
     Anchor: (Width: 1920, Height: 1080);
 
     Group #Bar {
-      Anchor: (Top: 20, Left: 640, Width: 640, Height: 92);
+      Anchor: (Top: 80, Left: 640, Width: 640, Height: 92);
       Background: PatchStyle(TexturePath: "../ThankmasKit/panel_dialog.png", Border: 30);
       Group #KweebecsIcon {
         Anchor: (Top: 25, Left: 14, Width: 56, Height: 42);

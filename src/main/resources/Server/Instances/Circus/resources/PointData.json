@@ -36,32 +36,6 @@
       },
       "Shape": "Sphere"
     },
-    "pt_03": {
-      "Position": {
-        "X": 61.5,
-        "Y": 66.125,
-        "Z": -70.5
-      },
-      "Enabled": true,
-      "Tags": {
-        "KWEEBEC_SHOP": ""
-      },
-      "Shape": "Sphere",
-      "Name": "shop_kweebec_1"
-    },
-    "pt_04": {
-      "Position": {
-        "X": 156.5,
-        "Y": 76.125,
-        "Z": -70.5
-      },
-      "Name": "shop_trork_1",
-      "Enabled": true,
-      "Tags": {
-        "TRORK_SHOP": ""
-      },
-      "Shape": "Sphere"
-    },
     "pt_05": {
       "Position": {
         "X": 48.5,

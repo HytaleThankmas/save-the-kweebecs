@@ -22,29 +22,24 @@ import gg.ginco.minigame.util.Regions
 import org.joml.Vector3d
 import kotlin.math.floor
 
-/**
- * Cage-site lifecycle: activates the block gate for this instance's world
- * and registers the site ids with it, stamps a placeholder cage block at
- * each site (dev maps made of void need a breakable cage piece; on the
- * authored real world the stamp is a harmless extra piece at the site's
- * center cell), and spawns the caged kweebec NPC per site, registered as
- * that site's rescue target (uuid lookup in [BlockGate]).
- *
- * The rescue itself is two steps: kweebecs break the cage, then click the
- * kweebec NPC — [BlockGate.RescueGate] completes it. The spawned prisoners
- * are frozen (no wandering AI) and carry the interaction marker; the rescue
- * gate enforces which team may click them.
- */
+/** Initializes all objectives before a round can start; partial spawning aborts and rolls back. */
 class CageBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-cages") {
 
     override val displayName = "Save the Kweebecs cages"
+
+    private val spawned = mutableListOf<Ref<EntityStore>>()
+    private val appearances = listOf(
+        "Kweebec_Sapling_Brown", "Kweebec_Sapling_Green", "Kweebec_Sapling_Orange",
+        "Kweebec_Sapling_Pink", "Kweebec_Sapling_Red", "Kweebec_Sapling_Yellow",
+    ).shuffled()
+    private var nextAppearance = 0
 
     override fun onActivate(ctx: MinigameContext) {
         val sites = ctx.regions(WorldContract.CAGE)
         if (sites.isEmpty()) throw IllegalStateException(
             "world missing the CAGE contract regions — not a Save the Kweebecs map (found none)")
-        BlockGate.activate(ctx.world.name)
-        BlockGate.registerSites(ctx.world.name, sites.map { it.id })
+        val defenders = MapFactions.configure(ctx)
+        val session = Rounds.create(ctx.world.name, ctx.controllerRef, defenders)
         registerCageMarkers(ctx, sites)
         // World events are overworld content: their stages, spawns and
         // announcements have no place inside a round. Clear the world's active
@@ -56,17 +51,31 @@ class CageBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-cages
         }
         // Chunk reads/writes are world-thread work.
         ctx.world.execute {
-            for (site in sites) {
-                stampPlaceholderCage(ctx, site)
-                spawnCagedKweebec(ctx, site)
+            if (!Rounds.current(ctx.store, session)) return@execute
+            try {
+                session.state.initialize(sites.map { it.id }, { id ->
+                    val site = sites.first { it.id == id }
+                    stampPlaceholderCage(ctx, site)
+                    spawnCagedKweebec(ctx, site)
+                }, { removePrisoners(ctx) })
+            } catch (failure: Throwable) {
+                com.hypixel.hytale.logger.HytaleLogger.forEnclosingClass().atSevere().withCause(failure)
+                    .log("Prisoner initialization failed; aborting round")
+                gg.ginco.minigame.util.Phases.set(ctx.store, ctx.controllerRef,
+                    gg.ginco.minigame.component.Phase.ending(gg.ginco.minigame.component.EndReason.FORCED))
             }
         }
     }
 
     override fun onDeactivate(ctx: MinigameContext) {
-        // The copied instance world is removed wholesale at teardown; the
-        // gate must not survive into a later round on the same world name.
-        BlockGate.deactivate(ctx.world.name)
+        ctx.world.worldMapManager.markerProviders.remove("stk_prisoners")
+        Rounds.remove(ctx.world.name, ctx.controllerRef)
+        removePrisoners(ctx)
+    }
+
+    private fun removePrisoners(ctx: MinigameContext) {
+        for (ref in spawned) if (ref.isValid) ctx.store.removeEntity(ref, com.hypixel.hytale.component.RemoveReason.REMOVE)
+        spawned.clear()
     }
 
     /** Puts a map marker on every cage site that still holds a prisoner. */
@@ -74,9 +83,10 @@ class CageBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-cages
         val centers = sites.associate { it.id to it.center() }
         val worldName = ctx.world.name
         ctx.world.worldMapManager.addMarkerProvider("stk_prisoners") { _, _, collector ->
+            val snapshot = Rounds.get(worldName)?.state?.snapshot() ?: return@addMarkerProvider
             for ((siteId, center) in centers) {
-                val state = BlockGate.stateOf(worldName, siteId) ?: continue
-                if (state == BlockGate.SiteState.SAVED) continue
+                val state = snapshot[siteId] ?: continue
+                if (state == RoundState.Site.SAVED) continue
                 collector.add(
                     MapMarkerBuilder("stk_prisoner_$siteId", "HuntSite.png", Transform(center))
                         .withName(Message.raw("Kweebec prisoner"))
@@ -115,7 +125,7 @@ class CageBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-cages
      * loudly: a site without its kweebec can never be rescued, so the round
      * would silently be unwinnable.
      */
-    private fun spawnCagedKweebec(ctx: MinigameContext, site: Regions.RegionInfo) {
+    private fun spawnCagedKweebec(ctx: MinigameContext, site: Regions.RegionInfo): java.util.UUID {
         val npc = NPCPlugin.get()
             ?: throw IllegalStateException("NPCPlugin not reachable — cannot spawn caged kweebecs")
         val centerX = floor((site.minX + site.maxX) / 2.0).toInt()
@@ -125,13 +135,24 @@ class CageBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-cages
             ctx.store, WorldContract.CAGED_KWEEBEC_ROLE, null, position, Rotation3f())
             ?: throw IllegalStateException(
                 "caged-kweebec spawn failed (role '${WorldContract.CAGED_KWEEBEC_ROLE}' missing?)")
+        spawned.add(pair.first())
+        // The base role uses a bald model. Colored variants generate random hair and facial attachments.
+        val appearance = appearances[nextAppearance++ % appearances.size]
+        check(com.hypixel.hytale.server.npc.components.NPCComponent.setAppearance(pair.first(), appearance, ctx.store)) {
+            "Could not apply prisoner appearance '$appearance'"
+        }
+        val model = requireNotNull(ctx.store.getComponent(pair.first(),
+            com.hypixel.hytale.server.core.modules.entity.component.ModelComponent.getComponentType())).model
+        ctx.store.putComponent(pair.first(),
+            com.hypixel.hytale.server.core.modules.entity.component.PersistentModel.getComponentType(),
+            com.hypixel.hytale.server.core.modules.entity.component.PersistentModel(model.toReference()))
         val uuid = ctx.store.getComponent(pair.first(), UUIDComponent.getComponentType())?.uuid
             ?: throw IllegalStateException("spawned caged kweebec has no UUIDComponent")
-        BlockGate.registerRescueNpc(ctx.world.name, uuid, site.id)
         // Canonical NPC freeze: keeps the prisoner in place and out of the AI
         // movement/behaviour loop while leaving interaction handling alive.
         ctx.store.ensureComponent(pair.first(), Frozen.getComponentType())
         makeRescuable(ctx, pair.first())
+        return uuid
     }
 
     /** Makes every live prisoner clickable (late joiners see them too). World thread. */

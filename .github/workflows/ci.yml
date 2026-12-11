@@ -1,8 +1,7 @@
 # CI for the Save the Kweebecs plugin.
 #
 # `build` compiles the plugin and runs the manifest generation + jar — no
-# Hytale account needed. If integration tests are added later (e.g. via
-# hytest), mirror the integration job from hytale-minigame-framework/ci.yml.
+# Hytale account needed.
 name: CI
 
 on:
