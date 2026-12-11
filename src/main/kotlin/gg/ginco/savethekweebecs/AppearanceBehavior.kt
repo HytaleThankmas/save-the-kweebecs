@@ -11,14 +11,6 @@ import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent
 import com.hypixel.hytale.server.core.modules.entity.player.PlayerSkinComponent
 import com.hypixel.hytale.server.core.universe.PlayerRef
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore
-import gg.ginco.minigame.behavior.GameBehavior
-import gg.ginco.minigame.behavior.MinigameContext
-import gg.ginco.minigame.component.Phase
-import gg.ginco.minigame.component.TeamData
-import gg.ginco.minigame.component.TeamRef
-import gg.ginco.minigame.event.PhaseChangedEvent
-import gg.ginco.minigame.event.PlayerJoinedInstanceEvent
-import gg.ginco.minigame.event.PlayerLeftInstanceEvent
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
@@ -27,7 +19,7 @@ import java.util.concurrent.ConcurrentHashMap
  * picked once per round and reapplied whenever something else replaces it.
  * Members get their own skin model back when they leave or the instance ends.
  */
-class AppearanceBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-appearance") {
+class AppearanceBehavior : GameBehavior("save-the-kweebecs-appearance") {
 
     override val displayName = "Save the Kweebecs team appearance"
 
@@ -36,33 +28,28 @@ class AppearanceBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs
     private val looks = HashMap<UUID, Look>()
     private var active = false
 
-    override fun onActivate(ctx: MinigameContext) {
+    override fun onActivate(ctx: RoundContext) {
         active = true
-        ctx.onEvent<PlayerJoinedInstanceEvent> { e ->
-            if (e.instance == ctx.controllerRef) dress(ctx, e.playerEntity)
+        ctx.onEvent<PlayerJoinedRoundEvent> { e ->
+            dress(ctx, e.playerEntity)
         }
-        ctx.onEvent<PlayerLeftInstanceEvent> { e ->
-            if (e.instance != ctx.controllerRef) return@onEvent
-            val player = e.playerEntity
-            if (player == null) looks.remove(e.uuid) else undress(ctx.store, player)
-        }
+        ctx.onEvent<PlayerLeftRoundEvent> { e -> looks.remove(e.uuid) }
         ctx.onEvent<PhaseChangedEvent> { e ->
-            if (e.instance != ctx.controllerRef) return@onEvent
-            if (e.new != Phase.Kind.COUNTDOWN && e.new != Phase.Kind.PLAYING) return@onEvent
+            if (e.new != Phase.Kind.PREPARING && e.new != Phase.Kind.PLAYING) return@onEvent
             // Phase events can fire during ECS processing, where store writes are rejected.
             ctx.world.execute { if (active) for (player in ctx.players().all()) dress(ctx, player) }
         }
         scheduleCheck(ctx)
     }
 
-    override fun onDeactivate(ctx: MinigameContext) {
+    override fun onDeactivate(ctx: RoundContext) {
         active = false
         for (player in ctx.players().all()) undress(ctx.store, player)
         looks.clear()
     }
 
     /** Respawn, effects and reconnects can all swap the model, so members are re-checked every second. */
-    private fun scheduleCheck(ctx: MinigameContext) {
+    private fun scheduleCheck(ctx: RoundContext) {
         ctx.runLater(CHECK_TICKS) {
             if (!active) return@runLater
             for (player in ctx.players().all()) dress(ctx, player)
@@ -70,7 +57,7 @@ class AppearanceBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs
         }
     }
 
-    private fun dress(ctx: MinigameContext, player: Ref<EntityStore>) {
+    private fun dress(ctx: RoundContext, player: Ref<EntityStore>) {
         if (!player.isValid) return
         val store = ctx.store
         val uuid = store.getComponent(player, PlayerRef.getComponentType())?.uuid ?: return
@@ -97,8 +84,7 @@ class AppearanceBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs
     }
 
     private fun teamOf(store: Store<EntityStore>, player: Ref<EntityStore>): String? {
-        val teamRef = store.getComponent(player, TeamRef.componentType)?.teamRef?.takeIf { it.isValid() } ?: return null
-        return store.getComponent(teamRef, TeamData.componentType)?.name
+        return Rounds.team(store, player)
     }
 
     companion object {

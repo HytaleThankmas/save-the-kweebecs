@@ -8,7 +8,7 @@ Edits the pack's world resources in place:
 
 Contract (WorldContract.kt / docs/ASSETS.md): a marker carries exactly one bare
 tag key naming its type — no value. Spawn markers are keyed `SPAWN_<TEAM>`
-(framework `Regions.spawnTypeFor`; Goblins use `SPAWN_GOBLIN`), cage sites `CAGE` (**volumes only** — CageBehavior reads regions, which
+(`Regions.spawnTypeFor`; Goblins use `SPAWN_GOBLIN`), cage sites `CAGE` (**volumes only**: CageBehavior reads regions, which
 are trigger volumes; a CAGE point does nothing).
 
     tools/mapmarkers.py harvest <Map> <TAG> [--prefix spawn_kwee] [--volumes] [--live DIR] [--dry-run]

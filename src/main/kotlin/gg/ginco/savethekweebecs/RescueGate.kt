@@ -40,7 +40,7 @@ class RescueGate : EntityEventSystem<EntityStore, UseEntityEvent.Pre>(UseEntityE
             try {
                 FxBehavior.rescued(store, session, clickerRef, targetRef)
                 store.getComponent(clickerRef, PlayerRef.getComponentType())?.let {
-                    EconomyBehavior.awardRescue(store, session.controller, it)
+                    EconomyBehavior.awardRescue(store, session.round, it)
                 }
             } finally {
                 try {

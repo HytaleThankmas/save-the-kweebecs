@@ -10,7 +10,8 @@
 # HYTALE_VERSION (default: whatever build.gradle.kts targets). hyctl creates the
 # game session, so no gradle runServer is involved; run/mods is rebuilt here to
 # mirror what hygradle's ModsDeploy would produce (plugin jar + the hard-dep
-# framework/carrier jars from the sibling checkouts).
+# Kotlin carrier jar from the sibling checkout). Set GAMESUI_JAR to a GamesUI
+# plugin jar to deploy it alongside.
 set -u
 cd "$(dirname "$0")/.."
 
@@ -23,16 +24,15 @@ server_pids() {
 }
 
 deploy_mods() {
-    local framework carrier
-    framework=$(ls ../hytale-minigame-framework/build/libs/hytale-minigame-framework-*.jar 2>/dev/null | grep -vE -- '-(sources|javadoc)\.jar$' | sort -V | tail -1)
+    local carrier
     carrier=$(ls ../kotlin-for-hytale/build/libs/kotlin-for-hytale-*.jar 2>/dev/null | grep -vE -- '-(sources|javadoc)\.jar$' | sort -V | tail -1)
-    [ -n "$framework" ] || { echo "missing framework jar (build ../hytale-minigame-framework)" >&2; exit 1; }
     [ -n "$carrier" ] || { echo "missing carrier jar (build ../kotlin-for-hytale)" >&2; exit 1; }
     local plugin
     plugin=$(ls build/libs/save-the-kweebecs-*.jar | sort -V | tail -1)
     rm -rf run/mods
     mkdir -p run/mods
-    cp "$plugin" "$framework" "$carrier" run/mods/
+    cp "$plugin" "$carrier" run/mods/
+    [ -z "${GAMESUI_JAR:-}" ] || cp "$GAMESUI_JAR" run/mods/
     echo "mods: $(cd run/mods && ls | tr '\n' ' ')"
 }
 
@@ -69,7 +69,7 @@ console)
     printf '%s\n' "$*" > "$CONSOLE_IN"
     ;;
 *)
-    sed -n '2,13p' "$0"
+    sed -n '2,14p' "$0"
     exit 1
     ;;
 esac

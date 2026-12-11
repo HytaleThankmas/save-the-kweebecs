@@ -1,8 +1,10 @@
 package gg.ginco.savethekweebecs
 
+import com.hypixel.hytale.server.core.event.events.player.AddPlayerToWorldEvent
+import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent
 import com.hypixel.hytale.server.core.plugin.JavaPlugin
 import com.hypixel.hytale.server.core.plugin.JavaPluginInit
-import gg.ginco.minigame.behavior.GameBehaviors
+import com.hypixel.hytale.server.core.universe.world.events.RemoveWorldEvent
 import java.util.logging.Level
 
 class Plugin(init: JavaPluginInit) : JavaPlugin(init) {
@@ -13,18 +15,19 @@ class Plugin(init: JavaPluginInit) : JavaPlugin(init) {
             "SaveTheKweebecs", TeamRespawnController::class.java, TeamRespawnController.CODEC)
         getCodecRegistry(com.hypixel.hytale.server.core.modules.interaction.interaction.config.Interaction.CODEC)
             .register("SaveTheKweebecs_OpenStore", OpenStoreInteraction::class.java, OpenStoreInteraction.CODEC)
-        // Behaviors activate by id; the save-the-kweebecs- prefix namespaces them against other plugins.
-        GameBehaviors.register("save-the-kweebecs-cages") { ctx -> CageBehavior(ctx) }
-        GameBehaviors.register("save-the-kweebecs-economy") { ctx -> EconomyBehavior(ctx) }
-        GameBehaviors.register("save-the-kweebecs-round") { ctx -> RoundBehavior(ctx) }
-        GameBehaviors.register("save-the-kweebecs-kits") { ctx -> KitBehavior(ctx) }
-        GameBehaviors.register("save-the-kweebecs-respawn") { ctx -> RespawnBehavior(ctx) }
-        GameBehaviors.register("save-the-kweebecs-nameplates") { ctx -> NameplateBehavior(ctx) }
-        GameBehaviors.register("save-the-kweebecs-hud") { ctx -> HudBehavior(ctx) }
-        GameBehaviors.register("save-the-kweebecs-appearance") { ctx -> AppearanceBehavior(ctx) }
-        eventRegistry.registerGlobal(com.hypixel.hytale.server.core.event.events.player.AddPlayerToWorldEvent::class.java,
-            AppearanceBehavior::restoreOnWorldChange)
-        GameBehaviors.register("save-the-kweebecs-fx") { ctx -> FxBehavior(ctx) }
+        eventRegistry.registerGlobal(AddPlayerToWorldEvent::class.java, AppearanceBehavior::restoreOnWorldChange)
+        eventRegistry.registerGlobal(PlayerReadyEvent::class.java) { e ->
+            val ref = e.playerRef
+            if (!ref.isValid) return@registerGlobal
+            val world = ref.store.externalData.world
+            val ready = Runnable {
+                if (!ref.isValid) return@Runnable
+                RoundExit.onReady(ref)
+                Round.of(world)?.onReady(ref)
+            }
+            if (world.isInThread) ready.run() else world.execute(ready)
+        }
+        eventRegistry.registerGlobal(RemoveWorldEvent::class.java) { e -> Round.of(e.world)?.abandon() }
         // Round-critical ECS gates — see BlockGate.
         entityStoreRegistry.registerSystem(BlockGate.DamageGate())
         entityStoreRegistry.registerSystem(BlockGate.BreakGate())
@@ -33,16 +36,20 @@ class Plugin(init: JavaPluginInit) : JavaPlugin(init) {
         entityStoreRegistry.registerSystem(KillCoinGate())
         entityStoreRegistry.registerSystem(RescueNpcShield())
         entityStoreRegistry.registerSystem(TeamDamageGate())
-        logger.at(Level.INFO).log("behaviors registered: %s", GameBehaviors.ids())
+        entityStoreRegistry.registerSystem(RoundExit())
     }
 
     override fun start() {
         logger.at(Level.INFO).log("Save the Kweebecs started")
         commandRegistry.registerCommand(ShopCommand())
-        logger.at(Level.INFO).log("Minigame framework reachable: no instance world(s) expected at boot")
+        commandRegistry.registerCommand(StkCommand())
+        if (!GamesUi.register(this)) {
+            logger.at(Level.WARNING).log("GamesUI (Melodic:ThankmasGames) is not installed, so rounds start only through /stk start")
+        }
     }
 
     override fun shutdown() {
+        for (round in Round.all().toList()) round.abandon()
         logger.at(Level.INFO).log("Save the Kweebecs shut down")
     }
 }

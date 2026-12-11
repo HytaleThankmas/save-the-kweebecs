@@ -40,10 +40,17 @@ messages that explain the playtest reason.
 
 ## Round flow
 
-- The round auto-starts at 6 players (`MinPlayers`), up to 20.
-- The countdown lasts 30 seconds (`WorldContract.COUNTDOWN_SECONDS`) and
-  returns to waiting if the connected headcount drops below `MinPlayers`.
+- GamesUI queues players per map and starts a game at 6 players
+  (`MinPlayers`), up to 20, after its own lobby countdown.
+- Teams are split when the round starts: players in queue order each join
+  the team with fewer members, ties broken at random. Players arriving
+  later join the team with fewer connected members. A player who
+  reconnects rejoins their old team.
+- Players are placed on their team spawns, then prepare for 10 seconds
+  (`WorldContract.PREPARE_SECONDS`) under the countdown HUD. Damage, block
+  breaks and the shop are locked until play starts.
 - The round lasts 7 minutes (`WorldContract.ROUND_SECONDS`).
+- After the 10 second ending everyone returns to the lobby.
 
 ## Presentation
 
@@ -63,8 +70,8 @@ messages that explain the playtest reason.
 ## Kits
 
 - Members receive their team's **basic kit** the moment they join the
-  instance (and again on reconnect — a disconnect destroys the entity and
-  its inventory). The starting gear per team is listed under Economy. Joining replaces whatever the player carried in.
+  round (and again on reconnect, since leaving the round world clears the
+  inventory). The starting gear per team is listed under Economy. Joining replaces whatever the player carried in.
 - **Items are never dropped on death**: the instance world's death config
   is pinned to `ItemsLossMode.NONE` at activation, so kits persist across
   respawns — the economy, not item loss, is the death consequence.
@@ -76,8 +83,8 @@ messages that explain the playtest reason.
 - Coins are player-scoped and persist across respawns within the round
   (dying keeps your coins; the economy rewards participation, not
   survival).
-- Coins live in the instance stats (`kills`, `rescues`, `coins` per
-  player — the ledger) mirrored into an in-memory wallet for fast reads;
+- Coins live in the round stats (`kills`, `rescues`, `coins` per
+  player, the ledger) mirrored into an in-memory wallet for fast reads;
   `/shop` shows the balance, the shop page spends from the wallet.
 - Every member carries a **Team Store Gift** in hotbar slot 9. Using it
   opens their team's shop page.
@@ -102,12 +109,12 @@ messages that explain the playtest reason.
 ## World contract (both the dev map and the real world obey this)
 
 The world asset *itself* carries the geometry; the plugin reads only these
-**region/type contracts** (framework regions are world content, so the real
-world ships with the same types once region-authoring lands):
+**region/type contracts** (regions are world content, so the real world
+ships with the same types):
 
 | Contract | Meaning |
 |---|---|
-| `SPAWN_KWEEBECS` / `SPAWN_TRORKS` | spawn points per team — the framework derives the type id as `SPAWN_` + the uppercase team name (`Regions.spawnTypeFor`) |
+| `SPAWN_KWEEBECS` / `SPAWN_TRORKS` / `SPAWN_GOBLIN` | spawn points per team. The Kweebec and Trork ids are `SPAWN_` + the uppercase team name (`Regions.spawnTypeFor`) |
 | `CAGE` region per cage site | cage anchor; the plugin opens the cage, spawns the kweebec NPC, and tracks the rescue state at that site |
 | `SHOP_KWEEBEC` / `SHOP_TRORK` (optional) | shopkeeper spawn points; the NPC is spawned at the point and opens that team's shop on click |
 
@@ -115,21 +122,34 @@ Behavior code never hardcodes coordinates — it looks up the contract and
 fails loudly at instance start when the world is missing it (better a red
 console than silent wrong-plugin-on-wrong-map behavior).
 
-## Framework mapping
+## Round core mapping
 
-- 2 teams, round phases via `Phases` (Waiting → Countdown → Playing →
-  Ending → Cleanup); the round clock starts at the Countdown→Playing
-  transition (`PhaseChangedEvent`), and both win paths end the round via
-  `Phases.set` + `Phase.ending(reason)`.
+- One `Round` per instance world (`Round.kt`) owns the round: phases
+  (Waiting, Preparing, Playing, Ending), team membership by player uuid,
+  the per-round stats ledger, and the behaviors. GamesUI's
+  `GameStartEvent` (adapter in `GamesUi.kt`) or `/stk start` creates it.
+- The round clock starts at the Preparing to Playing transition
+  (`PhaseChangedEvent`), and both win paths end the round by setting
+  `Phase.ending(reason)`. When Ending runs out, the behaviors deactivate,
+  everyone leaves through `InstancesPlugin.exitInstance` (the instance's
+  return point) and the instance is flagged with `safeRemoveInstance`.
 - Behaviors (`save-the-kweebecs-cages`, `-economy`, `-round`, `-kits`,
-  `-respawn`, `-nameplates`, `-hud`, `-appearance`, `-fx`) and ECS gate
-  systems (block damage/break/place, rescue click, kill coins, kweebec
-  shield, team damage; see `BlockGate.kt`, `RescueGate.kt` and
-  `CombatGates.kt`) are registered once at plugin setup and active only in
-  gated instance worlds. The shop opens from the store item
+  `-respawn`, `-nameplates`, `-hud`, `-appearance`, `-fx`) activate with
+  their round and listen through its `RoundContext`: round events
+  (phase changes, members joining and leaving) and timers end with the
+  round. ECS gate systems (block damage/break/place, rescue click, kill
+  coins, kweebec shield, team damage; see `BlockGate.kt`, `RescueGate.kt`
+  and `CombatGates.kt`) are registered once at plugin setup and act only in
+  worlds with a live round. The shop opens from the store item
   (`OpenStoreInteraction`).
-- Coins: `InstanceStats` counters (per-player `kills`/`rescues`/`coins` +
-  instance totals) with the wallet as the fast read layer.
+- A player leaving a round world any way (world change, disconnect) is
+  cleaned by `RoundExit`: kit, nameplate and music are stripped from the
+  entity before it is saved or moves on, and round HUDs and the death game
+  mode are cleared once the player is ready wherever they land. The skin
+  returns on arrival in another world.
+- Coins: round stats counters (per-player `kills`/`rescues`/`coins` +
+  round totals) with the wallet as the fast read layer. Stats are not
+  kept past the round.
 
 ## Deliberately out of scope
 
@@ -160,17 +180,16 @@ console than silent wrong-plugin-on-wrong-map behavior).
   prisoners spawn — so the client offers the click interaction. They are
   registered by uuid → site for the click lookup and the damage shield.
 - **Shop click**: `UseEntityEvent.Pre` on a registered shopkeeper NPC
-  checks the clicker's `InMinigame` link and team, cancels the vanilla
+  checks the clicker's round membership and team, cancels the vanilla
   interaction and opens `ShopPage`. Purchases re-check the team and spend
   from `Wallets` before adding the item.
 - **Kill coins**: `KillFeedEvent.Display` (damage module, dispatched for
   the decedent) names the killer through `Damage.EntitySource.ref`; both
-  parties must carry the instance membership (`InMinigame`) for the award
-  to pay.
+  parties must be round members for the award to pay.
 - **Threading**: ECS event handlers may run mid-scan; store writes
-  (stats, messages, `Phases.set`, `removeEntity`) are deferred to the
+  (stats, messages, phase changes, `removeEntity`) are deferred to the
   world thread via `world.execute { … }` from every gate.
-- **Timer**: `MinigameContext.runLater` (tick-scheduled, world thread)
+- **Timer**: `RoundContext.runLater` (tick-scheduled, world thread)
   started by the Playing transition; expiry re-checks the live phase
   before declaring the Trork win.
 

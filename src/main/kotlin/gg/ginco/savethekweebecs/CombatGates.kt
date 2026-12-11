@@ -30,12 +30,11 @@ class KillCoinGate : EntityEventSystem<EntityStore, KillFeedEvent.Display>(KillF
         if (killerRef == victimRef) return
         world.execute {
             if (!Rounds.playing(store, session) || !Rounds.member(store, session, killerRef) || !Rounds.member(store, session, victimRef)) return@execute
-            val controllerRef = session.controller
             val killer = store.getComponent(killerRef, PlayerRef.getComponentType())
                 ?: return@execute
             val victim = store.getComponent(victimRef, PlayerRef.getComponentType()) ?: return@execute
             if (Rounds.team(store, killerRef) == Rounds.team(store, victimRef)) return@execute
-            EconomyBehavior.awardKill(store, controllerRef, killer)
+            EconomyBehavior.awardKill(store, session.round, killer)
             FxBehavior.killed(store, killer, victimRef, victim)
         }
     }

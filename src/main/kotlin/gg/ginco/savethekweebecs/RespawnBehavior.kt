@@ -6,17 +6,12 @@ import com.hypixel.hytale.protocol.GameMode
 import com.hypixel.hytale.protocol.packets.interface_.EventTitleStyle
 import com.hypixel.hytale.server.core.Message
 import com.hypixel.hytale.server.core.entity.entities.Player
-import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent
 import com.hypixel.hytale.server.core.modules.entity.gamemode.GameModeTypes
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap
 import com.hypixel.hytale.server.core.modules.entitystats.asset.DefaultEntityStatTypes
 import com.hypixel.hytale.server.core.universe.PlayerRef
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore
 import com.hypixel.hytale.server.core.util.EventTitleUtil
-import gg.ginco.minigame.behavior.GameBehavior
-import gg.ginco.minigame.behavior.MinigameContext
-import gg.ginco.minigame.event.PlayerJoinedInstanceEvent
-import gg.ginco.minigame.event.PlayerLeftInstanceEvent
 import java.util.UUID
 import kotlin.math.ceil
 
@@ -27,57 +22,32 @@ import kotlin.math.ceil
  * them to a team spawn through the world's [TeamRespawnController]. Outside live play a
  * spectating member is revived at once. State is touched on the world thread only.
  */
-class RespawnBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-respawn") {
+class RespawnBehavior : GameBehavior("save-the-kweebecs-respawn") {
 
     override val displayName = "Save the Kweebecs respawn delay"
 
     private class Pending(val deadline: Long, var shown: Int = 0)
 
     private val pending = HashMap<UUID, Pending>()
-    /** Members who disconnected while spectating. Their saved position may be anywhere a spectator can fly. */
-    private val respawnOnReturn = HashSet<UUID>()
 
-    override fun onActivate(ctx: MinigameContext) {
-        ctx.onEvent<PlayerLeftInstanceEvent> { e ->
-            if (e.instance != ctx.controllerRef) return@onEvent
-            pending.remove(e.uuid)
-            respawnOnReturn.remove(e.uuid)
-            e.playerEntity?.takeIf { it.isValid }?.let { leaveDeathType(ctx, it) }
-        }
-        ctx.onEvent<PlayerDisconnectEvent> { e ->
-            val ref = e.playerRef.reference ?: return@onEvent
-            if (ref.store !== ctx.store) return@onEvent
-            val uuid = e.playerRef.uuid
-            // The entity is saved on removal, which is queued on the world thread after this event.
-            val clear = Runnable {
-                pending.remove(uuid)
-                if (ref.isValid && ctx.membershipOf(ref)?.controllerRef == ctx.controllerRef && leaveDeathType(ctx, ref)) {
-                    respawnOnReturn.add(uuid)
-                }
-            }
-            if (ctx.world.isInThread) clear.run() else ctx.world.execute(clear)
-        }
-        ctx.onEvent<PlayerJoinedInstanceEvent> { e ->
-            if (e.instance != ctx.controllerRef) return@onEvent
-            if (respawnOnReturn.remove(e.player.uuid)) sendToSpawn(ctx, e.playerEntity)
-        }
+    override fun onActivate(ctx: RoundContext) {
+        ctx.onEvent<PlayerLeftRoundEvent> { e -> pending.remove(e.uuid) }
         tick(ctx)
     }
 
-    override fun onDeactivate(ctx: MinigameContext) {
+    override fun onDeactivate(ctx: RoundContext) {
         for (player in ctx.players().all()) leaveDeathType(ctx, player)
         pending.clear()
-        respawnOnReturn.clear()
     }
 
-    private fun tick(ctx: MinigameContext) {
+    private fun tick(ctx: RoundContext) {
         ctx.runLater(POLL_TICKS) {
             update(ctx)
             tick(ctx)
         }
     }
 
-    private fun update(ctx: MinigameContext) {
+    private fun update(ctx: RoundContext) {
         val session = Rounds.get(ctx.world.name) ?: return
         val live = Rounds.playing(ctx.store, session)
         val now = System.nanoTime()
@@ -99,7 +69,7 @@ class RespawnBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-re
         pending.keys.retainAll(spectating)
     }
 
-    private fun revive(ctx: MinigameContext, player: Ref<EntityStore>): Boolean {
+    private fun revive(ctx: RoundContext, player: Ref<EntityStore>): Boolean {
         if (!leaveDeathType(ctx, player)) return false
         ctx.store.getComponent(player, EntityStatMap.getComponentType())
             ?.maximizeStatValue(DefaultEntityStatTypes.getHealth())
@@ -108,14 +78,14 @@ class RespawnBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-re
     }
 
     /** Returns true when [player] was in the death type and has left it. */
-    private fun leaveDeathType(ctx: MinigameContext, player: Ref<EntityStore>): Boolean {
+    private fun leaveDeathType(ctx: RoundContext, player: Ref<EntityStore>): Boolean {
         if (GameModeTypes.getCurrentTypeId(player, ctx.store) != WorldContract.DEATH_GAME_MODE_TYPE) return false
         if (!GameModeTypes.exit(player, ctx.store)) return false
         Player.setGameMode(player, GameMode.Adventure, ctx.store)
         return true
     }
 
-    private fun sendToSpawn(ctx: MinigameContext, player: Ref<EntityStore>) {
+    private fun sendToSpawn(ctx: RoundContext, player: Ref<EntityStore>) {
         ctx.world.deathConfig.respawnController.respawnPlayer(ctx.world, player, ctx.store).exceptionally { failure ->
             LOGGER.atSevere().withCause(failure).log("Delayed respawn teleport failed")
             null

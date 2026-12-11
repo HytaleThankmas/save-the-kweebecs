@@ -15,15 +15,11 @@ import com.hypixel.hytale.server.core.asset.type.blocktype.config.RotationTuple
 import com.hypixel.hytale.server.core.entity.Frozen
 import com.hypixel.hytale.server.core.entity.UUIDComponent
 import com.hypixel.hytale.server.npc.NPCPlugin
-import gg.ginco.minigame.behavior.GameBehavior
-import gg.ginco.minigame.behavior.MinigameContext
-import gg.ginco.minigame.event.PlayerJoinedInstanceEvent
-import gg.ginco.minigame.util.Regions
 import org.joml.Vector3d
 import kotlin.math.floor
 
 /** Initializes all objectives before a round can start; partial spawning aborts and rolls back. */
-class CageBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-cages") {
+class CageBehavior : GameBehavior("save-the-kweebecs-cages") {
 
     override val displayName = "Save the Kweebecs cages"
 
@@ -34,21 +30,18 @@ class CageBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-cages
     ).shuffled()
     private var nextAppearance = 0
 
-    override fun onActivate(ctx: MinigameContext) {
+    override fun onActivate(ctx: RoundContext) {
         val sites = ctx.regions(WorldContract.CAGE)
         if (sites.isEmpty()) throw IllegalStateException(
             "world missing the CAGE contract regions — not a Save the Kweebecs map (found none)")
         val defenders = MapFactions.configure(ctx)
-        val session = Rounds.create(ctx.world.name, ctx.controllerRef, defenders)
+        val session = Rounds.create(ctx.world.name, ctx.round, defenders)
         registerCageMarkers(ctx, sites)
         // World events are overworld content: their stages, spawns and
         // announcements have no place inside a round. Clear the world's active
         // event storage once, at activation.
         runCatching { ctx.store.getResource(WorldEventStorage.getResourceType()).clear() }
-        ctx.onEvent<PlayerJoinedInstanceEvent> { e ->
-            if (e.instance != ctx.controllerRef) return@onEvent
-            makePrisonersRescuableFor(ctx)
-        }
+        ctx.onEvent<PlayerJoinedRoundEvent> { makePrisonersRescuableFor(ctx) }
         // Chunk reads/writes are world-thread work.
         ctx.world.execute {
             if (!Rounds.current(ctx.store, session)) return@execute
@@ -61,26 +54,24 @@ class CageBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-cages
             } catch (failure: Throwable) {
                 com.hypixel.hytale.logger.HytaleLogger.forEnclosingClass().atSevere().withCause(failure)
                     .log("Prisoner initialization failed; aborting round")
-                gg.ginco.minigame.util.Phases.set(ctx.store, ctx.controllerRef,
-                    gg.ginco.minigame.component.Phase.ending(gg.ginco.minigame.component.EndReason.FORCED,
-                        WorldContract.ENDING_SECONDS.toFloat()))
+                ctx.round.setPhase(Phase.ending(EndReason.FORCED, WorldContract.ENDING_SECONDS))
             }
         }
     }
 
-    override fun onDeactivate(ctx: MinigameContext) {
+    override fun onDeactivate(ctx: RoundContext) {
         ctx.world.worldMapManager.markerProviders.remove("stk_prisoners")
-        Rounds.remove(ctx.world.name, ctx.controllerRef)
+        Rounds.remove(ctx.world.name, ctx.round)
         removePrisoners(ctx)
     }
 
-    private fun removePrisoners(ctx: MinigameContext) {
+    private fun removePrisoners(ctx: RoundContext) {
         for (ref in spawned) if (ref.isValid) ctx.store.removeEntity(ref, com.hypixel.hytale.component.RemoveReason.REMOVE)
         spawned.clear()
     }
 
     /** Puts a map marker on every cage site that still holds a prisoner. */
-    private fun registerCageMarkers(ctx: MinigameContext, sites: List<Regions.RegionInfo>) {
+    private fun registerCageMarkers(ctx: RoundContext, sites: List<Regions.RegionInfo>) {
         val centers = sites.associate { it.id to it.center() }
         val worldName = ctx.world.name
         ctx.world.worldMapManager.addMarkerProvider("stk_prisoners") { _, _, collector ->
@@ -98,7 +89,7 @@ class CageBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-cages
     }
 
     /** Stamps one cage block at the site's center-top cell, best effort. */
-    private fun stampPlaceholderCage(ctx: MinigameContext, site: Regions.RegionInfo) {
+    private fun stampPlaceholderCage(ctx: RoundContext, site: Regions.RegionInfo) {
         val centerX = floor((site.minX + site.maxX) / 2.0).toInt()
         val centerZ = floor((site.minZ + site.maxZ) / 2.0).toInt()
         val y = floor(site.maxY).toInt() - 1 // top-most cell of the region column
@@ -126,7 +117,7 @@ class CageBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-cages
      * loudly: a site without its kweebec can never be rescued, so the round
      * would silently be unwinnable.
      */
-    private fun spawnCagedKweebec(ctx: MinigameContext, site: Regions.RegionInfo): java.util.UUID {
+    private fun spawnCagedKweebec(ctx: RoundContext, site: Regions.RegionInfo): java.util.UUID {
         val npc = NPCPlugin.get()
             ?: throw IllegalStateException("NPCPlugin not reachable — cannot spawn caged kweebecs")
         val centerX = floor((site.minX + site.maxX) / 2.0).toInt()
@@ -157,7 +148,7 @@ class CageBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-cages
     }
 
     /** Makes every live prisoner clickable (late joiners see them too). World thread. */
-    private fun makePrisonersRescuableFor(ctx: MinigameContext) {
+    private fun makePrisonersRescuableFor(ctx: RoundContext) {
         // Collect first: forEachAlivePrisoner holds the store processing lock.
         val prisoners = mutableListOf<Ref<EntityStore>>()
         BlockGate.forEachAlivePrisoner(ctx.store, ctx.world.name) { npcRef, _ ->
@@ -166,7 +157,7 @@ class CageBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-cages
         for (npcRef in prisoners) makeRescuable(ctx, npcRef)
     }
 
-    private fun makeRescuable(ctx: MinigameContext, npcRef: Ref<EntityStore>) {
+    private fun makeRescuable(ctx: RoundContext, npcRef: Ref<EntityStore>) {
         NpcInteraction.makeUsable(ctx.store, npcRef)
     }
 }

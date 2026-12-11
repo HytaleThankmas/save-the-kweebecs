@@ -2,6 +2,7 @@ package gg.ginco.savethekweebecs
 
 import com.hypixel.hytale.assetstore.map.AssetMapWithIndexes
 import com.hypixel.hytale.builtin.audio.components.ForcedMusicTracker
+import com.hypixel.hytale.component.Holder
 import com.hypixel.hytale.component.Ref
 import com.hypixel.hytale.component.Store
 import com.hypixel.hytale.logger.HytaleLogger
@@ -20,17 +21,6 @@ import com.hypixel.hytale.server.core.universe.world.ParticleUtil
 import com.hypixel.hytale.server.core.universe.world.SoundUtil
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore
 import com.hypixel.hytale.server.core.util.EventTitleUtil
-import gg.ginco.minigame.behavior.GameBehavior
-import gg.ginco.minigame.behavior.MinigameContext
-import gg.ginco.minigame.component.EndReason
-import gg.ginco.minigame.component.Phase
-import gg.ginco.minigame.component.TeamData
-import gg.ginco.minigame.component.TeamRef
-import gg.ginco.minigame.event.PhaseChangedEvent
-import gg.ginco.minigame.event.PlayerJoinedInstanceEvent
-import gg.ginco.minigame.event.PlayerLeftInstanceEvent
-import gg.ginco.minigame.util.PlayerSet
-import gg.ginco.minigame.util.Teams
 import org.joml.Vector3d
 import kotlin.math.ceil
 import kotlin.random.Random
@@ -40,67 +30,60 @@ import kotlin.random.Random
  * ending fireworks. Kill and rescue effects are triggered by the gates through
  * the companion.
  */
-class FxBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-fx") {
+class FxBehavior : GameBehavior("save-the-kweebecs-fx") {
 
     override val displayName = "Save the Kweebecs sounds, music and effects"
 
     private var lastSecond = -1
 
-    override fun onActivate(ctx: MinigameContext) {
+    override fun onActivate(ctx: RoundContext) {
         ctx.onEvent<PhaseChangedEvent> { e ->
-            if (e.instance != ctx.controllerRef) return@onEvent
             when (e.new) {
                 Phase.Kind.PLAYING -> roundStarted(ctx)
                 Phase.Kind.ENDING -> roundEnded(ctx)
-                Phase.Kind.CLEANUP -> for (player in ctx.players().all()) stopMusic(ctx.store, player)
                 else -> {}
             }
         }
-        ctx.onEvent<PlayerJoinedInstanceEvent> { e ->
-            if (e.instance != ctx.controllerRef || phase(ctx)?.kind != Phase.Kind.PLAYING) return@onEvent
+        ctx.onEvent<PlayerJoinedRoundEvent> { e ->
+            if (ctx.phase.kind != Phase.Kind.PLAYING) return@onEvent
             val player = e.playerEntity.takeIf { it.isValid && it.store === ctx.store } ?: return@onEvent
             startMusic(ctx.store, player)
-        }
-        ctx.onEvent<PlayerLeftInstanceEvent> { e ->
-            if (e.instance != ctx.controllerRef) return@onEvent
-            val player = e.playerEntity?.takeIf { it.isValid && it.store === ctx.store } ?: return@onEvent
-            stopMusic(ctx.store, player)
         }
         tick(ctx)
     }
 
-    override fun onDeactivate(ctx: MinigameContext) {
+    override fun onDeactivate(ctx: RoundContext) {
         for (player in ctx.players().all()) stopMusic(ctx.store, player)
     }
 
     // runLater drops the task once the behavior is deactivated, ending the loop.
-    private fun tick(ctx: MinigameContext) {
+    private fun tick(ctx: RoundContext) {
         ctx.runLater(5L) {
             onClock(ctx)
             tick(ctx)
         }
     }
 
-    private fun onClock(ctx: MinigameContext) {
-        val phase = phase(ctx)
-        if (phase == null || (phase.kind != Phase.Kind.COUNTDOWN && phase.kind != Phase.Kind.ENDING)) {
+    private fun onClock(ctx: RoundContext) {
+        val phase = ctx.phase
+        if (phase.kind != Phase.Kind.PREPARING && phase.kind != Phase.Kind.ENDING) {
             lastSecond = -1
             return
         }
         val second = ceil(phase.seconds).toInt()
         if (second == lastSecond) return
         lastSecond = second
-        if (phase.kind == Phase.Kind.COUNTDOWN) {
+        if (phase.kind == Phase.Kind.PREPARING) {
             if (second in 1..5 || (second > 0 && second % 10 == 0)) {
-                forEachMember(ctx.store, ctx.controllerRef) { _, playerRef -> sound(playerRef, COUNTDOWN_TICK, SoundCategory.UI) }
+                forEachMember(ctx.round) { _, playerRef -> sound(playerRef, COUNTDOWN_TICK, SoundCategory.UI) }
             }
         } else {
             launchFireworks(ctx, phase)
         }
     }
 
-    private fun roundStarted(ctx: MinigameContext) {
-        forEachMember(ctx.store, ctx.controllerRef) { player, playerRef ->
+    private fun roundStarted(ctx: RoundContext) {
+        forEachMember(ctx.round) { player, playerRef ->
             startMusic(ctx.store, player)
             val team = Rounds.team(ctx.store, player) ?: return@forEachMember
             val color = teamColor(ctx.store, player) ?: WHITE
@@ -116,13 +99,12 @@ class FxBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-fx") {
         }
     }
 
-    private fun roundEnded(ctx: MinigameContext) {
+    private fun roundEnded(ctx: RoundContext) {
         for (player in ctx.players().all()) stopMusic(ctx.store, player)
-        val phase = phase(ctx) ?: return
-        val kweebecsWon = kweebecsWon(phase) ?: return
+        val kweebecsWon = kweebecsWon(ctx.phase) ?: return
         val winner = winningTeam(ctx, kweebecsWon)
         val winnerColor = teamHex(ctx, winner)
-        forEachMember(ctx.store, ctx.controllerRef) { player, playerRef ->
+        forEachMember(ctx.round) { player, playerRef ->
             val team = Rounds.team(ctx.store, player) ?: return@forEachMember
             val subtitle = Message.raw("The $winner win!").color(winnerColor)
             if (team == winner) {
@@ -139,7 +121,7 @@ class FxBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-fx") {
         }
     }
 
-    private fun launchFireworks(ctx: MinigameContext, phase: Phase) {
+    private fun launchFireworks(ctx: RoundContext, phase: Phase) {
         val kweebecsWon = kweebecsWon(phase) ?: return
         val winner = winningTeam(ctx, kweebecsWon)
         val members = ctx.players().all()
@@ -156,14 +138,11 @@ class FxBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-fx") {
         }
     }
 
-    private fun phase(ctx: MinigameContext): Phase? =
-        ctx.controllerRef.takeIf { it.isValid }?.let { ctx.store.getComponent(it, Phase.componentType) }
-
-    private fun winningTeam(ctx: MinigameContext, kweebecsWon: Boolean): String =
+    private fun winningTeam(ctx: RoundContext, kweebecsWon: Boolean): String =
         if (kweebecsWon) WorldContract.TEAM_KWEEBEC else Rounds.get(ctx.world.name)?.defenders ?: WorldContract.TEAM_TRORK
 
-    private fun teamHex(ctx: MinigameContext, name: String): String =
-        Teams.findByName(ctx.store, ctx.controllerRef, name)?.data?.let { hex(it.color) } ?: WHITE
+    private fun teamHex(ctx: RoundContext, name: String): String =
+        ctx.round.team(name)?.let { hex(it.color) } ?: WHITE
 
     companion object {
         private val LOGGER = HytaleLogger.forEnclosingClass()
@@ -205,7 +184,7 @@ class FxBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-fx") {
          */
         fun rescued(store: Store<EntityStore>, session: Rounds.Session, rescuerRef: Ref<EntityStore>, prisonerRef: Ref<EntityStore>) {
             try {
-                val members = PlayerSet(store, session.controller).all()
+                val members = session.round.players().all()
                 val rescuer = store.getComponent(rescuerRef, PlayerRef.getComponentType())
                 if (rescuer != null) sound(rescuer, KWEEBEC_SAVED)
                 store.getComponent(prisonerRef, TransformComponent.getComponentType())?.position?.let { position ->
@@ -216,7 +195,7 @@ class FxBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-fx") {
                 glowRemaining(store, prisonerRef)
                 val left = session.state.remaining()
                 val name = rescuer?.username ?: "Someone"
-                PlayerSet(store, session.controller).sendMessage(Message.join(
+                session.round.players().sendMessage(Message.join(
                     Message.raw(name).color(teamColor(store, rescuerRef) ?: WHITE).bold(true),
                     Message.raw(" rescued a kweebec! ").color(GOLD),
                     Message.raw(if (left == 1) "1 kweebec left." else "$left kweebecs left.").color(GRAY),
@@ -229,8 +208,7 @@ class FxBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-fx") {
         /** The player's team color as a chat hex, or null without a team. */
         fun teamColor(store: Store<EntityStore>, player: Ref<EntityStore>): String? {
             if (!player.isValid || player.store !== store) return null
-            val teamRef = store.getComponent(player, TeamRef.componentType)?.teamRef?.takeIf { it.isValid } ?: return null
-            return store.getComponent(teamRef, TeamData.componentType)?.let { hex(it.color) }
+            return Rounds.teamData(store, player)?.let { hex(it.color) }
         }
 
         private fun glowRemaining(store: Store<EntityStore>, rescued: Ref<EntityStore>) {
@@ -252,6 +230,13 @@ class FxBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-fx") {
             store.getComponent(player, ForcedMusicTracker.getComponentType())?.currentContainerIndex = index
         }
 
+        fun stopMusic(holder: Holder<EntityStore>) {
+            val tracker = holder.getComponent(ForcedMusicTracker.getComponentType()) ?: return
+            if (tracker.currentContainerIndex == MusicContainer.getAssetMap().getIndex(THEME)) {
+                tracker.currentContainerIndex = MusicContainer.EMPTY_ID
+            }
+        }
+
         private fun stopMusic(store: Store<EntityStore>, player: Ref<EntityStore>) {
             if (!player.isValid || player.store !== store) return
             val tracker = store.getComponent(player, ForcedMusicTracker.getComponentType()) ?: return
@@ -266,9 +251,9 @@ class FxBehavior(ctx: MinigameContext) : GameBehavior("save-the-kweebecs-fx") {
             SoundUtil.playSoundEvent2dToPlayer(playerRef, index, category)
         }
 
-        private fun forEachMember(store: Store<EntityStore>, controller: Ref<EntityStore>, action: (Ref<EntityStore>, PlayerRef) -> Unit) {
-            for (player in PlayerSet(store, controller).all()) {
-                val playerRef = store.getComponent(player, PlayerRef.getComponentType()) ?: continue
+        private fun forEachMember(round: Round, action: (Ref<EntityStore>, PlayerRef) -> Unit) {
+            for (player in round.players().all()) {
+                val playerRef = round.store.getComponent(player, PlayerRef.getComponentType()) ?: continue
                 action(player, playerRef)
             }
         }

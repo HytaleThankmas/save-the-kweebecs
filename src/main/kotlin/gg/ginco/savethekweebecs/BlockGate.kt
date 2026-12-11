@@ -18,7 +18,6 @@ import com.hypixel.hytale.server.core.universe.world.chunk.BlockOperations
 import com.hypixel.hytale.server.core.universe.world.World
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore
 import com.hypixel.hytale.server.core.util.FillerBlockUtil
-import gg.ginco.minigame.util.Regions
 import org.joml.Vector3d
 
 /** Block protection adapters. Match data lives in Rounds.Session. */
