@@ -121,6 +121,8 @@ class HudBehavior : GameBehavior("save-the-kweebecs-hud") {
 
     private fun forEachMember(ctx: RoundContext, action: (Ref<EntityStore>, PlayerRef, Boolean) -> Unit) {
         for (player in ctx.players().all()) {
+            val playerComponent = ctx.store.getComponent(player, Player.getComponentType()) ?: continue
+            if (playerComponent.isWaitingForClientReady) continue
             val playerRef = ctx.store.getComponent(player, PlayerRef.getComponentType()) ?: continue
             val team = Rounds.team(ctx.store, player) ?: continue
             action(player, playerRef, team == WorldContract.TEAM_KWEEBEC)
