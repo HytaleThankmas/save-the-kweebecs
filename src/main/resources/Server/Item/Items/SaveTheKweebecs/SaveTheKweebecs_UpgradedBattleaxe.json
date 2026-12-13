@@ -1,5 +1,7 @@
 {
   "Parent": "SaveTheKweebecs_Battleaxe",
+  "Model": "Items/SaveTheKweebecs/Upgraded_Stone_Battleaxe.blockymodel",
+  "Texture": "Items/SaveTheKweebecs/Upgraded_Stone_Battleaxe.png",
   "TranslationProperties": {
     "Name": "server.items.SaveTheKweebecs_UpgradedBattleaxe.name",
     "Description": "server.items.SaveTheKweebecs_UpgradedBattleaxe.description"
@@ -12,7 +14,7 @@
           "Parent": "Weapon_Battleaxe_Primary_Swing_Down_Damage",
           "DamageCalculator": {
             "BaseDamage": {
-              "Physical": 51.25
+              "Physical": 40.0
             }
           },
           "DamageEffects": {
@@ -28,7 +30,7 @@
           "Parent": "Weapon_Battleaxe_Primary_Swing_Down_Left_Damage",
           "DamageCalculator": {
             "BaseDamage": {
-              "Physical": 25.0
+              "Physical": 30.0
             }
           },
           "DamageEffects": {
@@ -60,7 +62,7 @@
           "Parent": "Weapon_Battleaxe_Primary_Downstrike_Damage",
           "DamageCalculator": {
             "BaseDamage": {
-              "Physical": 41.25
+              "Physical": 37.5
             }
           },
           "EntityStatsOnHit": [
@@ -82,7 +84,7 @@
           "Parent": "Weapon_Battleaxe_Signature_Whirlwind_Damage",
           "DamageCalculator": {
             "BaseDamage": {
-              "Physical": 20.0
+              "Physical": 7.5
             }
           },
           "DamageEffects": {

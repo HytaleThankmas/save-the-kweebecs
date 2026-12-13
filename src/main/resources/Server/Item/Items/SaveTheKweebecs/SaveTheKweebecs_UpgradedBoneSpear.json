@@ -6,29 +6,6 @@
   },
   "Recipe": null,
   "InteractionVars": {
-    "Spear_Stab_Damage": {
-      "Interactions": [
-        {
-          "Parent": "Spear_Stab_Damage",
-          "DamageCalculator": {
-            "Type": "Absolute",
-            "BaseDamage": {
-              "Physical": 10.0
-            }
-          },
-          "DamageEffects": {
-            "WorldSoundEventId": "SFX_Axe_Special_Impact"
-          }
-        }
-      ]
-    },
-    "Spear_Throw_Charged_Projectile": {
-      "Interactions": [
-        {
-          "Parent": "Spear_Throw_Charged_Projectile",
-          "ProjectileId": "SaveTheKweebecs_UpgradedBoneSpearProjectile"
-        }
-      ]
-    }
+    "SaveTheKweebecs_SpearThrowCooldown": "SaveTheKweebecs_FastSpearCooldown"
   }
 }

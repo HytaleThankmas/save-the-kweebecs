@@ -1,0 +1,11 @@
+{
+  "Interactions": [
+    {
+      "Type": "TriggerCooldown",
+      "Cooldown": {
+        "Id": "SaveTheKweebecs_SpearThrow",
+        "Cooldown": 3
+      }
+    }
+  ]
+}

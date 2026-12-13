@@ -12,7 +12,7 @@
           "Parent": "Weapon_Crossbow_Damage_Standard_Projectile",
           "DamageCalculator": {
             "BaseDamage": {
-              "Projectile": 12
+              "Projectile": 23
             }
           }
         }
@@ -24,7 +24,7 @@
           "Parent": "Weapon_Crossbow_Damage_Combo_Projectile",
           "DamageCalculator": {
             "BaseDamage": {
-              "Projectile": 16
+              "Projectile": 25
             }
           }
         }
@@ -36,7 +36,7 @@
           "Parent": "Weapon_Crossbow_Damage_Signature_Projectile",
           "DamageCalculator": {
             "BaseDamage": {
-              "Projectile": 27
+              "Projectile": 36
             }
           }
         }

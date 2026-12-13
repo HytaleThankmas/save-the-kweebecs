@@ -12,7 +12,7 @@
           "Parent": "Weapon_Sword_Primary_Swing_Left_Damage",
           "DamageCalculator": {
             "BaseDamage": {
-              "Physical": 15.0
+              "Physical": 12.5
             }
           },
           "DamageEffects": {
@@ -28,7 +28,7 @@
           "Parent": "Weapon_Sword_Primary_Swing_Right_Damage",
           "DamageCalculator": {
             "BaseDamage": {
-              "Physical": 15.0
+              "Physical": 12.5
             }
           },
           "DamageEffects": {
@@ -44,7 +44,7 @@
           "Parent": "Weapon_Sword_Primary_Swing_Down_Damage",
           "DamageCalculator": {
             "BaseDamage": {
-              "Physical": 27.5
+              "Physical": 22.5
             }
           },
           "DamageEffects": {
@@ -60,7 +60,7 @@
           "Parent": "Weapon_Sword_Primary_Thrust_Damage",
           "DamageCalculator": {
             "BaseDamage": {
-              "Physical": 40.0
+              "Physical": 32.5
             }
           },
           "EntityStatsOnHit": [
@@ -82,7 +82,7 @@
           "Parent": "Weapon_Sword_Signature_Vortexstrike_Spin_Damage",
           "DamageCalculator": {
             "BaseDamage": {
-              "Physical": 28.75
+              "Physical": 20.0
             }
           },
           "DamageEffects": {
@@ -98,7 +98,7 @@
           "Parent": "Weapon_Sword_Signature_Vortexstrike_Stab_Damage",
           "DamageCalculator": {
             "BaseDamage": {
-              "Physical": 87.5
+              "Physical": 42.5
             }
           },
           "DamageEffects": {

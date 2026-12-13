@@ -1,5 +1,7 @@
 {
   "Parent": "SaveTheKweebecs_LeafSword",
+  "Model": "Items/SaveTheKweebecs/Upgraded_Leaf_Sword.blockymodel",
+  "Texture": "Items/SaveTheKweebecs/Upgraded_Leaf_Sword.png",
   "TranslationProperties": {
     "Name": "server.items.SaveTheKweebecs_UpgradedLeafSword.name",
     "Description": "server.items.SaveTheKweebecs_UpgradedLeafSword.description"
@@ -82,7 +84,7 @@
           "Parent": "Weapon_Sword_Signature_Vortexstrike_Spin_Damage",
           "DamageCalculator": {
             "BaseDamage": {
-              "Physical": 23.75
+              "Physical": 20.0
             }
           },
           "EntityStatsOnHit": [],
@@ -99,7 +101,7 @@
           "Parent": "Weapon_Sword_Signature_Vortexstrike_Stab_Damage",
           "DamageCalculator": {
             "BaseDamage": {
-              "Physical": 70.0
+              "Physical": 42.5
             }
           },
           "EntityStatsOnHit": [],

@@ -184,7 +184,8 @@ the defenders. Text uses a lighter tint of the same colour.
 - **Spears are never lost.** The Leaf Spear and the Bone Spear share
   `SaveTheKweebecs_SpearAttack`: a quick click stabs, holding for 0.85s
   throws. The throw (`SaveTheKweebecs_SpearThrow`) keeps the spear in hand
-  and starts a 5s cooldown; holding during the cooldown stabs instead.
+  and starts a 3s cooldown for the Leaf Spear and Upgraded Bone Spear, or
+  5s for the standard Bone Spear. Holding during the cooldown stabs instead.
 - The **Outlander Battle Axe** is the Trork Battle Axe with the doomed axe's
   model. The vanilla doomed axe uses the Outlander Brute's NPC animation set,
   which players lack, and hits about 10% harder.
