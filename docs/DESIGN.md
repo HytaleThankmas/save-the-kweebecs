@@ -242,7 +242,7 @@ the defenders. Text uses a lighter tint of the same colour.
 | Trorks | Ground Slam rune 35, Enrage rune 35, Upgraded Battleaxe 35, Upgraded Crossbow 35, 16 crude arrows 8, small potion 5, large potion 10, 3 barricade blocks 10 |
 | Goblins | Poison Imbue rune 40, Fireball rune 30, Flamethrower 40, 3 Flame Essence 8, Upgraded Scrap Sword 35, Rocket Boots 45, small potion 5, large potion 10 |
 | Ferans | Chain Hook rune 30, Wind Strike rune 35, Upgraded Bone Sword 35, Upgraded Bone Spear 35, speed potion 15, small potion 5, large potion 10, 3 barricade blocks 10 |
-| Outlanders | Charged Shot rune 35, Chain Hook rune 30, 16 crude arrows 8, Upgraded Doomed Battleaxe 35, Doomed Shield 30, small potion 5, large potion 10, 3 barricade blocks 10 |
+| Outlanders | Charged Shot rune 35, Chain Hook rune 30, 16 crude arrows 8, Upgraded Doomed Battleaxe 35, Upgraded Doomed Shortbow 35 (25% faster draw, same damage), small potion 5, large potion 10, 3 barricade blocks 10 |
 
 The Feran and Outlander shops are placeholders priced like the Trork shop
 until they are balanced.

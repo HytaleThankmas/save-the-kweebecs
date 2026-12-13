@@ -14,7 +14,7 @@ object TeamKits {
                 Item(WorldContract.SCRAP_SWORD), Item("Weapon_Bomb", 8))
             WorldContract.TEAM_FERAN -> listOf(Item(WorldContract.BONE_SWORD), Item(WorldContract.BONE_SPEAR))
             WorldContract.TEAM_OUTLANDER -> listOf(
-                Item(WorldContract.OUTLANDER_BATTLEAXE), Item("Weapon_Shortbow_Doomed"), Item("Weapon_Arrow_Crude", 16))
+                Item(WorldContract.OUTLANDER_BATTLEAXE), Item(WorldContract.DOOMED_SHORTBOW), Item("Weapon_Arrow_Crude", 16))
             else -> return emptyList()
         }
         return gear + Item(WorldContract.SHOP_ITEM)

@@ -55,7 +55,7 @@ enum class ShopKind(val team: String, val title: String, val offers: List<ShopOf
     )),
     OUTLANDER(WorldContract.TEAM_OUTLANDER, "Outlander Shop", listOf(
         ShopOffer("SaveTheKweebecs_UpgradedDoomedBattleaxe", "Upgraded Doomed Battleaxe", "Deals 25% more damage. Replaces your starter battleaxe.", 35),
-        ShopOffer("Weapon_Shield_Doomed", "Doomed Shield", "Block incoming attacks.", 30),
+        ShopOffer(WorldContract.UPGRADED_DOOMED_SHORTBOW, "Upgraded Doomed Shortbow", "Draws 25% faster. Same damage. Replaces your starter bow.", 35),
         ShopOffer("Weapon_Arrow_Crude", "Arrow Bundle", "Sixteen arrows for your bow.", 8, 16),
         blocks,
         smallHealthPotion,

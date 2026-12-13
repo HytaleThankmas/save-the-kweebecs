@@ -80,7 +80,10 @@ object PurchaseService {
         return inventory.addItemStacks(stacks, true, false, true).list.all { it.succeeded() }
     }
 
-    private fun gearKind(item: Item): String? = item.playerAnimationsId?.takeIf { it in GEAR_KINDS }
+    private fun gearKind(item: Item): String? = when (val animations = item.playerAnimationsId) {
+        WorldContract.UPGRADED_DOOMED_SHORTBOW -> "Bow"
+        else -> animations?.takeIf { it in GEAR_KINDS }
+    }
 
     private fun slotOfKind(container: ItemContainer, kind: String): Short? {
         for (index in 0 until container.capacity.toInt()) {
