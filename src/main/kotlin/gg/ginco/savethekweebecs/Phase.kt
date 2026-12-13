@@ -13,6 +13,13 @@ class Phase private constructor(
         get() = deadline?.let { ((it - System.nanoTime()) / 1_000_000_000.0).coerceAtLeast(0.0).toFloat() } ?: 0f
 
     val expired: Boolean get() = deadline != null && System.nanoTime() >= deadline
+    val holdsPlayersAtSpawn: Boolean get() = kind == Kind.WAITING || kind == Kind.PREPARING
+
+    fun advance(state: RoundState): Phase? = when (kind) {
+        Kind.WAITING -> if (state.isReady()) preparing(WorldContract.PREPARE_SECONDS) else null
+        Kind.PREPARING -> if (expired) playing() else null
+        else -> null
+    }
 
     companion object {
         fun waiting(): Phase = Phase(Kind.WAITING, EndReason.FORCED, null)

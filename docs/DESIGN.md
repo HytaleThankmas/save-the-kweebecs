@@ -375,10 +375,9 @@ console than silent wrong-plugin-on-wrong-map behavior).
   `Archetype.empty()` — the dispatch hands the event's own entity chunk).
   The plugin gates them: cancel everything whose target block is not one
   of the two breakable ids (compared by declaring block, see Economy).
-  Cage breaks inside a `CAGE` region flip that
-  site INTACT → BROKEN (site state lives in `BlockGate`, keyed by
-  world + site id); the plugin removes the cage block itself so it never
-  drops an item.
+  Only bars whose block centres fall within a `CAGE` volume can take
+  damage or break. A break changes that site from INTACT to BROKEN in
+  `RoundState`. The plugin removes the block without dropping an item.
 - **Block placement**: `PlaceBlockEvent` cancels for anyone but the
   defenders placing barricade blocks.
 - **Rescue click**: `UseEntityEvent.Pre` (ECS event dispatched for the

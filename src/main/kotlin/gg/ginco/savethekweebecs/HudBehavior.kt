@@ -115,7 +115,7 @@ class HudBehavior : GameBehavior("save-the-kweebecs-hud") {
             swap(ctx, player, playerRef, WinHud(
                 playerRef, kweebec, kweebecsWon,
                 stat(WorldContract.STAT_KILLS), stat(WorldContract.STAT_RESCUES), stat(WorldContract.STAT_COINS),
-                Rounds.get(ctx.world.name)?.defenders ?: WorldContract.TEAM_TRORK))
+                ctx.round.defenders.faction.team, Rounds.get(ctx.world.name)?.state?.forfeited == true))
         }
     }
 

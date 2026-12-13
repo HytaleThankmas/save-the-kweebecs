@@ -20,7 +20,6 @@ import com.hypixel.hytale.server.core.universe.world.chunk.BlockOperations
 import com.hypixel.hytale.server.core.universe.world.World
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore
 import com.hypixel.hytale.server.core.util.FillerBlockUtil
-import org.joml.Vector3d
 
 /** Block protection adapters. Match data lives in Rounds.Session. */
 object BlockGate {
@@ -48,26 +47,6 @@ object BlockGate {
      */
     private fun baseId(blockType: BlockType): String = blockType.defaultStateKey ?: blockType.id
 
-    private fun breakable(blockType: BlockType): Boolean {
-        val id = baseId(blockType)
-        return id in WorldContract.CAGE_BLOCK_IDS || id == WorldContract.BARRICADE_BLOCK_ID
-    }
-
-    /**
-     * The CAGE site a broken bar belongs to. The authored volume covers the
-     * cage interior, but bars on its rim can fall just outside it; without the
-     * nearest-site fallback those breaks removed the block without opening the
-     * site, leaving a visibly broken cage whose kweebec can never be rescued.
-     */
-    private fun cageSiteAt(world: World, position: Vector3d): Regions.RegionInfo? {
-        val regions = Regions.regionsOf(world, WorldContract.CAGE)
-        regions.firstOrNull { it.contains(position) }?.let { return it }
-        return regions.minByOrNull { it.center().distanceSquared(position) }
-            ?.takeIf { it.center().distanceSquared(position) <= CAGE_FALLBACK_RADIUS_SQ }
-    }
-
-    private const val CAGE_FALLBACK_RADIUS_SQ = 36.0
-
     private fun worldOf(store: Store<EntityStore>): World = store.externalData.world
 
     /** Cancels damage on non-breakable blocks in every gated world. */
@@ -82,7 +61,11 @@ object BlockGate {
             val world = worldOf(store)
             if (!gated(world)) return
             val session = Rounds.get(world.name) ?: run { event.isCancelled = true; return }
-            if (!Rounds.playing(store, session) || !breakable(event.blockType)) event.isCancelled = true
+            val id = baseId(event.blockType)
+            val target = event.targetBlock
+            val allowed = id == WorldContract.BARRICADE_BLOCK_ID ||
+                (id in WorldContract.CAGE_BLOCK_IDS && session.cageAt(target.x(), target.y(), target.z()) != null)
+            if (!allowed || !Rounds.playing(store, session)) event.isCancelled = true
         }
 
         override fun getQuery(): Query<EntityStore>? = Archetype.empty()
@@ -109,20 +92,18 @@ object BlockGate {
             val session = Rounds.get(world.name) ?: run { event.isCancelled = true; return }
             val actor = chunk.getReferenceTo(index)
             if (!Rounds.playing(store, session) || !Rounds.member(store, session, actor)) { event.isCancelled = true; return }
-            if (!breakable(event.blockType)) {
-                event.isCancelled = true
-                return
-            }
-            if (baseId(event.blockType) !in WorldContract.CAGE_BLOCK_IDS) return
+            val id = baseId(event.blockType)
+            if (id == WorldContract.BARRICADE_BLOCK_ID) return
             // Cancel the vanilla break so the cage cannot drop its item, then
             // remove the block ourselves on the world queue.
             event.isCancelled = true
+            if (id !in WorldContract.CAGE_BLOCK_IDS) return
             val target = event.targetBlock
             val x = target.x()
             val y = target.y()
             val z = target.z()
-            val position = Vector3d(x.toDouble(), y.toDouble(), z.toDouble())
-            val site = cageSiteAt(world, position)
+            // Only the authored cage owns these bars. Leave decorative bars untouched.
+            val site = session.cageAt(x, y, z) ?: return
             world.execute {
                 if (!Rounds.playing(store, session) || !Rounds.member(store, session, actor)) return@execute
                 val chunkStore = world.chunkStore
@@ -137,7 +118,7 @@ object BlockGate {
                     FillerBlockUtil.NO_FILLER,
                     SetBlockSettings.NONE,
                 )
-                if (!removed || site == null) return@execute
+                if (!removed) return@execute
                 session.state.breakCage(site.id)
             }
         }

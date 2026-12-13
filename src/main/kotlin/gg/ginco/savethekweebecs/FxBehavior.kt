@@ -45,6 +45,7 @@ class FxBehavior : GameBehavior("save-the-kweebecs-fx") {
 
     override fun onActivate(ctx: RoundContext) {
         ctx.onEvent<PhaseChangedEvent> { e ->
+            holdAtSpawn(ctx)
             when (e.new) {
                 Phase.Kind.PLAYING -> roundStarted(ctx)
                 Phase.Kind.ENDING -> roundEnded(ctx)
@@ -52,9 +53,9 @@ class FxBehavior : GameBehavior("save-the-kweebecs-fx") {
             }
         }
         ctx.onEvent<PlayerJoinedRoundEvent> { e ->
-            if (ctx.phase.kind != Phase.Kind.PLAYING) return@onEvent
             val player = e.playerEntity.takeIf { it.isValid && it.store === ctx.store } ?: return@onEvent
-            startMusic(ctx.store, player)
+            if (ctx.phase.holdsPlayersAtSpawn) holdAtSpawn(ctx, listOf(player))
+            if (ctx.phase.kind == Phase.Kind.PLAYING) startMusic(ctx.store, player)
         }
         tick(ctx)
         labelTick(ctx)
@@ -68,7 +69,7 @@ class FxBehavior : GameBehavior("save-the-kweebecs-fx") {
     private fun tick(ctx: RoundContext) {
         ctx.runLater(5L) {
             onClock(ctx)
-            holdDuringCountdown(ctx)
+            if (ctx.phase.holdsPlayersAtSpawn) holdAtSpawn(ctx)
             outlinePrisoners(ctx.store)
             tick(ctx)
         }
@@ -291,15 +292,14 @@ class FxBehavior : GameBehavior("save-the-kweebecs-fx") {
         }
 
         /**
-         * Members cannot move while the countdown runs. The freeze is short and refreshed every
-         * pass, so it also wears off for anyone who leaves the round world mid-countdown.
+         * Hold players during asynchronous loading and the countdown. The short effect
+         * expires on its own if a player leaves before the next phase.
          */
-        private fun holdDuringCountdown(ctx: RoundContext) {
+        private fun holdAtSpawn(ctx: RoundContext, players: List<Ref<EntityStore>> = ctx.players().all()) {
             val freeze = EntityEffect.getAssetMap().getAsset(COUNTDOWN_FREEZE) ?: return
-            val preparing = ctx.phase.kind == Phase.Kind.PREPARING
-            for (player in ctx.round.players().all()) {
+            for (player in players) {
                 val effects = ctx.store.getComponent(player, EffectControllerComponent.getComponentType()) ?: continue
-                if (preparing) {
+                if (ctx.phase.holdsPlayersAtSpawn) {
                     effects.addEffect(player, freeze, COUNTDOWN_FREEZE_SECONDS, OverlapBehavior.OVERWRITE, ctx.store)
                 } else if (effects.hasEffect(freeze)) {
                     effects.removeEffect(player, EntityEffect.getAssetMap().getIndex(COUNTDOWN_FREEZE), ctx.store)

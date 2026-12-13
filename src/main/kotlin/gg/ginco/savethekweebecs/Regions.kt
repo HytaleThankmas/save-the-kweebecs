@@ -7,6 +7,7 @@ import com.hypixel.hytale.builtin.triggervolumes.shape.BoxShape
 import com.hypixel.hytale.math.vector.Rotation3f
 import com.hypixel.hytale.server.core.universe.world.World
 import org.joml.Vector3d
+import kotlin.math.floor
 
 /**
  * World-contract markers read from the map itself: box trigger volumes (builtin TriggerVolumes)
@@ -22,10 +23,12 @@ object Regions {
         val minX: Double, val minY: Double, val minZ: Double,
         val maxX: Double, val maxY: Double, val maxZ: Double,
     ) {
-        fun contains(position: Vector3d): Boolean =
-            position.x >= minX && position.x <= maxX &&
-                position.y >= minY && position.y <= maxY &&
-                position.z >= minZ && position.z <= maxZ
+        fun containsBlockCenter(x: Int, y: Int, z: Int): Boolean =
+            x + 0.5 in minX..maxX && y + 0.5 in minY..maxY && z + 0.5 in minZ..maxZ
+
+        // The volume bottom can sit in the floor block or at its surface.
+        fun floorCells(): IntProgression = floor(minY).toInt().let { it downTo it - 1 }
+        fun cageLoadCells(): IntRange = floorCells().let { it.last..it.first + 1 }
 
         fun center(): Vector3d = Vector3d((minX + maxX) * 0.5, (minY + maxY) * 0.5, (minZ + maxZ) * 0.5)
     }

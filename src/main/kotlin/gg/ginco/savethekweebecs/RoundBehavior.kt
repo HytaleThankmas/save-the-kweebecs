@@ -8,9 +8,6 @@ import kotlin.math.ceil
 class RoundBehavior : GameBehavior("save-the-kweebecs-round") {
     override val displayName = "Save the Kweebecs round timer"
 
-    /** Teams that had a connected member at some point this round. */
-    private val populatedTeams = HashSet<String>()
-
     override fun onActivate(ctx: RoundContext) {
         // The instance is discarded after the round, so the provider is never restored.
         ctx.world.worldMapManager.markerProviders.remove(DEATH_MARKER_PROVIDER)
@@ -31,6 +28,11 @@ class RoundBehavior : GameBehavior("save-the-kweebecs-round") {
                 forceEnd(ctx)
                 return@onEvent
             }
+            checkTeams(ctx, session)
+            if (session.state.result != null) {
+                Rounds.publishResult(ctx.store, session)
+                return@onEvent
+            }
             if (e.new == Phase.Kind.PREPARING) {
                 ctx.players().sendMessage(startsIn(WorldContract.PREPARE_SECONDS))
                 return@onEvent
@@ -39,11 +41,17 @@ class RoundBehavior : GameBehavior("save-the-kweebecs-round") {
                 forceEnd(ctx)
                 return@onEvent
             }
-            populatedTeams.clear()
             tick(ctx, session, 0)
         }
         ctx.onEvent<PlayerJoinedRoundEvent> { e ->
+            ctx.round.teamOf(e.player.uuid)?.let { Rounds.get(ctx.world.name)?.state?.teamJoined(it.name) }
             if (ctx.phase.kind == Phase.Kind.PREPARING) e.player.sendMessage(startsIn(ceil(ctx.phase.seconds).toInt()))
+        }
+        ctx.onEvent<PlayerLeftRoundEvent> {
+            if (ctx.phase.kind != Phase.Kind.PREPARING && ctx.phase.kind != Phase.Kind.PLAYING) return@onEvent
+            val session = Rounds.get(ctx.world.name) ?: return@onEvent
+            checkTeams(ctx, session)
+            Rounds.publishResult(ctx.store, session)
         }
     }
 
@@ -68,20 +76,8 @@ class RoundBehavior : GameBehavior("save-the-kweebecs-round") {
 
     /** Forfeits the round once a team that had players has none connected. */
     private fun checkTeams(ctx: RoundContext, session: Rounds.Session) {
-        val connected = HashMap<String, Int>()
-        for (player in ctx.players().all()) {
-            val team = Rounds.team(ctx.store, player) ?: continue
-            connected.merge(team, 1, Int::plus)
-        }
-        val emptied = populatedTeams.filter { it !in connected }
-        populatedTeams += connected.keys
-        if (emptied.isEmpty()) return
-        val winner = when {
-            connected.isEmpty() -> RoundState.Result.ABANDONED
-            WorldContract.TEAM_KWEEBEC in emptied -> RoundState.Result.TRORKS
-            else -> RoundState.Result.KWEEBECS
-        }
-        session.state.forfeit(winner)
+        val connected = ctx.players().all().mapNotNull { Rounds.team(ctx.store, it) }.toSet()
+        session.state.forfeitIfEmpty(connected)
     }
 
     private companion object {
