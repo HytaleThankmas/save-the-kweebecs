@@ -1,0 +1,112 @@
+{
+  "Parent": "Weapon_Shortbow_Doomed",
+  "TranslationProperties": {
+    "Name": "server.items.SaveTheKweebecs_UpgradedDoomedShortbow.name",
+    "Description": "server.items.SaveTheKweebecs_UpgradedDoomedShortbow.description"
+  },
+  "PlayerAnimationsId": "SaveTheKweebecs_UpgradedDoomedShortbow",
+  "InteractionVars": {
+    "Primary_Shoot_Charge": {
+      "Interactions": [
+        {
+          "Parent": "Weapon_Shortbow_Primary_Shoot_Charge",
+          "HorizontalSpeedMultiplier": 0.667,
+          "Next": {
+            "0.0": {
+              "Type": "ChangeStat",
+              "Behaviour": "Set",
+              "StatModifiers": {
+                "StaminaRegenDelay": -1
+              }
+            },
+            "0.08": {
+              "Type": "ChangeStat",
+              "Behaviour": "Set",
+              "StatModifiers": {
+                "Ammo": 0,
+                "StaminaRegenDelay": -1
+              },
+              "Next": {
+                "Type": "Replace",
+                "Var": "Primary_Shoot_Strength_0",
+                "DefaultValue": {
+                  "Interactions": [
+                    "Weapon_Shortbow_Primary_Shoot_Strength_0"
+                  ]
+                }
+              }
+            },
+            "0.24": {
+              "Type": "ChangeStat",
+              "Behaviour": "Set",
+              "StatModifiers": {
+                "Ammo": 0,
+                "StaminaRegenDelay": -1
+              },
+              "Next": {
+                "Type": "Replace",
+                "Var": "Primary_Shoot_Strength_1",
+                "DefaultValue": {
+                  "Interactions": [
+                    "Weapon_Shortbow_Primary_Shoot_Strength_1"
+                  ]
+                }
+              }
+            },
+            "0.48": {
+              "Type": "ChangeStat",
+              "Behaviour": "Set",
+              "StatModifiers": {
+                "Ammo": 0,
+                "StaminaRegenDelay": -1
+              },
+              "Next": {
+                "Type": "Replace",
+                "Var": "Primary_Shoot_Strength_2",
+                "DefaultValue": {
+                  "Interactions": [
+                    "Weapon_Shortbow_Primary_Shoot_Strength_2"
+                  ]
+                }
+              }
+            },
+            "0.72": {
+              "Type": "ChangeStat",
+              "Behaviour": "Set",
+              "StatModifiers": {
+                "Ammo": 0,
+                "StaminaRegenDelay": -1
+              },
+              "Next": {
+                "Type": "Replace",
+                "Var": "Primary_Shoot_Strength_3",
+                "DefaultValue": {
+                  "Interactions": [
+                    "Weapon_Shortbow_Primary_Shoot_Strength_3"
+                  ]
+                }
+              }
+            },
+            "0.96": {
+              "Type": "ChangeStat",
+              "Behaviour": "Set",
+              "StatModifiers": {
+                "Ammo": 0,
+                "StaminaRegenDelay": -1
+              },
+              "Next": {
+                "Type": "Replace",
+                "Var": "Primary_Shoot_Strength_4",
+                "DefaultValue": {
+                  "Interactions": [
+                    "Weapon_Shortbow_Primary_Shoot_Strength_4"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

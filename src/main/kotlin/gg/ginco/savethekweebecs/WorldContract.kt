@@ -36,6 +36,8 @@ object WorldContract {
     const val BONE_SWORD = "SaveTheKweebecs_BoneSword"
     const val BONE_SPEAR = "SaveTheKweebecs_BoneSpear"
     const val OUTLANDER_BATTLEAXE = "SaveTheKweebecs_OutlanderBattleaxe"
+    const val DOOMED_SHORTBOW = "Weapon_Shortbow_Doomed"
+    const val UPGRADED_DOOMED_SHORTBOW = "SaveTheKweebecs_UpgradedDoomedShortbow"
     const val BATTLEAXE = "SaveTheKweebecs_Battleaxe"
     const val CROSSBOW = "SaveTheKweebecs_Crossbow"
     const val UPGRADED_CROSSBOW = "SaveTheKweebecs_UpgradedCrossbow"

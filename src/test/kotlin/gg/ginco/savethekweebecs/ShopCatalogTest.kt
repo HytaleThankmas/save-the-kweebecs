@@ -38,6 +38,30 @@ class ShopCatalogTest {
         assertEquals(expected, upgrade.getDocument("Weapon"))
     }
 
+    @Test fun outlandersCanUpgradeTheirStarterBowInsteadOfBuyingAShield() {
+        val shop = ShopKind.OUTLANDER
+        val kit = TeamKits.forTeam(shop.team)
+        assertTrue(kit.any { it.id == WorldContract.DOOMED_SHORTBOW })
+        assertFalse(kit.any { it.id == WorldContract.UPGRADED_DOOMED_SHORTBOW })
+        assertFalse(shop.offers.any { it.itemId == "Weapon_Shield_Doomed" })
+        assertEquals(35, shop.offers.single { it.itemId == WorldContract.UPGRADED_DOOMED_SHORTBOW }.cost)
+    }
+
+    @Test fun shortbowDrawsFasterAtEveryStrengthAndInheritsDamage() {
+        val upgrade = item(WorldContract.UPGRADED_DOOMED_SHORTBOW)
+        assertEquals(WorldContract.DOOMED_SHORTBOW, upgrade.getString("Parent").value)
+        val vars = upgrade.getDocument("InteractionVars")
+        assertEquals(setOf("Primary_Shoot_Charge"), vars.keys)
+        val charge = vars.getDocument("Primary_Shoot_Charge").getArray("Interactions").single().asDocument()
+        val stages = charge.getDocument("Next")
+        assertEquals(6, stages.size)
+        assertFalse(stages.getDocument("0.0").containsKey("Next"))
+        listOf(0.1, 0.3, 0.6, 0.9, 1.2).forEachIndexed { strength, seconds ->
+            val stage = stages.getDocument((seconds / 1.25).toString())
+            assertEquals("Primary_Shoot_Strength_$strength", stage.getDocument("Next").getString("Var").value)
+        }
+    }
+
     private fun item(id: String): BsonDocument {
         val path = "/Server/Item/Items/SaveTheKweebecs/$id.json"
         val json = requireNotNull(javaClass.getResourceAsStream(path)) { path }
