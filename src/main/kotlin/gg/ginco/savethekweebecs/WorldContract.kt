@@ -38,6 +38,7 @@ object WorldContract {
     const val OUTLANDER_BATTLEAXE = "SaveTheKweebecs_OutlanderBattleaxe"
     const val BATTLEAXE = "SaveTheKweebecs_Battleaxe"
     const val CROSSBOW = "SaveTheKweebecs_Crossbow"
+    const val UPGRADED_CROSSBOW = "SaveTheKweebecs_UpgradedCrossbow"
     const val STARTER_PICKAXE = "SaveTheKweebecs_StarterPickaxe"
     const val UPGRADED_PICKAXE = "SaveTheKweebecs_UpgradedPickaxe"
     const val FLAMETHROWER = "SaveTheKweebecs_Flamethrower"

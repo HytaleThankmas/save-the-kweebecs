@@ -174,11 +174,10 @@ the defenders. Text uses a lighter tint of the same colour.
 | Ferans | Bone Sword (`Weapon_Sword_Bone`), Bone Spear (`SaveTheKweebecs_BoneSpear`) |
 | Outlanders | Outlander Battle Axe (`SaveTheKweebecs_OutlanderBattleaxe`), Doomed Outlander Shortbow (`Weapon_Shortbow_Doomed`), 16 crude arrows |
 
-- The **Trork Crossbow** holds one loaded arrow (`Ammo` max 1) and reloads
-  one crude arrow per shot. A bolt deals 12 projectile damage, the same as
-  a fully drawn crude shortbow arrow. The crossbow's third consecutive hit on
-  a target deals 16 (the shortbow's headshot) and its signature shot 27
-  (the crude shortbow's three arrow volley at 9 each).
+- The **Trork Crossbow** uses the Ancient Steel Hand Crossbow appearance
+  and holds one arrow. The **Upgraded Crossbow** costs 35 coins, uses the
+  original Iron Hand Crossbow appearance and holds three arrows. Both use
+  the same standard, combo and signature damage settings.
 - The **Starter Pickaxe** has Rocks power 0.075 against the cage bars and
   the shop's **Upgraded Pickaxe** (`SaveTheKweebecs_UpgradedPickaxe`, the
   iron pickaxe with its Rocks power cut) 0.25, against 0.25 for a vanilla
@@ -239,11 +238,11 @@ the defenders. Text uses a lighter tint of the same colour.
 
 | Team | Shop (item id, price in coins, quantity) |
 |---|---|
-| Kweebecs | Poison Imbue rune 40, Wind Strike rune 35, Upgraded Pickaxe `SaveTheKweebecs_UpgradedPickaxe` 35, Kweebec Shield 30, small potion 10, big potion 20 |
-| Trorks | Ground Slam rune 35, Enrage rune 30, 16 crude arrows 8, small potion 10, big potion 20, 4 barricade blocks 10 |
-| Goblins | Poison Imbue rune 40, Fireball rune 35, 2 bombs 25, `Weapon_Shield_Scrap` 30, `Rocket_Boots` 45 |
-| Ferans | Chain Hook rune 30, Wind Strike rune 35, `Weapon_Daggers_Claw_Bone` 35, `Weapon_Axe_Bone` 35, small potion 10, big potion 20, 4 barricade blocks 10 |
-| Outlanders | Charged Shot rune 35, Chain Hook rune 30, 16 crude arrows 8, `Weapon_Sword_Doomed` 35, `Weapon_Shield_Doomed` 30, small potion 10, big potion 20, 4 barricade blocks 10 |
+| Kweebecs | Poison Imbue rune 40, Wind Strike rune 35, Upgraded Pickaxe `SaveTheKweebecs_UpgradedPickaxe` 30, Kweebec Shield 30, small potion 10, big potion 20 |
+| Trorks | Ground Slam rune 35, Enrage rune 35, Upgraded Battleaxe 35, Upgraded Crossbow 35, 16 crude arrows 8, small potion 5, large potion 10, 3 barricade blocks 10 |
+| Goblins | Poison Imbue rune 40, Fireball rune 30, Flamethrower 40, 3 Flame Essence 8, Upgraded Scrap Sword 35, Rocket Boots 45, small potion 5, large potion 10 |
+| Ferans | Chain Hook rune 30, Wind Strike rune 35, Upgraded Bone Sword 35, Upgraded Bone Spear 35, speed potion 15, small potion 5, large potion 10, 3 barricade blocks 10 |
+| Outlanders | Charged Shot rune 35, Chain Hook rune 30, 16 crude arrows 8, Upgraded Doomed Battleaxe 35, Doomed Shield 30, small potion 5, large potion 10, 3 barricade blocks 10 |
 
 The Feran and Outlander shops are placeholders priced like the Trork shop
 until they are balanced.

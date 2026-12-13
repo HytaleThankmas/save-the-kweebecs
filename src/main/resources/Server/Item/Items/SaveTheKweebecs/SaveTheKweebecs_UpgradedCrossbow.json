@@ -1,0 +1,37 @@
+{
+  "Parent": "SaveTheKweebecs_Crossbow",
+  "Texture": "Items/Weapons/Crossbow/Iron_Texture.png",
+  "Icon": "Icons/ItemsGenerated/Weapon_Crossbow_Iron.png",
+  "TranslationProperties": {
+    "Name": "server.items.SaveTheKweebecs_UpgradedCrossbow.name",
+    "Description": "server.items.SaveTheKweebecs_UpgradedCrossbow.description"
+  },
+  "Recipe": null,
+  "Weapon": {
+    "EntityStatsToClear": [
+      "SignatureEnergy",
+      "SignatureCharges",
+      "Ammo"
+    ],
+    "StatModifiers": {
+      "Ammo": [
+        {
+          "Amount": 3,
+          "CalculationType": "Additive"
+        }
+      ],
+      "SignatureEnergy": [
+        {
+          "Amount": 5,
+          "CalculationType": "Additive"
+        }
+      ],
+      "SignatureCharges": [
+        {
+          "Amount": 1,
+          "CalculationType": "Additive"
+        }
+      ]
+    }
+  }
+}
