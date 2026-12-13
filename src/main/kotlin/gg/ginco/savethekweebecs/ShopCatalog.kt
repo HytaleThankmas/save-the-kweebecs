@@ -5,50 +5,59 @@ data class ShopOffer(val itemId: String, val name: String, val description: Stri
     val isRune: Boolean get() = itemId.startsWith("Rune_")
 }
 
+private val smallHealthPotion = ShopOffer("Potion_Health_Small", "Small Potion", "Restore some health.", 5)
+private val largeHealthPotion = ShopOffer("Potion_Health_Large", "Large Potion", "Restore more health.", 10)
+
 enum class ShopKind(val team: String, val title: String, val offers: List<ShopOffer>) {
     KWEEBEC(WorldContract.TEAM_KWEEBEC, "Kweebec Shop", listOf(
+        ShopOffer(WorldContract.UPGRADED_PICKAXE, "Upgraded Pickaxe", "Open cages faster. Replaces your pickaxe.", 35),
+        ShopOffer("SaveTheKweebecs_UpgradedLeafSword", "Upgraded Leaf Sword", "Deals 25% more damage. Replaces your starter leaf sword.", 35),
+        ShopOffer(WorldContract.LEAF_SHIELD, "Kweebec Shield", "Block incoming attacks.", 30),
+        ShopOffer("SaveTheKweebecs_SpeedPotion", "Speed Potion", "Move 25% faster for 8 seconds.", 15),
+        smallHealthPotion,
+        largeHealthPotion,
         ShopOffer("Rune_PoisonImbue", "Poison Imbue Rune", "Poison your weapon for 8s. Hits apply up to 3 stacks of poison damage over time.", 50),
         ShopOffer("Rune_WindStrike", "Wind Strike Rune", "Your next 3 attacks launch piercing arcs of wind through enemies.", 55),
-        ShopOffer(WorldContract.UPGRADED_PICKAXE, "Upgraded Pickaxe", "Open cages faster. Replaces your pickaxe.", 35),
-        ShopOffer(WorldContract.LEAF_SHIELD, "Kweebec Shield", "Block incoming attacks.", 30),
-        ShopOffer("Potion_Health_Small", "Small Potion", "Restore some health.", 10),
-        ShopOffer("Potion_Health_Large", "Big Potion", "Restore more health.", 20),
     )),
     TRORK(WorldContract.TEAM_TRORK, "Trork Shop", listOf(
+        ShopOffer("SaveTheKweebecs_UpgradedBattleaxe", "Upgraded Battleaxe", "Deals 25% more damage. Replaces your starter battleaxe.", 35),
+        ShopOffer("Weapon_Shield_Scrap_Spiked", "Trork Shield", "Block incoming attacks with a spiked shield.", 30),
+        ShopOffer("Weapon_Arrow_Crude", "Arrow Bundle", "Sixteen arrows for your crossbow.", 8, 16),
+        ShopOffer(WorldContract.BARRICADE_BLOCK_ID, "Blocks", "Four breakable fortification blocks.", 10, 4),
+        smallHealthPotion,
+        largeHealthPotion,
         ShopOffer("Rune_GroundSlam", "Ground Slam Rune", "Slam the ground to strike nearby enemies and launch them into the air.", 40),
         ShopOffer("Rune_Enrage", "Enrage Rune", "Deal 30% more attack damage for 8s, but take 20% more weapon and elemental damage.", 35),
-        ShopOffer("Weapon_Arrow_Crude", "Arrow Bundle", "Sixteen arrows for your crossbow.", 8, 16),
-        ShopOffer("Potion_Health_Small", "Small Potion", "Restore some health.", 10),
-        ShopOffer("Potion_Health_Large", "Big Potion", "Restore more health.", 20),
-        ShopOffer(WorldContract.BARRICADE_BLOCK_ID, "Blocks", "Four breakable fortification blocks.", 10, 4),
     )),
     GOBLIN(WorldContract.TEAM_GOBLIN, "Goblin Shop", listOf(
         ShopOffer(WorldContract.FLAMETHROWER, "Flamethrower", "Includes 3 Flame Essence. Uses 1 essence per second of fire.", 45),
         ShopOffer("Ingredient_Fire_Essence", "Flame Essence", "Three seconds of flamethrower fuel: 1 essence powers a 1-second burst.", 8, 3),
         ShopOffer(WorldContract.UPGRADED_SCRAP_SWORD, "Upgraded Scrap Sword", "Deals 25% more damage. Replaces your starter scrap sword.", 35),
         ShopOffer("Rocket_Boots", "Rocket Boots", "Rocket-powered mobility.", 45),
-        ShopOffer("Potion_Health_Small", "Small Potion", "Restore some health.", 10),
-        ShopOffer("Potion_Health_Large", "Large Potion", "Restore more health.", 20),
-        ShopOffer("Weapon_Shield_Scrap", "Goblin Shield", "Block incoming attacks with a scrap shield.", 30),
+        smallHealthPotion,
+        largeHealthPotion,
+        ShopOffer("Rune_Fireball", "Fireball Rune", "Launch a fireball that damages enemies around the impact.", 40),
+        ShopOffer("Rune_PoisonImbue", "Poison Imbue Rune", "Poison your weapon for 8s. Hits apply up to 3 stacks of poison damage over time.", 50),
     )),
     FERAN(WorldContract.TEAM_FERAN, "Feran Shop", listOf(
+        ShopOffer("SaveTheKweebecs_UpgradedBoneSword", "Upgraded Bone Sword", "Deals 25% more damage. Replaces your starter bone sword.", 35),
+        ShopOffer("SaveTheKweebecs_UpgradedBoneSpear", "Upgraded Bone Spear", "Reduces throw cooldown from 5s to 3s. Same damage.", 35),
+        ShopOffer("SaveTheKweebecs_SpeedPotion", "Speed Potion", "Move 25% faster for 8 seconds.", 15),
+        ShopOffer(WorldContract.BARRICADE_BLOCK_ID, "Blocks", "Four breakable fortification blocks.", 10, 4),
+        smallHealthPotion,
+        largeHealthPotion,
         ShopOffer("Rune_ChainHook", "Chain Hook Rune", "Fire a chain that pulls the first enemy hit to you and briefly slows them.", 35),
         ShopOffer("Rune_WindStrike", "Wind Strike Rune", "Your next 3 attacks launch piercing arcs of wind through enemies.", 45),
-        ShopOffer("Weapon_Daggers_Claw_Bone", "Bone Claws", "Fast feran claws for close combat.", 35),
-        ShopOffer("Weapon_Axe_Bone", "Feran Bone Axe", "A heavy bone axe.", 35),
-        ShopOffer("Potion_Health_Small", "Small Potion", "Restore some health.", 10),
-        ShopOffer("Potion_Health_Large", "Big Potion", "Restore more health.", 20),
-        ShopOffer(WorldContract.BARRICADE_BLOCK_ID, "Blocks", "Four breakable fortification blocks.", 10, 4),
     )),
     OUTLANDER(WorldContract.TEAM_OUTLANDER, "Outlander Shop", listOf(
+        ShopOffer("SaveTheKweebecs_UpgradedDoomedBattleaxe", "Upgraded Doomed Battleaxe", "Deals 25% more damage. Replaces your starter battleaxe.", 35),
+        ShopOffer("Weapon_Shield_Doomed", "Doomed Shield", "Block incoming attacks.", 30),
+        ShopOffer("Weapon_Arrow_Crude", "Arrow Bundle", "Sixteen arrows for your bow.", 8, 16),
+        ShopOffer(WorldContract.BARRICADE_BLOCK_ID, "Blocks", "Four breakable fortification blocks.", 10, 4),
+        smallHealthPotion,
+        largeHealthPotion,
         ShopOffer("Rune_ChargedShot", "Charged Shot Rune", "Hold to charge a freezing bolt that chills and can freeze the target.", 40),
         ShopOffer("Rune_ChainHook", "Chain Hook Rune", "Fire a chain that pulls the first enemy hit to you and briefly slows them.", 35),
-        ShopOffer("Weapon_Arrow_Crude", "Arrow Bundle", "Sixteen arrows for your bow.", 8, 16),
-        ShopOffer("Weapon_Sword_Doomed", "Doomed Sword", "A cursed outlander blade.", 35),
-        ShopOffer("Weapon_Shield_Doomed", "Doomed Shield", "Block incoming attacks.", 30),
-        ShopOffer("Potion_Health_Small", "Small Potion", "Restore some health.", 10),
-        ShopOffer("Potion_Health_Large", "Big Potion", "Restore more health.", 20),
-        ShopOffer(WorldContract.BARRICADE_BLOCK_ID, "Blocks", "Four breakable fortification blocks.", 10, 4),
     ));
     companion object {
         fun forTeam(team: String?): ShopKind? = entries.firstOrNull { it.team == team }

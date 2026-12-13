@@ -1,0 +1,10 @@
+{
+  "Parent": "SaveTheKweebecs_UpgradedBattleaxe",
+  "Model": "Items/SaveTheKweebecs/Upgraded_Doomed_Battleaxe.blockymodel",
+  "Texture": "Items/SaveTheKweebecs/Upgraded_Doomed_Battleaxe.png",
+  "Icon": "Icons/ItemsGenerated/Weapon_Battleaxe_Doomed.png",
+  "TranslationProperties": {
+    "Name": "server.items.SaveTheKweebecs_UpgradedDoomedBattleaxe.name",
+    "Description": "server.items.SaveTheKweebecs_UpgradedBattleaxe.description"
+  }
+}

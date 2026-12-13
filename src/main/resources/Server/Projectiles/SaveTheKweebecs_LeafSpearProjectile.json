@@ -1,4 +1,5 @@
 {
   "Parent": "Spear_Leaf",
+  "Damage": 15,
   "Appearance": "SaveTheKweebecs_LeafSpearProjectile"
 }

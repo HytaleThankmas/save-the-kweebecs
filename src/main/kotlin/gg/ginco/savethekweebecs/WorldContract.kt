@@ -33,6 +33,7 @@ object WorldContract {
     const val LEAF_SWORD = "SaveTheKweebecs_LeafSword"
     const val LEAF_SHIELD = "SaveTheKweebecs_LeafShield"
     const val LEAF_SPEAR = "SaveTheKweebecs_LeafSpear"
+    const val BONE_SWORD = "SaveTheKweebecs_BoneSword"
     const val BONE_SPEAR = "SaveTheKweebecs_BoneSpear"
     const val OUTLANDER_BATTLEAXE = "SaveTheKweebecs_OutlanderBattleaxe"
     const val BATTLEAXE = "SaveTheKweebecs_Battleaxe"
@@ -40,6 +41,7 @@ object WorldContract {
     const val STARTER_PICKAXE = "SaveTheKweebecs_StarterPickaxe"
     const val UPGRADED_PICKAXE = "SaveTheKweebecs_UpgradedPickaxe"
     const val FLAMETHROWER = "SaveTheKweebecs_Flamethrower"
+    const val SCRAP_SWORD = "SaveTheKweebecs_ScrapSword"
     const val UPGRADED_SCRAP_SWORD = "SaveTheKweebecs_UpgradedScrapSword"
 
     /** Kweebecs always attack; every other team is the map's defending faction ([MapFactions]). */

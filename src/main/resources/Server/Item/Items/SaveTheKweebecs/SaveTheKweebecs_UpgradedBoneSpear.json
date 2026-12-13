@@ -1,0 +1,11 @@
+{
+  "Parent": "SaveTheKweebecs_BoneSpear",
+  "TranslationProperties": {
+    "Name": "server.items.SaveTheKweebecs_UpgradedBoneSpear.name",
+    "Description": "server.items.SaveTheKweebecs_UpgradedBoneSpear.description"
+  },
+  "Recipe": null,
+  "InteractionVars": {
+    "SaveTheKweebecs_SpearThrowCooldown": "SaveTheKweebecs_FastSpearCooldown"
+  }
+}

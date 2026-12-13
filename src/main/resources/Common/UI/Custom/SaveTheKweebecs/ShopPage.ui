@@ -1,78 +1,97 @@
 $C = "../Common.ui";
 
-@SectionStyle = LabelStyle(FontSize: 12, TextColor: #c8d5e3, RenderBold: true, RenderUppercase: true, LetterSpacing: 2, VerticalAlignment: Center);
+@SectionStyle = LabelStyle(FontSize: 16, TextColor: #FFC864, RenderBold: true, RenderUppercase: true, LetterSpacing: 2, VerticalAlignment: Center);
+@CloseStyle = ButtonStyle(
+  Default: (Background: PatchStyle(TexturePath: "../ThankmasKit/close_default.png", Border: 20)),
+  Hovered: (Background: PatchStyle(TexturePath: "../ThankmasKit/close_hover.png", Border: 20)),
+  Pressed: (Background: PatchStyle(TexturePath: "../ThankmasKit/close_hover.png", Border: 20)),
+  Sounds: $C.@ButtonSounds,
+);
 
-// The container has no height: the Middle layout sizes it to the offers, two cards per row.
-$C.@PageOverlay {
-  LayoutMode: Middle;
+Group #Root {
+  Anchor: (Full: 0);
+  LayoutMode: CenterMiddle;
 
-  $C.@DecoratedContainer {
-    Anchor: (Width: 648);
+  // Sized to the number of card rows by ShopPage; the entire store stays centered.
+  Group #Stage {
+    Anchor: (Width: 1000, Height: 866);
 
-    #CloseButton {
-      Visible: true;
-    }
+    Group #Frame {
+      Anchor: (Top: 40, Left: 50, Width: 900, Height: 786);
+      Background: PatchStyle(TexturePath: "../ThankmasKit/panel_frame_green.png", Border: 60);
 
-    #Title {
+      Group #Wordmark {
+        Anchor: (Top: 42, Left: 54, Width: 190, Height: 24);
+        Background: (TexturePath: "../ThankmasKit/logo_wordmark.png");
+      }
       Label #ShopTitle {
-        Style: (...$C.@TitleStyle, HorizontalAlignment: Center);
-        Padding: (Horizontal: 19);
+        Anchor: (Top: 66, Left: 54, Width: 500, Height: 60);
+        Style: (FontSize: 42, TextColor: #FFC864, RenderBold: true, HorizontalAlignment: Start, VerticalAlignment: Center);
         Text: "Team Store";
       }
-    }
-
-    #Content {
-      LayoutMode: Top;
-      Padding: (Horizontal: 17, Top: 10, Bottom: 14);
-
-      Group {
-        Anchor: (Height: 26);
-        LayoutMode: Left;
-        Padding: (Horizontal: 3);
-
-        Group {
-          Anchor: (Width: 18, Height: 18, Right: 6);
+      Group #BalancePill {
+        Anchor: (Top: 50, Left: 572, Width: 200, Height: 60);
+        Background: PatchStyle(TexturePath: "../ThankmasKit/pill_dark.png", Border: 21);
+        Group #BalanceIcon {
+          Anchor: (Top: 15, Left: 15, Width: 30, Height: 30);
           Background: (TexturePath: "../ThankmasKit/icon_coin.png");
         }
         Label #PlayerBalance {
-          Style: (FontSize: 17, TextColor: #f0c040, RenderBold: true, VerticalAlignment: Center);
+          Anchor: (Top: 0, Left: 56, Width: 130, Height: 60);
+          Style: (FontSize: 24, TextColor: #FFE08A, RenderBold: true, VerticalAlignment: Center);
           Text: "0";
         }
-        Label {
-          Anchor: (Left: 5);
-          Style: (FontSize: 11, TextColor: #8a9aaa, RenderBold: true, RenderUppercase: true, LetterSpacing: 1, VerticalAlignment: Center);
-          Text: "coins";
-        }
+      }
+      Button #Close {
+        Anchor: (Top: 50, Left: 786, Width: 60, Height: 60);
+        Style: @CloseStyle;
         Group {
-          FlexWeight: 1;
+          Anchor: (Top: 15, Left: 15, Width: 30, Height: 30);
+          Background: (TexturePath: "../ThankmasKit/icon_close.png");
         }
+      }
+      Group #Rule {
+        Anchor: (Top: 128, Left: 54, Width: 792, Height: 33);
+        Background: (TexturePath: "../ThankmasKit/divider_orange_792.png");
+      }
+      Group #Content {
+        Anchor: (Top: 170, Left: 54, Width: 792);
+        LayoutMode: Top;
+
         Label #ShopHint {
-          Style: (FontSize: 12, TextColor: #8a9aaa, VerticalAlignment: Center);
+          Anchor: (Height: 24);
+          Style: (FontSize: 13, TextColor: #9FB0C4, VerticalAlignment: Center);
           Text: "Click to buy. Runes equip automatically.";
         }
+        Label #GearHeader {
+          Anchor: (Height: 24);
+          Style: @SectionStyle;
+          Text: "Gear";
+        }
+        Group #GearGrid {
+          LayoutMode: LeftWrap;
+        }
+        Label #RunesHeader {
+          Anchor: (Height: 24, Top: 8);
+          Style: (...@SectionStyle, TextColor: #7FD08F);
+          Text: "Runes";
+        }
+        Group #RunesGrid {
+          LayoutMode: LeftWrap;
+        }
       }
-
-      Label #GearHeader {
-        Anchor: (Height: 22, Top: 6);
-        Padding: (Left: 3);
-        Style: @SectionStyle;
-        Text: "Gear";
-      }
-      Group #GearGrid {
-        LayoutMode: LeftWrap;
-      }
-
-      Label #RunesHeader {
-        Anchor: (Height: 22, Top: 6);
-        Padding: (Left: 3);
-        Style: (...@SectionStyle, TextColor: #B8F28A);
-        Text: "Runes";
-      }
-      Group #RunesGrid {
-        LayoutMode: LeftWrap;
-      }
+    }
+    Group #XmasLeft {
+      Anchor: (Top: 0, Left: 0, Width: 70, Height: 156);
+      Background: (TexturePath: "../ThankmasXmas/garland_left.png");
+    }
+    Group #XmasTop {
+      Anchor: (Top: 0, Left: 70, Width: 850, Height: 90);
+      Background: (TexturePath: "../ThankmasXmas/garland_top.png");
+    }
+    Group #XmasRight {
+      Anchor: (Top: 0, Left: 920, Width: 80, Height: 164);
+      Background: (TexturePath: "../ThankmasXmas/garland_right.png");
     }
   }
 }
-
-$C.@BackButton {}

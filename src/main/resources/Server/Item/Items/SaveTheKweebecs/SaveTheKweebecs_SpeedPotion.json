@@ -1,0 +1,18 @@
+{
+  "Parent": "Potion_Stamina_Small",
+  "TranslationProperties": {
+    "Name": "server.items.SaveTheKweebecs_SpeedPotion.name",
+    "Description": "server.items.SaveTheKweebecs_SpeedPotion.description"
+  },
+  "Recipe": null,
+  "InteractionVars": {
+    "Effect": {
+      "Interactions": [
+        {
+          "Type": "ApplyEffect",
+          "EffectId": "SaveTheKweebecs_Speed"
+        }
+      ]
+    }
+  }
+}

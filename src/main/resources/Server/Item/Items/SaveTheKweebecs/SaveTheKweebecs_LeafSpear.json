@@ -27,6 +27,7 @@
     "Secondary": "Spear_Block"
   },
   "InteractionVars": {
+    "SaveTheKweebecs_SpearThrowCooldown": "SaveTheKweebecs_FastSpearCooldown",
     "Spear_Block_Damage": "Spear_Block_Damage",
     "Spear_Stab_Effect": {
       "Interactions": [
@@ -44,7 +45,7 @@
           "Parent": "Spear_Stab_Damage",
           "DamageCalculator": {
             "BaseDamage": {
-              "Physical": 6
+              "Physical": 8
             },
             "Type": "Absolute"
           },

@@ -9,6 +9,8 @@ import com.hypixel.hytale.protocol.packets.interface_.CustomPage
 import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime
 import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType
 import com.hypixel.hytale.server.core.Message
+import com.hypixel.hytale.server.core.ui.Anchor
+import com.hypixel.hytale.server.core.ui.Value
 import com.hypixel.hytale.server.core.entity.entities.Player
 import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage
 import com.hypixel.hytale.server.core.ui.builder.EventData
@@ -39,16 +41,35 @@ class ShopPage(
         commandBuilder.set("#PlayerBalance.Text", balance.toString())
         commandBuilder.set("#ShopHint.Text", if (shop.offers.any { it.isRune })
             "Click to buy. Runes equip automatically." else "Click to buy.")
+
+        // Two cards per row, with enough height for every section and no scrolling.
+        val gearCount = shop.offers.count { !it.isRune }
+        val runeCount = shop.offers.count { it.isRune }
+        val rows = (gearCount + 1) / 2 + (runeCount + 1) / 2
+        val frameHeight = 170 + 24 + (if (gearCount > 0) 24 else 0) +
+            (if (runeCount > 0) 32 else 0) + rows * 104 + 40
+        // Anchor is a markup object: update the whole property, not a nested selector.
+        commandBuilder.setObject("#Frame.Anchor", Anchor().apply {
+            setTop(Value.of(40))
+            setLeft(Value.of(50))
+            setWidth(Value.of(900))
+            setHeight(Value.of(frameHeight))
+        })
+        commandBuilder.setObject("#Stage.Anchor", Anchor().apply {
+            setWidth(Value.of(1000))
+            setHeight(Value.of(frameHeight + 80))
+        })
+
         eventBuilder.addEventBinding(
             CustomUIEventBindingType.Activating,
-            "#CloseButton",
-            EventData(mapOf(ShopEventData.ITEM_INDEX to ShopEventData.CLOSE.toString())),
+            "#Close",
+            EventData.of(ShopEventData.ACTION, "close"),
             false,
         )
         for ((section, runes) in listOf("Gear" to false, "Runes" to true)) {
             val grid = "#${section}Grid"
             commandBuilder.clear(grid)
-            // Keep the catalog index in the event payload when splitting items into sections.
+            // Preserve catalog indices when partitioning cards into display sections.
             val offers = shop.offers.withIndex().filter { it.value.isRune == runes }
             commandBuilder.set("#${section}Header.Visible", offers.isNotEmpty())
             for ((card, indexedOffer) in offers.withIndex()) {
@@ -57,19 +78,22 @@ class ShopPage(
                 val equipped = offer.isRune && RuneEquipment.isEquipped(store, ref, offer.itemId)
                 commandBuilder.append(grid, "SaveTheKweebecs/ShopItemCard.ui")
                 commandBuilder.set("$selector #ItemIcon.ItemId", offer.itemId)
-                commandBuilder.set("$selector #ItemQuantity.Text", if (offer.quantity > 1) "${offer.quantity}" else "")
+                commandBuilder.set("$selector #ItemQuantity.Text", if (offer.quantity > 1) offer.quantity.toString() else "")
                 commandBuilder.set("$selector #ItemName.Text", offer.name)
                 commandBuilder.set("$selector #ItemDescription.Text", offer.description)
                 commandBuilder.set("$selector #ItemCost.Text", if (equipped) "EQUIPPED" else offer.cost.toString())
                 commandBuilder.set("$selector #ItemCost.Style.TextColor",
-                    if (equipped) "#9CE06B" else if (balance >= offer.cost) "#f0c040" else "#e57373")
+                    if (equipped) COLOR_OWNED else if (balance >= offer.cost) COLOR_GOLD else COLOR_BAD)
                 commandBuilder.set("$selector #CostIcon.Visible", !equipped)
-                if (equipped) commandBuilder.set("$selector #Card.Background", "#1f3324")
+                commandBuilder.set("$selector #Equipped.Visible", equipped)
                 commandBuilder.set("$selector #BuyButton.Disabled", equipped || balance < offer.cost)
                 eventBuilder.addEventBinding(
                     CustomUIEventBindingType.Activating,
                     "$selector #BuyButton",
-                    EventData(mapOf(ShopEventData.ITEM_INDEX to indexedOffer.index.toString())),
+                    EventData(mapOf(
+                        ShopEventData.ITEM_INDEX to indexedOffer.index.toString(),
+                        ShopEventData.ACTION to "buy",
+                    )),
                     false,
                 )
             }
@@ -82,13 +106,14 @@ class ShopPage(
         data: ShopEventData,
     ) {
         if (isDismissed) return
-        if (data.itemIndex == ShopEventData.CLOSE) {
-            close()
-            return
+        when (data.action) {
+            "close" -> close()
+            "buy" -> {
+                val message = PurchaseService.buy(store, ref, playerRef, session, shop, data.itemIndex)
+                playerRef.sendMessage(Message.raw(message))
+                refreshUI(ref, store)
+            }
         }
-        val message = PurchaseService.buy(store, ref, playerRef, session, shop, data.itemIndex)
-        playerRef.sendMessage(Message.raw(message))
-        refreshUI(ref, store)
     }
 
     private fun refreshUI(ref: Ref<EntityStore>, store: Store<EntityStore>) {
@@ -132,10 +157,11 @@ class ShopPage(
 
     class ShopEventData {
         var itemIndex: Int = -1
+        var action: String = ""
 
         companion object {
             const val ITEM_INDEX = "ItemIndex"
-            const val CLOSE = -2
+            const val ACTION = "Action"
 
             @JvmField
             val CODEC: BuilderCodec<ShopEventData> =
@@ -145,7 +171,18 @@ class ShopPage(
                         { data, s -> data.itemIndex = s?.toIntOrNull() ?: -1 },
                         { data -> data.itemIndex.toString() },
                     ).add()
+                    .append(
+                        KeyedCodec(ACTION, Codec.STRING),
+                        { data, s -> data.action = s ?: "" },
+                        { data -> data.action },
+                    ).add()
                     .build()
         }
+    }
+
+    companion object {
+        private const val COLOR_OWNED = "#7FD08F"
+        private const val COLOR_BAD = "#FF7B72"
+        private const val COLOR_GOLD = "#FFE08A"
     }
 }

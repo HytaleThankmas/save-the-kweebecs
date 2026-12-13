@@ -28,10 +28,19 @@
         {
           "Interactions": [
             {
-              "Type": "TriggerCooldown",
-              "Cooldown": {
-                "Id": "SaveTheKweebecs_SpearThrow",
-                "Cooldown": 5
+              "Type": "Replace",
+              "Var": "SaveTheKweebecs_SpearThrowCooldown",
+              "DefaultOk": true,
+              "DefaultValue": {
+                "Interactions": [
+                  {
+                    "Type": "TriggerCooldown",
+                    "Cooldown": {
+                      "Id": "SaveTheKweebecs_SpearThrow",
+                      "Cooldown": 5
+                    }
+                  }
+                ]
               }
             }
           ]
