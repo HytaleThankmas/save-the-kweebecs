@@ -38,6 +38,7 @@ class Round private constructor(val world: World, val map: String) {
         private set
 
     private val members = LinkedHashMap<UUID, TeamData>()
+    private val voiceTeams = ConcurrentHashMap<UUID, TeamData>()
     private val joined = HashMap<UUID, Ref<EntityStore>>()
     private val listeners = HashMap<Class<*>, MutableList<(Any) -> Unit>>()
     private val queued = ArrayDeque<RoundEvent>()
@@ -47,6 +48,9 @@ class Round private constructor(val world: World, val map: String) {
 
     fun memberIds(): List<UUID> = members.keys.toList()
     fun teamOf(uuid: UUID): TeamData? = members[uuid]
+
+    /** [teamOf] for threads other than the world's, such as voice. */
+    fun voiceTeamOf(uuid: UUID): TeamData? = voiceTeams[uuid]
     fun team(name: String): TeamData? = teams.firstOrNull { it.name == name }
     fun players(): PlayerSet = PlayerSet(this)
 
@@ -76,7 +80,7 @@ class Round private constructor(val world: World, val map: String) {
     /** Joins [ref] once per entity. New players take the team with fewer members in the world. */
     fun join(ref: Ref<EntityStore>, player: PlayerRef) {
         if (!live || !ref.isValid || ref.store !== store || joined[player.uuid] == ref) return
-        members.getOrPut(player.uuid) { smallerTeam(connected()) }
+        voiceTeams[player.uuid] = members.getOrPut(player.uuid) { smallerTeam(connected()) }
         joined[player.uuid] = ref
         dispatch(PlayerJoinedRoundEvent(player, ref, this))
         TeamRespawnController().respawnPlayer(world, ref, store).exceptionally { failure ->
@@ -130,7 +134,12 @@ class Round private constructor(val world: World, val map: String) {
             return
         }
         val split = TeamSplit.split(roster.map { it.uuid }.filter { it !in members }, parties)
-        split.forEachIndexed { index, uuids -> uuids.forEach { members[it] = teams[index] } }
+        split.forEachIndexed { index, uuids ->
+            uuids.forEach {
+                members[it] = teams[index]
+                voiceTeams[it] = teams[index]
+            }
+        }
         // Queued after the behaviors' own activation work, so cages exist before anyone joins.
         world.execute {
             if (!live) return@execute

@@ -24,7 +24,7 @@ import org.joml.Vector3d
 
 /** Block protection adapters. Match data lives in Rounds.Session. */
 object BlockGate {
-    fun gated(worldName: String) = Rounds.get(worldName) != null
+    fun gated(world: World) = Rounds.get(world.name) != null || WaitingRoom.holds(world)
     fun forEachAlivePrisoner(
         store: Store<EntityStore>,
         worldName: String,
@@ -79,9 +79,9 @@ object BlockGate {
             buffer: CommandBuffer<EntityStore>,
             event: DamageBlockEvent,
         ) {
-            val worldName = worldOf(store).name
-            if (!gated(worldName)) return
-            val session = Rounds.get(worldName) ?: return
+            val world = worldOf(store)
+            if (!gated(world)) return
+            val session = Rounds.get(world.name) ?: run { event.isCancelled = true; return }
             if (!Rounds.playing(store, session) || !breakable(event.blockType)) event.isCancelled = true
         }
 
@@ -105,8 +105,8 @@ object BlockGate {
         ) {
             if (event.isCancelled) return
             val world = worldOf(store)
-            if (!gated(world.name)) return
-            val session = Rounds.get(world.name) ?: return
+            if (!gated(world)) return
+            val session = Rounds.get(world.name) ?: run { event.isCancelled = true; return }
             val actor = chunk.getReferenceTo(index)
             if (!Rounds.playing(store, session) || !Rounds.member(store, session, actor)) { event.isCancelled = true; return }
             if (!breakable(event.blockType)) {
@@ -154,10 +154,10 @@ object BlockGate {
             buffer: CommandBuffer<EntityStore>,
             event: PlaceBlockEvent,
         ) {
-            val worldName = worldOf(store).name
-            if (!gated(worldName)) return
+            val world = worldOf(store)
+            if (!gated(world)) return
             val actor = chunk.getReferenceTo(index)
-            val session = Rounds.get(worldName) ?: return
+            val session = Rounds.get(world.name) ?: run { event.isCancelled = true; return }
             if (!Rounds.playing(store, session) || !Rounds.member(store, session, actor) || !WorldContract.canPlace(Rounds.team(store, actor), event.itemInHand?.itemId)) {
                 event.isCancelled = true
             }
@@ -175,7 +175,7 @@ object BlockGate {
             buffer: CommandBuffer<EntityStore>,
             event: UseBlockEvent.Pre,
         ) {
-            if (gated(worldOf(store).name) && event.blockType.gathering?.isHarvestable == true) event.isCancelled = true
+            if (gated(worldOf(store)) && event.blockType.gathering?.isHarvestable == true) event.isCancelled = true
         }
 
         override fun getQuery(): Query<EntityStore>? = Archetype.empty()
@@ -190,7 +190,7 @@ object BlockGate {
             buffer: CommandBuffer<EntityStore>,
             event: InteractivelyPickupItemEvent,
         ) {
-            if (gated(worldOf(store).name)) event.isCancelled = true
+            if (gated(worldOf(store))) event.isCancelled = true
         }
 
         override fun getQuery(): Query<EntityStore>? = Archetype.empty()

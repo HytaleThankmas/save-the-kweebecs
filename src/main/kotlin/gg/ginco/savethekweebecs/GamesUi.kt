@@ -11,8 +11,9 @@ import java.util.logging.Level
 /**
  * Starts rounds from GamesUI (plugin Melodic:ThankmasGames, an optional dependency). Its
  * GameStartEvent is resolved by name through the plugin class loader, so this plugin builds
- * and loads without GamesUI. The event fires on the host server once the map's instance has
- * loaded and the queued players were sent in.
+ * and loads without GamesUI. The event fires on the host server once every launched player has
+ * arrived in the map's instance, or at the launch deadline with enough of them. Until then
+ * [WaitingRoom] holds the arrivals.
  */
 object GamesUi {
     private const val EVENT_CLASS = "com.melodic.thankmasgames.GameStartEvent"
