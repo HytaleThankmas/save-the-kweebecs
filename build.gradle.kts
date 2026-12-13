@@ -69,3 +69,8 @@ hytale {
 tasks.named<org.gradle.api.tasks.bundling.Jar>("jar") {
     duplicatesStrategy = org.gradle.api.file.DuplicatesStrategy.EXCLUDE
 }
+
+// Keep the SDK coordinate concrete; the runtime manifest accepts newer game versions.
+tasks.named<gg.ginco.hygradle.tasks.GenerateManifestTask>("generatePluginManifest") {
+    serverVersion.set(">0.8.1")
+}

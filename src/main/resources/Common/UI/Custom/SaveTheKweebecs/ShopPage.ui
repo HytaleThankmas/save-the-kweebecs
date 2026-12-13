@@ -1,14 +1,6 @@
 $C = "../Common.ui";
 
-@GoldLabel = LabelStyle(FontSize: 22, TextColor: #2A1A0A, RenderBold: true, LetterSpacing: 2, HorizontalAlignment: Center, VerticalAlignment: Center);
-@MutedLabel = LabelStyle(...@GoldLabel, TextColor: #9FB0C4);
-@GoldButton = TextButtonStyle(
-  Default: (Background: PatchStyle(TexturePath: "../ThankmasKit/button_gold_default.png", Border: 30), LabelStyle: @GoldLabel),
-  Hovered: (Background: PatchStyle(TexturePath: "../ThankmasKit/button_gold_hover.png", Border: 30), LabelStyle: @GoldLabel),
-  Pressed: (Background: PatchStyle(TexturePath: "../ThankmasKit/button_gold_pressed.png", Border: 30), LabelStyle: @GoldLabel),
-  Disabled: (Background: PatchStyle(TexturePath: "../ThankmasKit/button_disabled.png", Border: 30), LabelStyle: @MutedLabel),
-  Sounds: $C.@ButtonSounds,
-);
+@SectionStyle = LabelStyle(FontSize: 16, TextColor: #FFC864, RenderBold: true, RenderUppercase: true, LetterSpacing: 2, VerticalAlignment: Center);
 @CloseStyle = ButtonStyle(
   Default: (Background: PatchStyle(TexturePath: "../ThankmasKit/close_default.png", Border: 20)),
   Hovered: (Background: PatchStyle(TexturePath: "../ThankmasKit/close_hover.png", Border: 20)),
@@ -20,144 +12,86 @@ Group #Root {
   Anchor: (Full: 0);
   LayoutMode: CenterMiddle;
 
+  // Sized to the number of card rows by ShopPage; the entire store stays centered.
   Group #Stage {
-    Anchor: (Width: 1920, Height: 1080);
+    Anchor: (Width: 1000, Height: 866);
 
     Group #Frame {
-      Anchor: (Top: 105, Left: 80, Width: 900, Height: 790);
+      Anchor: (Top: 40, Left: 50, Width: 900, Height: 786);
       Background: PatchStyle(TexturePath: "../ThankmasKit/panel_frame_green.png", Border: 60);
 
       Group #Wordmark {
         Anchor: (Top: 42, Left: 54, Width: 190, Height: 24);
         Background: (TexturePath: "../ThankmasKit/logo_wordmark.png");
       }
-
       Label #ShopTitle {
         Anchor: (Top: 66, Left: 54, Width: 500, Height: 60);
         Style: (FontSize: 42, TextColor: #FFC864, RenderBold: true, HorizontalAlignment: Start, VerticalAlignment: Center);
-        Text: "";
+        Text: "Team Store";
       }
-
       Group #BalancePill {
         Anchor: (Top: 50, Left: 572, Width: 200, Height: 60);
         Background: PatchStyle(TexturePath: "../ThankmasKit/pill_dark.png", Border: 21);
-
         Group #BalanceIcon {
           Anchor: (Top: 15, Left: 15, Width: 30, Height: 30);
           Background: (TexturePath: "../ThankmasKit/icon_coin.png");
         }
-
         Label #PlayerBalance {
           Anchor: (Top: 0, Left: 56, Width: 130, Height: 60);
-          Style: (FontSize: 24, TextColor: #FFE08A, RenderBold: true, HorizontalAlignment: Start, VerticalAlignment: Center);
-          Text: "";
+          Style: (FontSize: 24, TextColor: #FFE08A, RenderBold: true, VerticalAlignment: Center);
+          Text: "0";
         }
       }
-
       Button #Close {
         Anchor: (Top: 50, Left: 786, Width: 60, Height: 60);
         Style: @CloseStyle;
-
-        Group #CloseIcon {
+        Group {
           Anchor: (Top: 15, Left: 15, Width: 30, Height: 30);
           Background: (TexturePath: "../ThankmasKit/icon_close.png");
         }
       }
-
       Group #Rule {
         Anchor: (Top: 128, Left: 54, Width: 792, Height: 33);
         Background: (TexturePath: "../ThankmasKit/divider_orange_792.png");
       }
+      Group #Content {
+        Anchor: (Top: 170, Left: 54, Width: 792);
+        LayoutMode: Top;
 
-      Group #ItemsGridContainer {
-        Anchor: (Top: 170, Left: 54, Width: 396, Height: 566);
-        LayoutMode: TopScrolling;
-        ScrollbarStyle: ScrollbarStyle(Spacing: 6, Size: 6, Background: (TexturePath: "../ThankmasKit/bar_track_s.png", Border: 3), Handle: (TexturePath: "../ThankmasKit/bar_fill_flat.png", Border: 3));
-
-        Group #ItemsGrid {
-          LayoutMode: Top;
+        Label #ShopHint {
+          Anchor: (Height: 24);
+          Style: (FontSize: 13, TextColor: #9FB0C4, VerticalAlignment: Center);
+          Text: "Click to buy. Runes equip automatically.";
         }
-      }
-
-      Group #ItemInfoContainer {
-        Anchor: (Top: 170, Left: 464, Width: 382, Height: 566);
-        Background: PatchStyle(TexturePath: "../ThankmasKit/panel_inset.png", Border: 30);
-
-        Group #PreviewSlot {
-          Anchor: (Top: 22, Left: 93, Width: 196, Height: 196);
-          Background: PatchStyle(TexturePath: "../ThankmasKit/slot_selected.png", Border: 30);
-
-          ItemSlot #ItemIcon {
-            Anchor: (Top: 23, Left: 23, Width: 150, Height: 150);
-            ShowQualityBackground: false;
-          }
-
-          AssetImage #CosmeticIcon {
-            Anchor: (Top: 23, Left: 23, Width: 150, Height: 150);
-            Visible: false;
-          }
+        Label #GearHeader {
+          Anchor: (Height: 24);
+          Style: @SectionStyle;
+          Text: "Gear";
         }
-
-        Label #ItemName {
-          Anchor: (Top: 228, Left: 20, Width: 342, Height: 64);
-          Style: (FontSize: 24, TextColor: #FFFFFF, RenderBold: true, Wrap: true, HorizontalAlignment: Center, VerticalAlignment: Center);
-          Text: "";
+        Group #GearGrid {
+          LayoutMode: LeftWrap;
         }
-
-        Label #ItemStatus {
-          Anchor: (Top: 294, Left: 20, Width: 342, Height: 26);
-          Style: (FontSize: 18, TextColor: #7FD08F, HorizontalAlignment: Center, VerticalAlignment: Center);
-          Text: "";
+        Label #RunesHeader {
+          Anchor: (Height: 24, Top: 8);
+          Style: (...@SectionStyle, TextColor: #7FD08F);
+          Text: "Runes";
         }
-
-        Label #ItemDescription {
-          Anchor: (Top: 328, Left: 24, Width: 334, Height: 112);
-          Style: (FontSize: 16, TextColor: #9FB0C4, Wrap: true, HorizontalAlignment: Center, VerticalAlignment: Start);
-          Text: "";
-        }
-
-        Label #CostKey {
-          Anchor: (Top: 452, Left: 24, Width: 150, Height: 24);
-          Style: (FontSize: 16, TextColor: #F5C04A, RenderBold: true, LetterSpacing: 3, HorizontalAlignment: Start, VerticalAlignment: Center);
-          Text: "COST";
-        }
-
-        Group #CostCoin {
-          Anchor: (Top: 482, Left: 24, Width: 32, Height: 32);
-          Background: (TexturePath: "../ThankmasKit/icon_coin.png");
-        }
-
-        Label #ItemCost {
-          Anchor: (Top: 476, Left: 64, Width: 110, Height: 44);
-          Style: (FontSize: 28, TextColor: #FFE08A, RenderBold: true, HorizontalAlignment: Start, VerticalAlignment: Center);
-          Text: "";
-        }
-
-        TextButton #DetailBuy {
-          Anchor: (Top: 464, Left: 186, Width: 172, Height: 72);
-          Style: @GoldButton;
-          Text: "BUY";
+        Group #RunesGrid {
+          LayoutMode: LeftWrap;
         }
       }
     }
-
     Group #XmasLeft {
-      Anchor: (Top: 65, Left: 30, Width: 70, Height: 156);
+      Anchor: (Top: 0, Left: 0, Width: 70, Height: 156);
       Background: (TexturePath: "../ThankmasXmas/garland_left.png");
     }
-
     Group #XmasTop {
-      Anchor: (Top: 65, Left: 100, Width: 850, Height: 90);
+      Anchor: (Top: 0, Left: 70, Width: 850, Height: 90);
       Background: (TexturePath: "../ThankmasXmas/garland_top.png");
     }
-
     Group #XmasRight {
-      Anchor: (Top: 65, Left: 950, Width: 80, Height: 164);
+      Anchor: (Top: 0, Left: 920, Width: 80, Height: 164);
       Background: (TexturePath: "../ThankmasXmas/garland_right.png");
-    }
-
-    Group #Subtitle {
-      Anchor: (Top: 915, Left: 80, Width: 900, Height: 70);
     }
   }
 }

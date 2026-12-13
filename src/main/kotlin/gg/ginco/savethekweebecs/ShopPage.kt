@@ -9,6 +9,8 @@ import com.hypixel.hytale.protocol.packets.interface_.CustomPage
 import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime
 import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType
 import com.hypixel.hytale.server.core.Message
+import com.hypixel.hytale.server.core.ui.Anchor
+import com.hypixel.hytale.server.core.ui.Value
 import com.hypixel.hytale.server.core.entity.entities.Player
 import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage
 import com.hypixel.hytale.server.core.ui.builder.EventData
@@ -26,7 +28,6 @@ class ShopPage(
     playerRef, CustomPageLifetime.CanDismissOrCloseThroughInteraction, ShopEventData.CODEC
 ) {
     private var isDismissed = false
-    private var selectedIndex = 0
 
     override fun build(
         ref: Ref<EntityStore>,
@@ -38,11 +39,26 @@ class ShopPage(
         commandBuilder.set("#ShopTitle.Text", shop.title)
         val balance = session.state.balance(playerRef.uuid)
         commandBuilder.set("#PlayerBalance.Text", balance.toString())
-        commandBuilder.clear("#ItemsGrid")
+        commandBuilder.set("#ShopHint.Text", if (shop.offers.any { it.isRune })
+            "Click to buy. Runes equip automatically." else "Click to buy.")
 
-        val offers = shop.offers
-        selectedIndex = selectedIndex.coerceIn(0, maxOf(0, offers.size - 1))
-        commandBuilder.set("#ItemInfoContainer.Visible", offers.isNotEmpty())
+        // Two cards per row, with enough height for every section and no scrolling.
+        val gearCount = shop.offers.count { !it.isRune }
+        val runeCount = shop.offers.count { it.isRune }
+        val rows = (gearCount + 1) / 2 + (runeCount + 1) / 2
+        val frameHeight = 170 + 24 + (if (gearCount > 0) 24 else 0) +
+            (if (runeCount > 0) 32 else 0) + rows * 104 + 40
+        // Anchor is a markup object: update the whole property, not a nested selector.
+        commandBuilder.setObject("#Frame.Anchor", Anchor().apply {
+            setTop(Value.of(40))
+            setLeft(Value.of(50))
+            setWidth(Value.of(900))
+            setHeight(Value.of(frameHeight))
+        })
+        commandBuilder.setObject("#Stage.Anchor", Anchor().apply {
+            setWidth(Value.of(1000))
+            setHeight(Value.of(frameHeight + 80))
+        })
 
         eventBuilder.addEventBinding(
             CustomUIEventBindingType.Activating,
@@ -50,75 +66,38 @@ class ShopPage(
             EventData.of(ShopEventData.ACTION, "close"),
             false,
         )
-        eventBuilder.addEventBinding(
-            CustomUIEventBindingType.Activating,
-            "#ItemInfoContainer #DetailBuy",
-            EventData.of(ShopEventData.ACTION, "buy"),
-            false,
-        )
-
-        for (i in offers.indices) {
-            val offer = offers[i]
-            val selector = "#ItemsGrid[$i]"
-            val equipped = offer.isRune && RuneEquipment.isEquipped(store, ref, offer.itemId)
-
-            commandBuilder.append("#ItemsGrid", "SaveTheKweebecs/ShopItemCard.ui")
-            if (i == selectedIndex) {
-                commandBuilder.set("$selector #Selected.Visible", true)
-                updateItemInfoPreview(commandBuilder, offer, equipped, balance)
+        for ((section, runes) in listOf("Gear" to false, "Runes" to true)) {
+            val grid = "#${section}Grid"
+            commandBuilder.clear(grid)
+            // Preserve catalog indices when partitioning cards into display sections.
+            val offers = shop.offers.withIndex().filter { it.value.isRune == runes }
+            commandBuilder.set("#${section}Header.Visible", offers.isNotEmpty())
+            for ((card, indexedOffer) in offers.withIndex()) {
+                val offer = indexedOffer.value
+                val selector = "$grid[$card]"
+                val equipped = offer.isRune && RuneEquipment.isEquipped(store, ref, offer.itemId)
+                commandBuilder.append(grid, "SaveTheKweebecs/ShopItemCard.ui")
+                commandBuilder.set("$selector #ItemIcon.ItemId", offer.itemId)
+                commandBuilder.set("$selector #ItemQuantity.Text", if (offer.quantity > 1) offer.quantity.toString() else "")
+                commandBuilder.set("$selector #ItemName.Text", offer.name)
+                commandBuilder.set("$selector #ItemDescription.Text", offer.description)
+                commandBuilder.set("$selector #ItemCost.Text", if (equipped) "EQUIPPED" else offer.cost.toString())
+                commandBuilder.set("$selector #ItemCost.Style.TextColor",
+                    if (equipped) COLOR_OWNED else if (balance >= offer.cost) COLOR_GOLD else COLOR_BAD)
+                commandBuilder.set("$selector #CostIcon.Visible", !equipped)
+                commandBuilder.set("$selector #Equipped.Visible", equipped)
+                commandBuilder.set("$selector #BuyButton.Disabled", equipped || balance < offer.cost)
+                eventBuilder.addEventBinding(
+                    CustomUIEventBindingType.Activating,
+                    "$selector #BuyButton",
+                    EventData(mapOf(
+                        ShopEventData.ITEM_INDEX to indexedOffer.index.toString(),
+                        ShopEventData.ACTION to "buy",
+                    )),
+                    false,
+                )
             }
-
-            commandBuilder.set("$selector #ItemIcon.Visible", true)
-            commandBuilder.set("$selector #CosmeticIcon.Visible", false)
-            commandBuilder.set("$selector #ItemIcon.ItemId", offer.itemId)
-            commandBuilder.set("$selector #ItemQuantity.Text", if (offer.quantity > 1) offer.quantity.toString() else "")
-            commandBuilder.set("$selector #ItemName.Text", offer.name)
-
-            if (equipped) {
-                commandBuilder.set("$selector #ItemCost.Text", "Equipped")
-                commandBuilder.set("$selector #ItemCost.Style.TextColor", COLOR_OWNED)
-            } else {
-                commandBuilder.set("$selector #ItemCost.Text", "${offer.cost} Coins")
-                commandBuilder.set("$selector #ItemCost.Style.TextColor", if (balance >= offer.cost) COLOR_GOLD else COLOR_BAD)
-            }
-
-            eventBuilder.addEventBinding(
-                CustomUIEventBindingType.Activating,
-                "$selector #CardButton",
-                EventData(mapOf(
-                    ShopEventData.ITEM_INDEX to i.toString(),
-                    ShopEventData.ACTION to "select",
-                    ShopEventData.SELECTOR to selector,
-                )),
-                false,
-            )
         }
-    }
-
-    private fun updateItemInfoPreview(
-        commandBuilder: UICommandBuilder,
-        offer: ShopOffer,
-        equipped: Boolean,
-        balance: Int,
-    ) {
-        commandBuilder.set("#ItemInfoContainer #ItemIcon.Visible", true)
-        commandBuilder.set("#ItemInfoContainer #CosmeticIcon.Visible", false)
-        commandBuilder.set("#ItemInfoContainer #ItemIcon.ItemId", offer.itemId)
-        commandBuilder.set("#ItemInfoContainer #ItemName.Text", offer.name)
-        commandBuilder.set("#ItemInfoContainer #ItemCost.Text", offer.cost.toString())
-        commandBuilder.set("#ItemInfoContainer #ItemDescription.Text", offer.description)
-
-        val (status, color) = when {
-            equipped -> "Equipped" to COLOR_OWNED
-            balance >= offer.cost -> "You can afford this" to COLOR_OWNED
-            else -> "Not enough coins" to COLOR_BAD
-        }
-        val buttonText = if (equipped) "EQUIPPED" else "BUY"
-
-        commandBuilder.set("#ItemInfoContainer #ItemStatus.Text", status)
-        commandBuilder.set("#ItemInfoContainer #ItemStatus.Style.TextColor", color)
-        commandBuilder.set("#ItemInfoContainer #DetailBuy.Text", buttonText)
-        commandBuilder.set("#ItemInfoContainer #DetailBuy.Disabled", equipped || balance < offer.cost)
     }
 
     override fun handleDataEvent(
@@ -130,25 +109,11 @@ class ShopPage(
         when (data.action) {
             "close" -> close()
             "buy" -> {
-                if (selectedIndex !in shop.offers.indices) return
-                val message = PurchaseService.buy(store, ref, playerRef, session, shop, selectedIndex)
+                val message = PurchaseService.buy(store, ref, playerRef, session, shop, data.itemIndex)
                 playerRef.sendMessage(Message.raw(message))
                 refreshUI(ref, store)
             }
-            "select" -> handleSelect(ref, store, data.itemIndex)
         }
-    }
-
-    private fun handleSelect(ref: Ref<EntityStore>, store: Store<EntityStore>, index: Int) {
-        val offer = shop.offers.getOrNull(index) ?: return
-        val commandBuilder = UICommandBuilder()
-        commandBuilder.set("#ItemsGrid[$selectedIndex] #Selected.Visible", false)
-        selectedIndex = index
-        commandBuilder.set("#ItemsGrid[$index] #Selected.Visible", true)
-        val equipped = offer.isRune && RuneEquipment.isEquipped(store, ref, offer.itemId)
-        val balance = session.state.balance(playerRef.uuid)
-        updateItemInfoPreview(commandBuilder, offer, equipped, balance)
-        sendUpdate(commandBuilder, false)
     }
 
     private fun refreshUI(ref: Ref<EntityStore>, store: Store<EntityStore>) {
@@ -193,12 +158,10 @@ class ShopPage(
     class ShopEventData {
         var itemIndex: Int = -1
         var action: String = ""
-        var selector: String = ""
 
         companion object {
             const val ITEM_INDEX = "ItemIndex"
             const val ACTION = "Action"
-            const val SELECTOR = "Selector"
 
             @JvmField
             val CODEC: BuilderCodec<ShopEventData> =
@@ -212,11 +175,6 @@ class ShopPage(
                         KeyedCodec(ACTION, Codec.STRING),
                         { data, s -> data.action = s ?: "" },
                         { data -> data.action },
-                    ).add()
-                    .append(
-                        KeyedCodec(SELECTOR, Codec.STRING),
-                        { data, s -> data.selector = s ?: "" },
-                        { data -> data.selector },
                     ).add()
                     .build()
         }
