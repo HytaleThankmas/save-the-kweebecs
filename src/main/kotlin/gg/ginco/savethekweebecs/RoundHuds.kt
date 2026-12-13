@@ -122,6 +122,7 @@ class WinHud(
     private val rescues: Int,
     private val coins: Int,
     private val defenders: String = WorldContract.TEAM_TRORK,
+    private val forfeited: Boolean = false,
 ) : CustomUIHud(playerRef, UUID.randomUUID().toString()) {
 
     override fun build(ui: UICommandBuilder) {
@@ -131,8 +132,11 @@ class WinHud(
         ui.set("#Crest.AssetPath", TeamLook.crest(kweebecsWon, defenders))
         ui.set("#Title.Text", "${if (kweebecsWon) WorldContract.TEAM_KWEEBEC else defenders} win!")
         ui.set("#Title.Style.TextColor", TeamLook.text(color))
-        ui.set("#Reason.Text",
-            if (kweebecsWon) "Every caged kweebec was rescued!" else "Time ran out with kweebecs still caged.")
+        ui.set("#Reason.Text", when {
+            forfeited -> "The opposing team left the round."
+            kweebecsWon -> "Every caged kweebec was rescued!"
+            else -> "Time ran out with kweebecs still caged."
+        })
         ui.set("#Kills.Text", kills.toString())
         ui.set("#Rescues.Text", rescues.toString())
         ui.set("#Earned.Text", coins.toString())

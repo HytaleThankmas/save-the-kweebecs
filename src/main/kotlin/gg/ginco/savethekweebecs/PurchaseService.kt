@@ -25,6 +25,18 @@ object PurchaseService {
         "Pickaxe", "Hatchet", "Shovel", "Goblin_Flamethrower",
     )
 
+    /** Use the same gear slot and duplicate check as buy, independent of the player's balance. */
+    fun isPurchased(store: Store<EntityStore>, ref: Ref<EntityStore>, offer: ShopOffer): Boolean {
+        val item = Item.getAssetMap().getAsset(offer.itemId) ?: return false
+        val kind = gearKind(item) ?: return false
+        val inventory = InventoryComponent.getCombined(store, ref, *InventoryComponent.EVERYTHING)
+        val slot = slotOfKind(inventory, kind) ?: return false
+        return alreadyOwned(offer, inventory.getItemStack(slot))
+    }
+
+    private fun alreadyOwned(offer: ShopOffer, held: ItemStack?): Boolean =
+        held != null && (held.itemId == offer.itemId || offer.itemId == WorldContract.FLAMETHROWER)
+
     fun buy(store: Store<EntityStore>, ref: Ref<EntityStore>, player: PlayerRef,
             session: Rounds.Session, shop: ShopKind, index: Int): String {
         if (!Rounds.playing(store, session) || !Rounds.member(store, session, ref) ||
@@ -38,8 +50,7 @@ object PurchaseService {
         val everything = InventoryComponent.getCombined(store, ref, *InventoryComponent.EVERYTHING)
         val replaced = gearKind(stack.item)?.let { kind -> slotOfKind(everything, kind) }
         val old = replaced?.let(everything::getItemStack)
-        if (old != null && (old.itemId == offer.itemId || starterFuel != null))
-            return "You already have ${offer.name}."
+        if (alreadyOwned(offer, old)) return "You already have ${offer.name}."
         val bought = session.state.purchase(player.uuid, offer.cost) {
             if (starterFuel != null) {
                 addBundle(InventoryComponent.getCombined(store, ref, *InventoryComponent.HOTBAR_FIRST),
@@ -71,9 +82,12 @@ object PurchaseService {
 
     private fun gearKind(item: Item): String? = item.playerAnimationsId?.takeIf { it in GEAR_KINDS }
 
-    private fun slotOfKind(container: ItemContainer, kind: String): Short? =
-        (0 until container.capacity.toInt()).map { it.toShort() }.firstOrNull { slot ->
-            val held = container.getItemStack(slot)
-            held != null && !held.isEmpty && gearKind(held.item) == kind
+    private fun slotOfKind(container: ItemContainer, kind: String): Short? {
+        for (index in 0 until container.capacity.toInt()) {
+            val slot = index.toShort()
+            val held = container.getItemStack(slot) ?: continue
+            if (!held.isEmpty && gearKind(held.item) == kind) return slot
         }
+        return null
+    }
 }

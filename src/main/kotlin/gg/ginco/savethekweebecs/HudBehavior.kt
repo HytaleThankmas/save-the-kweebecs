@@ -6,7 +6,6 @@ import com.hypixel.hytale.server.core.entity.entities.player.hud.CustomUIHud
 import com.hypixel.hytale.server.core.universe.PlayerRef
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore
 import java.util.UUID
-import kotlin.math.ceil
 
 /**
  * Round HUDs: start countdown, in-round strip (team, kweebecs left, time left,
@@ -17,7 +16,6 @@ class HudBehavior : GameBehavior("save-the-kweebecs-hud") {
     override val displayName = "Save the Kweebecs round HUDs"
 
     private val huds = HashMap<UUID, CustomUIHud>()
-    private var goTicks = 0
 
     private class Gain(val amount: Int, val until: Long)
 
@@ -27,65 +25,53 @@ class HudBehavior : GameBehavior("save-the-kweebecs-hud") {
     override fun onActivate(ctx: RoundContext) {
         ctx.onEvent<PhaseChangedEvent> { e ->
             when (e.new) {
-                Phase.Kind.PLAYING -> goTicks = GO_SECONDS
+                Phase.Kind.PLAYING -> forEachMember(ctx) { _, playerRef, _ ->
+                    (huds[playerRef.uuid] as? CountdownHud)?.set(0)
+                }
                 Phase.Kind.ENDING -> showWinners(ctx)
                 else -> {}
             }
-            refresh(ctx)
+        }
+        ctx.onEvent<RoundSecondEvent> { e ->
+            when (ctx.phase.kind) {
+                Phase.Kind.PREPARING -> showCountdown(ctx, e.secondsLeft)
+                Phase.Kind.PLAYING -> showGame(ctx, e.secondsLeft)
+                else -> {}
+            }
+        }
+        ctx.onEvent<PlayerJoinedRoundEvent> {
+            if (ctx.phase.kind == Phase.Kind.PREPARING) showCountdown(ctx, ctx.phase.secondsLeft)
         }
         ctx.onEvent<PlayerLeftRoundEvent> { e ->
             huds.remove(e.uuid)
             lastCoins.remove(e.uuid)
             gains.remove(e.uuid)
         }
-        tick(ctx)
     }
 
     override fun onDeactivate(ctx: RoundContext) {
         removeAll(ctx)
     }
 
-    // runLater drops the task once the behavior is deactivated, ending the loop.
-    private fun tick(ctx: RoundContext) {
-        ctx.runLater(20L) {
-            refresh(ctx)
-            if (goTicks > 0) goTicks--
-            tick(ctx)
+    private fun showCountdown(ctx: RoundContext, seconds: Int) {
+        if (seconds !in 1..CountdownHud.MAX) return
+        forEachMember(ctx) { player, playerRef, kweebec ->
+            val hud = huds[playerRef.uuid] as? CountdownHud
+            if (hud != null) hud.set(seconds)
+            else swap(ctx, player, playerRef, CountdownHud(playerRef, kweebec, seconds, ctx.round.defenders.faction.team))
         }
     }
 
-    private fun refresh(ctx: RoundContext) {
-        val phase = ctx.phase
-        when (phase.kind) {
-            Phase.Kind.WAITING -> forEachMember(ctx) { player, playerRef, _ ->
-                if (huds[playerRef.uuid] is CountdownHud) remove(ctx, player, playerRef)
-            }
-            Phase.Kind.PREPARING -> {
-                val seconds = ceil(phase.seconds).toInt()
-                if (seconds > CountdownHud.MAX) return
-                val n = seconds.coerceAtLeast(1)
-                forEachMember(ctx) { player, playerRef, kweebec ->
-                    val hud = huds[playerRef.uuid] as? CountdownHud
-                    if (hud != null) hud.set(n) else swap(ctx, player, playerRef, CountdownHud(playerRef, kweebec, n, Rounds.get(ctx.world.name)?.defenders ?: WorldContract.TEAM_TRORK))
-                }
-            }
-            Phase.Kind.PLAYING -> {
-                val session = Rounds.get(ctx.world.name)
-                val cages = session?.state?.snapshot()?.values?.toList().orEmpty()
-                val secondsLeft = session?.state?.secondsLeft() ?: 0
-                val defenders = session?.defenders ?: WorldContract.TEAM_TRORK
-                forEachMember(ctx) { player, playerRef, kweebec ->
-                    val current = huds[playerRef.uuid]
-                    if (goTicks > 0 && current is CountdownHud) {
-                        current.set(0)
-                        return@forEachMember
-                    }
-                    val coins = session?.state?.balance(playerRef.uuid) ?: 0
-                    val state = GameHud.State(cages, secondsLeft, coins, gain(playerRef.uuid, coins))
-                    if (current is GameHud) current.set(state) else swap(ctx, player, playerRef, GameHud(playerRef, kweebec, defenders, state))
-                }
-            }
-            else -> {}
+    // The first change to the live clock replaces "Go!" after one second.
+    private fun showGame(ctx: RoundContext, secondsLeft: Int) {
+        val session = Rounds.get(ctx.world.name) ?: return
+        val cages = session.state.snapshot().values.toList()
+        forEachMember(ctx) { player, playerRef, kweebec ->
+            val current = huds[playerRef.uuid]
+            val coins = session.state.balance(playerRef.uuid)
+            val state = GameHud.State(cages, secondsLeft, coins, gain(playerRef.uuid, coins))
+            if (current is GameHud) current.set(state)
+            else swap(ctx, player, playerRef, GameHud(playerRef, kweebec, session.defenders, state))
         }
     }
 
@@ -115,7 +101,7 @@ class HudBehavior : GameBehavior("save-the-kweebecs-hud") {
             swap(ctx, player, playerRef, WinHud(
                 playerRef, kweebec, kweebecsWon,
                 stat(WorldContract.STAT_KILLS), stat(WorldContract.STAT_RESCUES), stat(WorldContract.STAT_COINS),
-                Rounds.get(ctx.world.name)?.defenders ?: WorldContract.TEAM_TRORK))
+                ctx.round.defenders.faction.team, Rounds.get(ctx.world.name)?.state?.forfeited == true))
         }
     }
 
@@ -150,7 +136,6 @@ class HudBehavior : GameBehavior("save-the-kweebecs-hud") {
     }
 
     private companion object {
-        const val GO_SECONDS = 1
         const val GAIN_SECONDS = 3
     }
 }

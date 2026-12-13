@@ -45,6 +45,7 @@ class Round private constructor(val world: World, val map: String) {
     private var dispatching = false
     private val active = mutableListOf<GameBehavior>()
     private val ctx = RoundContext(this)
+    private var lastGameSecond = WorldContract.ROUND_SECONDS
 
     fun memberIds(): List<UUID> = members.keys.toList()
     fun teamOf(uuid: UUID): TeamData? = members[uuid]
@@ -55,7 +56,7 @@ class Round private constructor(val world: World, val map: String) {
     fun players(): PlayerSet = PlayerSet(this)
 
     fun playerEntity(uuid: UUID): Ref<EntityStore>? =
-        Universe.get().getPlayer(uuid)?.reference?.takeIf { it.store === store }
+        Universe.get().getPlayer(uuid)?.reference?.takeIf { it.isValid && it.store === store }
 
     fun <E : RoundEvent> listen(type: Class<E>, handler: (E) -> Unit) {
         check(live) { "Round already ended" }
@@ -63,12 +64,14 @@ class Round private constructor(val world: World, val map: String) {
         listeners.getOrPut(type) { mutableListOf() }.add(handler as (Any) -> Unit)
     }
 
-    /** Changing the phase kind notifies the behaviors; a same-kind change only resets the clock. */
+    /** Countdown steps update the display without repeating phase entry work. */
     fun setPhase(next: Phase) {
         if (!live) return
         val old = phase
         phase = next
         if (old.kind != next.kind) dispatch(PhaseChangedEvent(this, old.kind, next.kind))
+        // A forfeit during phase entry may already have ended the round.
+        if (phase === next && next.kind == Phase.Kind.PREPARING) dispatch(RoundSecondEvent(next.secondsLeft))
     }
 
     /** Ends the round early: a running round gets its ending screen, an ending one closes now. */
@@ -140,23 +143,39 @@ class Round private constructor(val world: World, val map: String) {
                 voiceTeams[it] = teams[index]
             }
         }
-        // Queued after the behaviors' own activation work, so cages exist before anyone joins.
+        // Record players already here, even if they disconnect before the queued join.
+        val state = Rounds.get(world.name)?.state
+        for (player in roster) {
+            val ref = player.reference ?: continue
+            if (ref.isValid && ref.store === store) members[player.uuid]?.let { state?.teamJoined(it.name) }
+        }
+        // Join on the world thread. The clock waits for asynchronous cage loading.
         world.execute {
             if (!live) return@execute
             for (player in roster + world.playerRefs.filter { it.uuid !in members }) {
                 val ref = player.reference ?: continue
                 join(ref, player)
             }
-            if (phase.kind == Phase.Kind.WAITING) setPhase(Phase.preparing(WorldContract.PREPARE_SECONDS))
             clock()
         }
     }
 
     private fun clock() {
-        ctx.runLater(1L) {
-            when {
-                phase.kind == Phase.Kind.PREPARING && phase.expired -> setPhase(Phase.playing())
-                phase.kind == Phase.Kind.ENDING && phase.expired -> finish()
+        // Schedule only after the previous number and its sound were sent on the world thread.
+        val step = phase
+        ctx.runLater(step.clockDelayTicks) {
+            if (phase !== step) return@runLater clock()
+            if (step.kind == Phase.Kind.ENDING && step.expired) finish()
+            else if (step.holdsPlayersAtSpawn) {
+                val state = Rounds.get(world.name)?.state
+                if (state == null) end() else step.advance(state)?.let(::setPhase)
+            } else if (step.kind == Phase.Kind.PLAYING) {
+                // Follow the match deadline instead of accumulating drift on a separate HUD timer.
+                val seconds = Rounds.get(world.name)?.state?.secondsLeft() ?: 0
+                if (seconds in 1 until lastGameSecond) {
+                    lastGameSecond = seconds
+                    dispatch(RoundSecondEvent(seconds))
+                }
             }
             if (live) clock()
         }
@@ -201,6 +220,8 @@ class Round private constructor(val world: World, val map: String) {
             }
         }
         active.clear()
+        // Cage activation can fail after registration but before joining the active list.
+        Rounds.remove(world.name, this)
         close()
     }
 

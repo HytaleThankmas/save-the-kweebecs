@@ -23,6 +23,9 @@ sealed interface RoundEvent
 
 class PhaseChangedEvent(val round: Round, val old: Phase.Kind, val new: Phase.Kind) : RoundEvent
 
+/** A new number for the start countdown or the live game clock. */
+class RoundSecondEvent(val secondsLeft: Int) : RoundEvent
+
 /** A member's entity entered the round world: first arrival, late arrival or reconnect. */
 class PlayerJoinedRoundEvent(val player: PlayerRef, val playerEntity: Ref<EntityStore>, val round: Round) : RoundEvent
 

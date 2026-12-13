@@ -8,6 +8,18 @@ plugins {
 group = "gg.ginco"
 version = "0.4.0"
 
+dependencies {
+    testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.11.4")
+}
+
+// Instance cleanup tests exercise the same Hytale conditions used by the server.
+configurations.testRuntimeOnly { extendsFrom(configurations.compileOnly.get()) }
+tasks.test {
+    useJUnitPlatform()
+    systemProperty("java.util.logging.manager", "com.hypixel.hytale.logger.backend.HytaleLogManager")
+}
+
 // Dependency plugin jars deployed into the dev server's mods/ at boot. hygradle
 // rebuilds mods/ from scratch on every runServer (stale jars from renamed or
 // re-versioned plugins would otherwise load twice), so jars dropped into

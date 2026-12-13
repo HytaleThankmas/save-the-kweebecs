@@ -68,27 +68,19 @@ shops; Circus 12/7 spawns, 7 cages, 1+1 shops; Runes 16/16 spawns, 9 cages,
 
 `CageBehavior` derives everything from the box's bounds:
 
-- the prisoner spawns at **`minY + 1`**, horizontally at the box centre;
-- a breakable placeholder block is stamped at **`maxY - 1`**;
-- breaking any block inside the box opens that site; the rescue is then a
-  click on the kweebec.
+- the prisoner stands on the highest solid surface at the centre of the
+  middle block, checking the bottom cell and then the cell directly below;
+- breaking a cage bar opens the site if the block's centre is inside the
+  box or on its boundary. Enclose all intended bars and keep decorative
+  bars outside. Avoid overlapping cage volumes. Click the prisoner to rescue it.
 
-So the box must be **one block above the standing spot**, not centred on it:
-
-- **Correct**: bottom face of the box = the floor block the kweebec stands on.
-  Then feet land just above the floor.
-- **Wrong (common)**: centring the box on the floor makes `minY + 1` one block
-  *below* the surface → the prisoner is buried in the floor.
-- Practical recipe: stand on the floor where the kweebec should stand, place
-  the volume, then **raise the whole volume by 1 block**.
-- Size: the default ±2 box (4×4×4) is what the shipped cages use; any box that
-  wraps the cage is fine. Height matters — 3+ blocks keeps the stamp above the
-  prisoner's head.
-- **Cage geometry**: every block in the world is unbreakable except the cage
-  bars and the trork barricade. Build cages from the iron-bar family —
-  `Deco_Iron_Bars`, `Deco_Iron_Bars_Corner`, `Deco_Iron_Bars_Platforms`, or the
-  dev placeholder `Deco_Trork_Cage`. A cage made of anything else cannot be
-  broken open.
+- Place the bottom face in the floor block or at its top surface. Slabs and
+  platforms use their collision height. A missing floor aborts the round.
+- For the default ±2 box, centre the volume one block above the prisoner's feet.
+- **Cage geometry** — Build the cage in the map and leave room at the centre
+  for the prisoner. The plugin places no blocks. Each volume needs at least
+  one reachable `Deco_Iron_Bars`, `Deco_Iron_Bars_Corner`,
+  `Deco_Iron_Bars_Platforms`, or `Deco_Trork_Cage` block to open the cage.
 - Do **not** place kweebec NPCs. The plugin spawns `Kweebec_Sapling` frozen at
   each site and makes it clickable.
 

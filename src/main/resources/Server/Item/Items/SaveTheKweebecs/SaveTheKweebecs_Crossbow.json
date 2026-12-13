@@ -1,5 +1,7 @@
 {
   "Parent": "Weapon_Crossbow_Iron",
+  "Texture": "Items/Weapons/Crossbow/Iron_Rusty_Texture.png",
+  "Icon": "Icons/ItemsGenerated/Weapon_Crossbow_Iron_Rusty.png",
   "TranslationProperties": {
     "Name": "server.items.SaveTheKweebecs_Crossbow.name",
     "Description": "server.items.SaveTheKweebecs_Crossbow.description"

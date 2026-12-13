@@ -9,12 +9,13 @@ class RoundState(private val clock: () -> Long = System::nanoTime) {
     private val sites = linkedMapOf<String, Site>()
     private val prisoners = mutableMapOf<UUID, String>()
     private val balances = mutableMapOf<UUID, Int>()
+    private val populatedTeams = mutableSetOf<String>()
     private var ready = false
     private var closed = false
     private var deadline: Long? = null
     var result: Result? = null
         private set
-    /** True when [result] came from [forfeit] rather than the objective or the clock. */
+    /** True when [result] came from [forfeitIfEmpty]. */
     var forfeited = false
         private set
 
@@ -54,13 +55,24 @@ class RoundState(private val clock: () -> Long = System::nanoTime) {
         return result
     }
 
-    /** Ends a live round because a team has no connected members left. */
     @Synchronized
-    fun forfeit(winner: Result): Boolean {
-        if (!playing()) return false
-        result = winner
+    fun teamJoined(team: String) {
+        populatedTeams.add(team)
+    }
+
+    /** Include countdown departures, but allow solo games where one side never joined. */
+    @Synchronized
+    fun forfeitIfEmpty(connected: Set<String>) {
+        if (!ready || closed || expire() != null) return
+        populatedTeams.addAll(connected)
+        val emptied = populatedTeams - connected
+        if (emptied.isEmpty()) return
+        result = when {
+            connected.isEmpty() -> Result.ABANDONED
+            WorldContract.TEAM_KWEEBEC in emptied -> Result.TRORKS
+            else -> Result.KWEEBECS
+        }
         forfeited = true
-        return true
     }
 
     @Synchronized
@@ -69,6 +81,17 @@ class RoundState(private val clock: () -> Long = System::nanoTime) {
     fun secondsLeft(): Int = deadline?.let { ((it - clock()).coerceAtLeast(0) + 999_999_999L).div(1_000_000_000L).toInt() } ?: 0
     @Synchronized
     fun siteOf(uuid: UUID): String? = prisoners[uuid]
+    /** A null result defers replacement until the section ticks. Keep the cage's progress. */
+    @Synchronized
+    fun replacePrisoner(id: String, spawn: () -> UUID?) {
+        if (!ready || closed || expire() != null || sites[id] == Site.SAVED) return
+        val old = prisoners.entries.firstOrNull { it.value == id }?.key ?: return
+        val replacement = spawn() ?: return
+        check(replacement !in prisoners) { "Duplicate prisoner UUID" }
+        prisoners.remove(old)
+        prisoners[replacement] = id
+    }
+
     @Synchronized
     fun snapshot(): Map<String, Site> = sites.toMap()
     @Synchronized
@@ -116,5 +139,6 @@ class RoundState(private val clock: () -> Long = System::nanoTime) {
         sites.clear()
         prisoners.clear()
         balances.clear()
+        populatedTeams.clear()
     }
 }

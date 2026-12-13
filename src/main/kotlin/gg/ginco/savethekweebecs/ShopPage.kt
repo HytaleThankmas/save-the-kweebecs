@@ -76,17 +76,22 @@ class ShopPage(
                 val offer = indexedOffer.value
                 val selector = "$grid[$card]"
                 val equipped = offer.isRune && RuneEquipment.isEquipped(store, ref, offer.itemId)
+                val status = when {
+                    equipped -> "EQUIPPED"
+                    !offer.isRune && PurchaseService.isPurchased(store, ref, offer) -> "Purchased"
+                    else -> null
+                }
                 commandBuilder.append(grid, "SaveTheKweebecs/ShopItemCard.ui")
                 commandBuilder.set("$selector #ItemIcon.ItemId", offer.itemId)
                 commandBuilder.set("$selector #ItemQuantity.Text", if (offer.quantity > 1) offer.quantity.toString() else "")
                 commandBuilder.set("$selector #ItemName.Text", offer.name)
                 commandBuilder.set("$selector #ItemDescription.Text", offer.description)
-                commandBuilder.set("$selector #ItemCost.Text", if (equipped) "EQUIPPED" else offer.cost.toString())
+                commandBuilder.set("$selector #ItemCost.Text", status ?: offer.cost.toString())
                 commandBuilder.set("$selector #ItemCost.Style.TextColor",
-                    if (equipped) COLOR_OWNED else if (balance >= offer.cost) COLOR_GOLD else COLOR_BAD)
-                commandBuilder.set("$selector #CostIcon.Visible", !equipped)
+                    if (status != null) COLOR_OWNED else if (balance >= offer.cost) COLOR_GOLD else COLOR_BAD)
+                commandBuilder.set("$selector #CostIcon.Visible", status == null)
                 commandBuilder.set("$selector #Equipped.Visible", equipped)
-                commandBuilder.set("$selector #BuyButton.Disabled", equipped || balance < offer.cost)
+                commandBuilder.set("$selector #BuyButton.Disabled", status != null || balance < offer.cost)
                 eventBuilder.addEventBinding(
                     CustomUIEventBindingType.Activating,
                     "$selector #BuyButton",

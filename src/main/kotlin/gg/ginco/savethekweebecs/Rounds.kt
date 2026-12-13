@@ -9,13 +9,15 @@ import java.util.concurrent.ConcurrentHashMap
 
 /** Registry is lookup only; all mutable match data belongs to a Session. */
 object Rounds {
-    class Session(val round: Round, val state: RoundState = RoundState(), val defenders: String = WorldContract.TEAM_TRORK) {
+    class Session(val round: Round, val defenders: String, private val cages: List<Regions.RegionInfo>) {
+        val state = RoundState()
+        fun cageAt(x: Int, y: Int, z: Int) = cages.firstOrNull { it.containsBlockCenter(x, y, z) }
         var reported = false
         var nextSpawn = 0
     }
     private val sessions = ConcurrentHashMap<String, Session>()
     fun get(world: String): Session? = sessions[world]
-    fun create(world: String, round: Round, defenders: String = WorldContract.TEAM_TRORK): Session = Session(round, defenders = defenders).also {
+    fun create(world: String, round: Round, defenders: String, cages: List<Regions.RegionInfo>): Session = Session(round, defenders, cages).also {
         check(sessions.putIfAbsent(world, it) == null) { "Round already registered: $world" }
     }
     fun remove(world: String, round: Round) {
@@ -38,8 +40,10 @@ object Rounds {
         store.getComponent(actor, UUIDComponent.getComponentType())?.uuid
     fun publishResult(store: Store<EntityStore>, session: Session) {
         val result = session.state.result ?: return
-        if (!current(store, session) || session.reported ||
-            session.round.phase.kind != Phase.Kind.PLAYING) return
+        if (!current(store, session) || session.reported) return
+        val phase = session.round.phase.kind
+        val countdownForfeit = phase == Phase.Kind.PREPARING && session.state.forfeited
+        if (phase != Phase.Kind.PLAYING && !countdownForfeit) return
         session.reported = true
         // HudBehavior reads the winner from the reason, so forfeits reuse the objective reasons.
         val reason = when (result) {

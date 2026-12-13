@@ -23,9 +23,8 @@ Usage:
 
 Coordinates are world blocks (same numbers as the in-game position readout).
 `cage` takes the coordinate where the caged kweebec should STAND: the box is
-placed half-extent (default 2) around one block above it, because CageBehavior
-spawns the NPC at the region's bottom cell + 1 and stamps the placeholder cage
-block at the top cell.
+centred one block above it. CageBehavior finds the floor in the bottom cell
+or directly below. Build the cage bars in the map before marking the site.
 """
 
 import json
@@ -120,10 +119,7 @@ def add_cage(map_name, x, y, z, half):
     while f"cage-{n}" in volumes:
         n += 1
     vid = f"cage-{n}"
-    # (x, y, z) is where the prisoner's FEET should be. CageBehavior spawns the
-    # NPC at minY + 1 and stamps the placeholder block at maxY - 1, so the box
-    # is centred one block ABOVE the marker; centring it on the marker puts the
-    # prisoner one block into the floor and the cage block two above.
+    # With the default half-extent, the bottom cell contains the floor block.
     volumes[vid] = {
         "Position": vec(x, num(y) + 1.0, z),
         "Shape": {

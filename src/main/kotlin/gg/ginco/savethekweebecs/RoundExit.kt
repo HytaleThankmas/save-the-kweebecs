@@ -62,7 +62,10 @@ class RoundExit : HolderSystem<EntityStore>() {
         fun onReady(ref: Ref<EntityStore>) {
             val store = ref.store
             val player = store.getComponent(ref, PlayerRef.getComponentType()) ?: return
-            if (!unfinished.remove(player.uuid)) return
+            // RemoveWorldEvent can unregister a round before the world drains its players.
+            // In that case onEntityRemoved never recorded the exit. Still clear our own
+            // HUDs and death mode in the destination, but never interrupt an active respawn.
+            if (!unfinished.remove(player.uuid) && Round.of(store) != null) return
             store.getComponent(ref, Player.getComponentType())?.hudManager?.let { huds ->
                 for ((key, hud) in huds.customHuds.entries.toList()) {
                     if (hud is CountdownHud || hud is GameHud || hud is WinHud) huds.removeCustomHud(player, key)

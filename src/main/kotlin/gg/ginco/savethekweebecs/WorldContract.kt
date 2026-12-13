@@ -38,6 +38,7 @@ object WorldContract {
     const val OUTLANDER_BATTLEAXE = "SaveTheKweebecs_OutlanderBattleaxe"
     const val BATTLEAXE = "SaveTheKweebecs_Battleaxe"
     const val CROSSBOW = "SaveTheKweebecs_Crossbow"
+    const val UPGRADED_CROSSBOW = "SaveTheKweebecs_UpgradedCrossbow"
     const val STARTER_PICKAXE = "SaveTheKweebecs_StarterPickaxe"
     const val UPGRADED_PICKAXE = "SaveTheKweebecs_UpgradedPickaxe"
     const val FLAMETHROWER = "SaveTheKweebecs_Flamethrower"
@@ -48,23 +49,13 @@ object WorldContract {
     fun isDefender(team: String?): Boolean = team != null && team != TEAM_KWEEBEC
     fun canPlace(team: String?, item: String?): Boolean = isDefender(team) && item == BARRICADE_BLOCK_ID
 
-    // The only breakable block ids (see BlockGate): the cage bars, and
-    // the fortification wall trorks place.
-    /**
-     * Blocks that count as cage bars — all breakable, and breaking any of
-     * them opens the enclosing CAGE site. The authored Canyon cages are
-     * built from the Deco_Iron_Bars family (connected variants have their
-     * own ids); Deco_Trork_Cage is the dev-map placeholder stamp.
-     */
+    /** Breaking one of these map blocks inside a CAGE volume opens that site. */
     val CAGE_BLOCK_IDS = setOf(
         "Deco_Iron_Bars",
         "Deco_Iron_Bars_Corner",
         "Deco_Iron_Bars_Platforms",
         "Deco_Trork_Cage",
     )
-
-    /** The dev-map placeholder cage stamp ([CageBehavior]). */
-    const val CAGE_STAMP_BLOCK_ID = "Deco_Trork_Cage"
 
     /** The fortification wall trorks place (the other breakable kind). */
     const val BARRICADE_BLOCK_ID = "SaveTheKweebecs_Barricade"

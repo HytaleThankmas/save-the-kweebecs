@@ -29,10 +29,9 @@ Server/
 Cage sites must be `CAGE` **trigger volumes** (`CageBehavior` reads regions,
 which are volumes) and spawn pools bare-tagged **points**; shops are points
 too. A map without the contract throws at instance activation rather than
-running half-broken. A cage volume is **centred one block above the floor the
-prisoner stands on**: `CageBehavior` spawns the NPC at the region's bottom cell
-+ 1 and stamps the placeholder cage block at its top cell, so a volume centred
-*on* the floor buries the prisoner by a block.
+running half-broken. `CageBehavior` places the prisoner's feet on the solid
+surface in the centre of the volume's bottom layer or the layer directly
+below it. The map supplies all cage blocks. Spawning a prisoner leaves them untouched.
 
 | Map | Spawn pools | CAGE sites | Shops |
 |---|---|---|---|
