@@ -65,8 +65,14 @@ A map missing from the table plays with Trorks on `SPAWN_TRORKS`.
 
 ## Round flow
 
-- GamesUI queues players per map and starts a game at 6 players
-  (`MinPlayers`), up to 20, after its own lobby countdown.
+- GamesUI queues players per map on the hubs and starts a game at 6 players
+  (`MinPlayers`), up to 20, after its own lobby countdown. The players are
+  transferred to an STK server into a fresh copy of the map's instance.
+- Until the round starts, arriving players are held in place (`WaitingRoom`):
+  Adventure mode, the countdown freeze, no damage, block changes or shop.
+  GamesUI starts the round once everyone has arrived, or after 45 seconds if
+  `MinPlayers` are present. Otherwise it cancels the launch and removes the
+  instance.
 - Teams are split when the round starts (`TeamSplit`): the roster is
   shuffled, parties from GamesUI (`GameStartEvent.getParties`) stay on one
   team where the sizes allow, and the teams end up at most one player
@@ -79,7 +85,8 @@ A map missing from the table plays with Trorks on `SPAWN_TRORKS`.
   breaks and the shop are locked until play starts, and players cannot move
   (`SaveTheKweebecs_CountdownFreeze`, refreshed every quarter second).
 - The round lasts 7 minutes (`WorldContract.ROUND_SECONDS`).
-- After the 10 second ending everyone returns to the lobby.
+- After the 10 second ending everyone returns to the STK server's default
+  world, and GamesUI transfers them back to their hub.
 
 ## Presentation
 
@@ -332,7 +339,7 @@ console than silent wrong-plugin-on-wrong-map behavior).
   (`PhaseChangedEvent`), and both win paths end the round by setting
   `Phase.ending(reason)`. When Ending runs out, the behaviors deactivate,
   everyone leaves through `InstancesPlugin.exitInstance` (the instance's
-  return point) and the instance is flagged with `safeRemoveInstance`.
+  return point, the STK server's default world) and the instance is flagged with `safeRemoveInstance`.
 - Behaviors (`save-the-kweebecs-cages`, `-economy`, `-round`, `-kits`,
   `-respawn`, `-nameplates`, `-hud`, `-appearance`, `-fx`) activate with
   their round and listen through its `RoundContext`: round events
@@ -340,7 +347,8 @@ console than silent wrong-plugin-on-wrong-map behavior).
   round. ECS gate systems (block damage/break/place, rescue click, kill
   coins, kweebec shield, team damage; see `BlockGate.kt`, `RescueGate.kt`
   and `CombatGates.kt`) are registered once at plugin setup and act only in
-  worlds with a live round. The shop opens from the store item
+  worlds with a live round, or in a map instance still waiting for its round
+  (`WaitingRoom.kt`), where every block change and all damage are cancelled. The shop opens from the store item
   (`OpenStoreInteraction`).
 - A player leaving a round world any way (world change, disconnect) is
   cleaned by `RoundExit`: kit, nameplate and music are stripped from the

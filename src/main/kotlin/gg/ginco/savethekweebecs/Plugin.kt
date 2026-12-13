@@ -18,6 +18,7 @@ class Plugin(init: JavaPluginInit) : JavaPlugin(init) {
         getCodecRegistry(com.hypixel.hytale.server.core.modules.interaction.interaction.config.Interaction.CODEC)
             .register("SaveTheKweebecs_SpectateTeam", SpectateTeamInteraction::class.java, SpectateTeamInteraction.CODEC)
         eventRegistry.registerGlobal(AddPlayerToWorldEvent::class.java, AppearanceBehavior::restoreOnWorldChange)
+        eventRegistry.registerGlobal(AddPlayerToWorldEvent::class.java, WaitingRoom::onJoin)
         eventRegistry.registerGlobal(PlayerReadyEvent::class.java) { e ->
             val ref = e.playerRef
             if (!ref.isValid) return@registerGlobal
@@ -26,6 +27,7 @@ class Plugin(init: JavaPluginInit) : JavaPlugin(init) {
                 if (!ref.isValid) return@Runnable
                 RoundExit.onReady(ref)
                 Round.of(world)?.onReady(ref)
+                WaitingRoom.hold(ref)
             }
             if (world.isInThread) ready.run() else world.execute(ready)
         }
@@ -42,18 +44,21 @@ class Plugin(init: JavaPluginInit) : JavaPlugin(init) {
         entityStoreRegistry.registerSystem(TeamDamageGate())
         entityStoreRegistry.registerSystem(RoundExit())
         entityStoreRegistry.registerSystem(WeaponDurability.Gate())
+        entityStoreRegistry.registerSystem(WaitingRoom.Refresh())
     }
 
     override fun start() {
         logger.at(Level.INFO).log("Save the Kweebecs started")
         commandRegistry.registerCommand(ShopCommand())
         commandRegistry.registerCommand(StkCommand())
+        TeamVoice.start()
         if (!GamesUi.register(this)) {
             logger.at(Level.WARNING).log("GamesUI (Melodic:ThankmasGames) is not installed, so rounds start only through /stk start")
         }
     }
 
     override fun shutdown() {
+        TeamVoice.stop()
         for (round in Round.all().toList()) round.abandon()
         logger.at(Level.INFO).log("Save the Kweebecs shut down")
     }

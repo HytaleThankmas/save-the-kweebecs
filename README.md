@@ -62,19 +62,29 @@ players home.
 
 ### How it works
 
-1. A GamesUI queue fills and its countdown runs out. GamesUI spawns a fresh
-   copy of the map's instance asset with the lobby as its return point and
-   sends the queued players in.
-2. GamesUI dispatches `com.melodic.thankmasgames.GameStartEvent`. When the
+1. A hub queues players with GamesUI. The GamesUI host on an STK server
+   spawns a fresh copy of the map's instance asset, and the players are
+   transferred from their hubs straight into that instance world.
+2. Until the round starts, everyone in a map instance without a round is held
+   (`WaitingRoom`): Adventure mode, frozen in place
+   (`SaveTheKweebecs_CountdownFreeze`), no damage, no block changes, no shop.
+   GamesUI waits up to 45 seconds for the launch. If too few players arrive it
+   cancels, sends them out and removes the instance. The hold leaves nothing
+   behind.
+3. GamesUI dispatches `com.melodic.thankmasgames.GameStartEvent`. When the
    map's `Instance` is one of ours (or its `Game` reads "Save the Kweebecs"),
-   a round starts in that world: players are split into Kweebecs and the map's defenders
-   (queue order, smaller team first, random tie-break) and placed on their
-   team spawns. After a 10 second preparation the 7 minute round runs.
-3. Players who arrive later (late GamesUI arrivals, cross-server transfers)
-   join the smaller team. A player who reconnects rejoins their old team.
-4. Ten seconds after the result, everyone is sent back through the
-   instance's return point (the GamesUI lobby) and the instance is flagged
-   for removal.
+   a round starts in that world: players are split into Kweebecs and the map's
+   defenders (shuffled, parties kept together where sizes allow, teams at most
+   one apart) and placed on their team spawns. After a 10 second preparation
+   the 7 minute round runs.
+4. Players who arrive later join the smaller team. A player who reconnects
+   rejoins their old team.
+   During the round, voice is team only (`TeamVoice`): each player hears every
+   teammate in the round at full volume whatever the distance, and never
+   hears the other team.
+5. Ten seconds after the result, everyone is sent back through the
+   instance's return point (the STK server's default world), GamesUI
+   transfers them back to their hub, and the instance is flagged for removal.
 
 GamesUI is an **optional** dependency (`optDepends` in the `hytale { }`
 block), and its event is looked up by class name at runtime, so this
@@ -90,6 +100,13 @@ Put these in `mods/`:
 - `kotlin-for-hytale-x.y.z.jar` (the Kotlin runtime carrier, a hard
   dependency),
 - the GamesUI jar on every server that hosts or queues for games.
+
+#### Dedicated servers
+
+Rounds run on dedicated STK servers (`stk-1`, `stk-2`). Only those servers
+get this plugin and `kotlin-for-hytale`, next to GamesUI. Hubs run GamesUI
+without this plugin: they only queue players and receive them back after a
+round.
 
 For `./gradlew runServer` the build deploys the carrier from the sibling
 checkout `../kotlin-for-hytale`. `tools/devserver.sh` does the same and also

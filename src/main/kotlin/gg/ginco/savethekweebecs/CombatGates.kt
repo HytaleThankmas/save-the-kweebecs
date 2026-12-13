@@ -80,7 +80,7 @@ class RescueNpcShield : DamageEventSystem() {
     override fun getQuery(): Query<EntityStore>? = Archetype.empty()
 }
 
-/** Protects the whole round outside PLAYING; during play, prevents friendly fire. */
+/** Protects a map instance waiting for its round and a round outside PLAYING. During play, prevents friendly fire. */
 class TeamDamageGate : DamageEventSystem() {
     override fun getGroup(): com.hypixel.hytale.component.SystemGroup<EntityStore> =
         DamageModule.get().filterDamageGroup
@@ -92,7 +92,11 @@ class TeamDamageGate : DamageEventSystem() {
         buffer: CommandBuffer<EntityStore>,
         event: Damage,
     ) {
-        val session = Rounds.get(store.externalData.world.name) ?: return
+        val world = store.externalData.world
+        val session = Rounds.get(world.name) ?: run {
+            if (WaitingRoom.holds(world)) event.isCancelled = true
+            return
+        }
         if (CombatRules.blocksDamage(Rounds.playing(store, session))) { event.isCancelled = true; return }
         val victimRef = chunk.getReferenceTo(index)
         val attackerRef = attackerOf(store, event.source) ?: return

@@ -37,7 +37,7 @@ object WeaponDurability {
             buffer: CommandBuffer<EntityStore>,
             event: InventoryChangeEvent,
         ) {
-            if (!BlockGate.gated(store.externalData.world.name)) return
+            if (!BlockGate.gated(store.externalData.world)) return
             restore(event.itemContainer)
         }
 

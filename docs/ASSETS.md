@@ -8,8 +8,8 @@ dispatching `AssetPackRegisterEvent`. Anything under `src/main/resources/`
 following the pack layout
 ships with the jar and is live by the time plugins' `start()` rounds read it.
 
-Each map is an instance asset. GamesUI spawns a fresh copy of one when a
-queue starts a game, and the plugin runs the round in that copy (see the
+Each map is an instance asset. GamesUI spawns a fresh copy of one on an STK
+server when a queue starts a game, and the plugin runs the round in that copy (see the
 README's GamesUI section).
 
 ## Pack layout (as shipped)
