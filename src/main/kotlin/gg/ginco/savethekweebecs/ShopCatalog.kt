@@ -7,6 +7,9 @@ data class ShopOffer(val itemId: String, val name: String, val description: Stri
 
 private val smallHealthPotion = ShopOffer("Potion_Health_Small", "Small Potion", "Restore some health.", 5)
 private val largeHealthPotion = ShopOffer("Potion_Health_Large", "Large Potion", "Restore more health.", 10)
+private val poisonImbue = ShopOffer("Rune_PoisonImbue", "Poison Imbue Rune", "Poison your weapon for 8s. Hits apply up to 3 stacks of poison damage over time.", 40)
+private val windStrike = ShopOffer("Rune_WindStrike", "Wind Strike Rune", "Your next 3 attacks launch piercing arcs of wind through enemies.", 35)
+private val chainHook = ShopOffer("Rune_ChainHook", "Chain Hook Rune", "Fire a chain that pulls the first enemy hit to you and briefly slows them.", 30)
 
 enum class ShopKind(val team: String, val title: String, val offers: List<ShopOffer>) {
     KWEEBEC(WorldContract.TEAM_KWEEBEC, "Kweebec Shop", listOf(
@@ -16,8 +19,8 @@ enum class ShopKind(val team: String, val title: String, val offers: List<ShopOf
         ShopOffer("SaveTheKweebecs_SpeedPotion", "Speed Potion", "Move 25% faster for 8 seconds.", 15),
         smallHealthPotion,
         largeHealthPotion,
-        ShopOffer("Rune_PoisonImbue", "Poison Imbue Rune", "Poison your weapon for 8s. Hits apply up to 3 stacks of poison damage over time.", 50),
-        ShopOffer("Rune_WindStrike", "Wind Strike Rune", "Your next 3 attacks launch piercing arcs of wind through enemies.", 55),
+        poisonImbue,
+        windStrike,
     )),
     TRORK(WorldContract.TEAM_TRORK, "Trork Shop", listOf(
         ShopOffer("SaveTheKweebecs_UpgradedBattleaxe", "Upgraded Battleaxe", "Deals 25% more damage. Replaces your starter battleaxe.", 35),
@@ -26,8 +29,8 @@ enum class ShopKind(val team: String, val title: String, val offers: List<ShopOf
         ShopOffer(WorldContract.BARRICADE_BLOCK_ID, "Blocks", "Four breakable fortification blocks.", 10, 4),
         smallHealthPotion,
         largeHealthPotion,
-        ShopOffer("Rune_GroundSlam", "Ground Slam Rune", "Slam the ground to strike nearby enemies and launch them into the air.", 40),
-        ShopOffer("Rune_Enrage", "Enrage Rune", "Deal 30% more attack damage for 8s, but take 20% more weapon and elemental damage.", 35),
+        ShopOffer("Rune_GroundSlam", "Ground Slam Rune", "Slam the ground to strike nearby enemies and launch them into the air.", 35),
+        ShopOffer("Rune_Enrage", "Enrage Rune", "Deal 30% more attack damage for 8s, but take 20% more weapon and elemental damage.", 30),
     )),
     GOBLIN(WorldContract.TEAM_GOBLIN, "Goblin Shop", listOf(
         ShopOffer(WorldContract.FLAMETHROWER, "Flamethrower", "Includes 3 Flame Essence. Uses 1 essence per second of fire.", 45),
@@ -36,8 +39,8 @@ enum class ShopKind(val team: String, val title: String, val offers: List<ShopOf
         ShopOffer("Rocket_Boots", "Rocket Boots", "Rocket-powered mobility.", 45),
         smallHealthPotion,
         largeHealthPotion,
-        ShopOffer("Rune_Fireball", "Fireball Rune", "Launch a fireball that damages enemies around the impact.", 40),
-        ShopOffer("Rune_PoisonImbue", "Poison Imbue Rune", "Poison your weapon for 8s. Hits apply up to 3 stacks of poison damage over time.", 50),
+        ShopOffer("Rune_Fireball", "Fireball Rune", "Launch a fireball that damages enemies around the impact.", 35),
+        poisonImbue,
     )),
     FERAN(WorldContract.TEAM_FERAN, "Feran Shop", listOf(
         ShopOffer("SaveTheKweebecs_UpgradedBoneSword", "Upgraded Bone Sword", "Deals 25% more damage. Replaces your starter bone sword.", 35),
@@ -46,8 +49,8 @@ enum class ShopKind(val team: String, val title: String, val offers: List<ShopOf
         ShopOffer(WorldContract.BARRICADE_BLOCK_ID, "Blocks", "Four breakable fortification blocks.", 10, 4),
         smallHealthPotion,
         largeHealthPotion,
-        ShopOffer("Rune_ChainHook", "Chain Hook Rune", "Fire a chain that pulls the first enemy hit to you and briefly slows them.", 35),
-        ShopOffer("Rune_WindStrike", "Wind Strike Rune", "Your next 3 attacks launch piercing arcs of wind through enemies.", 45),
+        chainHook,
+        windStrike,
     )),
     OUTLANDER(WorldContract.TEAM_OUTLANDER, "Outlander Shop", listOf(
         ShopOffer("SaveTheKweebecs_UpgradedDoomedBattleaxe", "Upgraded Doomed Battleaxe", "Deals 25% more damage. Replaces your starter battleaxe.", 35),
@@ -56,8 +59,8 @@ enum class ShopKind(val team: String, val title: String, val offers: List<ShopOf
         ShopOffer(WorldContract.BARRICADE_BLOCK_ID, "Blocks", "Four breakable fortification blocks.", 10, 4),
         smallHealthPotion,
         largeHealthPotion,
-        ShopOffer("Rune_ChargedShot", "Charged Shot Rune", "Hold to charge a freezing bolt that chills and can freeze the target.", 40),
-        ShopOffer("Rune_ChainHook", "Chain Hook Rune", "Fire a chain that pulls the first enemy hit to you and briefly slows them.", 35),
+        ShopOffer("Rune_ChargedShot", "Charged Shot Rune", "Hold to charge a freezing bolt that chills and can freeze the target.", 35),
+        chainHook,
     ));
     companion object {
         fun forTeam(team: String?): ShopKind? = entries.firstOrNull { it.team == team }

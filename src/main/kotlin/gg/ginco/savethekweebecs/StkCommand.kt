@@ -10,7 +10,6 @@ import com.hypixel.hytale.server.core.command.system.basecommands.AbstractPlayer
 import com.hypixel.hytale.server.core.universe.PlayerRef
 import com.hypixel.hytale.server.core.universe.world.World
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore
-import kotlin.math.ceil
 
 /** Admin and testing surface for rounds. GamesUI starts rounds in normal play. */
 class StkCommand : AbstractCommandCollection("stk", "savethekweebecs.commands.stk.desc") {
@@ -64,7 +63,7 @@ class StkCommand : AbstractCommandCollection("stk", "savethekweebecs.commands.st
                 val cages = session?.state?.let { " cages ${it.remaining()}/${it.snapshot().size}" } ?: ""
                 val clock = when (round.phase.kind) {
                     Phase.Kind.PLAYING -> " ${session?.state?.secondsLeft() ?: 0}s left"
-                    Phase.Kind.PREPARING, Phase.Kind.ENDING -> " ${ceil(round.phase.seconds).toInt()}s left"
+                    Phase.Kind.PREPARING, Phase.Kind.ENDING -> " ${round.phase.secondsLeft}s left"
                     Phase.Kind.WAITING -> ""
                 }
                 context.sendMessage(Message.raw("${round.map} in ${round.world.name}: ${round.phase.kind}$clock, $teams$cages"))

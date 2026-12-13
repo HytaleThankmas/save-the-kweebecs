@@ -58,8 +58,10 @@ A map missing from the table plays with Trorks on `SPAWN_TRORKS`.
   a "Respawning in N" title, then returns to a team spawn with full
   health. The camera follows the nearest living teammate, and the
   primary and secondary clicks cycle through living teammates only. With
-  no teammate alive the spectator flies free. Eliminations feed the economy but never end the
-  round on their own.
+  no teammate alive the spectator flies free. During a round,
+  `RoundEmptyCondition` counts connected spectators so the instance stays
+  open even when everyone is waiting to respawn. Empty instances still
+  follow the map's removal rules.
 - Deaths leave **no death marker** on the map or compass: the round world
   drops the vanilla death marker provider when the round activates.
 
@@ -136,6 +138,9 @@ the defenders. Text uses a lighter tint of the same colour.
   with a "Round starts in" caption, the number (96 px tall art, "Go!" at 0
   for a second) and a 30 px chip with a team colour bar, the player's own
   faction crest, "You are a Kweebec" (or the defender) and a one line hint.
+  The round sends each number and its sound together, then waits a full
+  second before advancing. A server stall extends preparation so no number
+  gets skipped. The seven-minute game clock starts at "Go!".
 - **Round strip** (playing): one 28 px bar centred at 50 px, under the
   compass. It shows the player's team name with a colour bar, the kweebecs
   still caged as `left/total` with one pip per cage (green saved, gold
@@ -234,11 +239,11 @@ the defenders. Text uses a lighter tint of the same colour.
 
 | Team | Shop (item id, price in coins, quantity) |
 |---|---|
-| Kweebecs | Poison Imbue rune 50, Wind Strike rune 55, Upgraded Pickaxe `SaveTheKweebecs_UpgradedPickaxe` 35, Kweebec Shield 30, small potion 10, big potion 20 |
-| Trorks | Ground Slam rune 40, Enrage rune 35, 16 crude arrows 8, small potion 10, big potion 20, 4 barricade blocks 10 |
-| Goblins | Poison Imbue rune 40, Fireball rune 30, 2 bombs 25, `Weapon_Shield_Scrap` 30, `Rocket_Boots` 45 |
-| Ferans | Chain Hook rune 35, Wind Strike rune 45, `Weapon_Daggers_Claw_Bone` 35, `Weapon_Axe_Bone` 35, small potion 10, big potion 20, 4 barricade blocks 10 |
-| Outlanders | Charged Shot rune 40, Chain Hook rune 35, 16 crude arrows 8, `Weapon_Sword_Doomed` 35, `Weapon_Shield_Doomed` 30, small potion 10, big potion 20, 4 barricade blocks 10 |
+| Kweebecs | Poison Imbue rune 40, Wind Strike rune 35, Upgraded Pickaxe `SaveTheKweebecs_UpgradedPickaxe` 35, Kweebec Shield 30, small potion 10, big potion 20 |
+| Trorks | Ground Slam rune 35, Enrage rune 30, 16 crude arrows 8, small potion 10, big potion 20, 4 barricade blocks 10 |
+| Goblins | Poison Imbue rune 40, Fireball rune 35, 2 bombs 25, `Weapon_Shield_Scrap` 30, `Rocket_Boots` 45 |
+| Ferans | Chain Hook rune 30, Wind Strike rune 35, `Weapon_Daggers_Claw_Bone` 35, `Weapon_Axe_Bone` 35, small potion 10, big potion 20, 4 barricade blocks 10 |
+| Outlanders | Charged Shot rune 35, Chain Hook rune 30, 16 crude arrows 8, `Weapon_Sword_Doomed` 35, `Weapon_Shield_Doomed` 30, small potion 10, big potion 20, 4 barricade blocks 10 |
 
 The Feran and Outlander shops are placeholders priced like the Trork shop
 until they are balanced.

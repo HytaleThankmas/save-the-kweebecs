@@ -31,7 +31,7 @@ which are volumes) and spawn pools bare-tagged **points**; shops are points
 too. A map without the contract throws at instance activation rather than
 running half-broken. `CageBehavior` places the prisoner's feet on the solid
 surface in the centre of the volume's bottom layer or the layer directly
-below it. The placeholder cage block goes in the top layer.
+below it. The map supplies all cage blocks. Spawning a prisoner leaves them untouched.
 
 | Map | Spawn pools | CAGE sites | Shops |
 |---|---|---|---|

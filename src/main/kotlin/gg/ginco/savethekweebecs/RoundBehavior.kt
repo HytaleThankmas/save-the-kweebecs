@@ -2,13 +2,14 @@ package gg.ginco.savethekweebecs
 
 import com.hypixel.hytale.builtin.adventure.worldevents.WorldEventsPlugin
 import com.hypixel.hytale.builtin.adventure.worldevents.WorldEventsWorldConfig
+import com.hypixel.hytale.builtin.instances.config.InstanceWorldConfig
 import com.hypixel.hytale.server.core.Message
-import kotlin.math.ceil
 
 class RoundBehavior : GameBehavior("save-the-kweebecs-round") {
     override val displayName = "Save the Kweebecs round timer"
 
     override fun onActivate(ctx: RoundContext) {
+        InstanceWorldConfig.get(ctx.world.worldConfig)?.let(RoundEmptyCondition::install)
         // The instance is discarded after the round, so the provider is never restored.
         ctx.world.worldMapManager.markerProviders.remove(DEATH_MARKER_PROVIDER)
         // World events include goblin breaches, which would spawn hostile goblins mid-round.
@@ -34,7 +35,7 @@ class RoundBehavior : GameBehavior("save-the-kweebecs-round") {
                 return@onEvent
             }
             if (e.new == Phase.Kind.PREPARING) {
-                ctx.players().sendMessage(startsIn(WorldContract.PREPARE_SECONDS))
+                ctx.players().sendMessage(startsIn(ctx.phase.secondsLeft))
                 return@onEvent
             }
             if (!session.state.start(WorldContract.ROUND_SECONDS)) {
@@ -45,7 +46,7 @@ class RoundBehavior : GameBehavior("save-the-kweebecs-round") {
         }
         ctx.onEvent<PlayerJoinedRoundEvent> { e ->
             ctx.round.teamOf(e.player.uuid)?.let { Rounds.get(ctx.world.name)?.state?.teamJoined(it.name) }
-            if (ctx.phase.kind == Phase.Kind.PREPARING) e.player.sendMessage(startsIn(ceil(ctx.phase.seconds).toInt()))
+            if (ctx.phase.kind == Phase.Kind.PREPARING) e.player.sendMessage(startsIn(ctx.phase.secondsLeft))
         }
         ctx.onEvent<PlayerLeftRoundEvent> {
             if (ctx.phase.kind != Phase.Kind.PREPARING && ctx.phase.kind != Phase.Kind.PLAYING) return@onEvent

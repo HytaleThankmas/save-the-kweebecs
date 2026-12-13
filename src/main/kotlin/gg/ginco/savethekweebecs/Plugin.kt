@@ -1,5 +1,6 @@
 package gg.ginco.savethekweebecs
 
+import com.hypixel.hytale.builtin.instances.removal.RemovalCondition
 import com.hypixel.hytale.server.core.event.events.player.AddPlayerToWorldEvent
 import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent
 import com.hypixel.hytale.server.core.plugin.JavaPlugin
@@ -11,6 +12,8 @@ class Plugin(init: JavaPluginInit) : JavaPlugin(init) {
 
     override fun setup() {
         logger.at(Level.INFO).log("Save the Kweebecs set up")
+        getCodecRegistry(RemovalCondition.CODEC)
+            .register("SaveTheKweebecs_RoundEmpty", RoundEmptyCondition::class.java, RoundEmptyCondition.CODEC)
         com.hypixel.hytale.server.core.asset.type.gameplay.respawn.RespawnController.CODEC.register(
             "SaveTheKweebecs", TeamRespawnController::class.java, TeamRespawnController.CODEC)
         getCodecRegistry(com.hypixel.hytale.server.core.modules.interaction.interaction.config.Interaction.CODEC)

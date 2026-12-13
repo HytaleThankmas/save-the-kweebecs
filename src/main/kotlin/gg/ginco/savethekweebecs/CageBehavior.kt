@@ -7,23 +7,21 @@ import com.hypixel.hytale.math.util.ChunkUtil
 import com.hypixel.hytale.math.vector.Rotation3f
 import com.hypixel.hytale.math.vector.Transform
 import com.hypixel.hytale.protocol.BlockMaterial
+import com.hypixel.hytale.protocol.MovementStates
 import com.hypixel.hytale.server.core.Message
 import com.hypixel.hytale.server.core.asset.type.blockhitbox.BlockBoundingBoxes
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType
 import com.hypixel.hytale.server.core.asset.type.model.config.Model
 import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent
 import com.hypixel.hytale.server.core.modules.entity.component.PersistentModel
-import com.hypixel.hytale.server.core.universe.world.SetBlockSettings
-import com.hypixel.hytale.server.core.universe.world.chunk.BlockOperations
 import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockSection
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore
 import com.hypixel.hytale.server.core.universe.world.storage.GetChunkFlags
 import com.hypixel.hytale.server.core.universe.world.worldmap.markers.MapMarkerBuilder
-import com.hypixel.hytale.server.core.util.FillerBlockUtil
-import com.hypixel.hytale.server.core.asset.type.blocktype.config.RotationTuple
 import com.hypixel.hytale.server.core.entity.Frozen
 import com.hypixel.hytale.server.core.entity.UUIDComponent
+import com.hypixel.hytale.server.core.entity.movement.MovementStatesComponent
 import com.hypixel.hytale.server.npc.NPCPlugin
 import com.hypixel.hytale.server.npc.components.NPCComponent
 import org.joml.Vector3d
@@ -71,7 +69,6 @@ class CageBehavior : GameBehavior("save-the-kweebecs-cages") {
                 if (failure != null) throw failure
                 session.state.initialize(sites.map { it.id }, { id ->
                     val site = sites.first { it.id == id }
-                    stampPlaceholderCage(ctx, site)
                     val center = site.center()
                     val x = floor(center.x).toInt()
                     val z = floor(center.z).toInt()
@@ -143,29 +140,6 @@ class CageBehavior : GameBehavior("save-the-kweebecs-cages") {
         }
     }
 
-    /** Stamps one cage block at the site's center-top cell, best effort. */
-    private fun stampPlaceholderCage(ctx: RoundContext, site: Regions.RegionInfo) {
-        val centerX = floor((site.minX + site.maxX) / 2.0).toInt()
-        val centerZ = floor((site.minZ + site.maxZ) / 2.0).toInt()
-        val y = floor(site.maxY).toInt() - 1 // top-most cell of the region column
-        // Best-effort: the authored world carries its own cages, so a stamp
-        // that can't land (cell not resident) is safe to skip.
-        val chunkStore = ctx.world.chunkStore
-        val sectionRef = chunkStore.getChunkSectionReferenceAtBlock(centerX, y, centerZ)
-            ?: return
-        val blockType: BlockType = BlockType.getAssetMap().getAsset(WorldContract.CAGE_STAMP_BLOCK_ID)
-            ?: return
-        BlockOperations.setBlock(
-            chunkStore, sectionRef,
-            centerX, y, centerZ,
-            BlockType.getAssetMap().getIndex(blockType.id),
-            blockType,
-            RotationTuple.NONE_INDEX,
-            FillerBlockUtil.NO_FILLER,
-            SetBlockSettings.NONE,
-        )
-    }
-
     private fun floorHeight(ctx: RoundContext, site: Regions.RegionInfo, x: Int, z: Int): Double {
         val chunks = ctx.world.chunkStore
         for (y in site.floorCells()) {
@@ -215,6 +189,12 @@ class CageBehavior : GameBehavior("save-the-kweebecs-cages") {
             ctx.store.putComponent(ref, PersistentModel.getComponentType(), PersistentModel(model.toReference()))
             val uuid = requireNotNull(ctx.store.getComponent(ref, UUIDComponent.getComponentType())?.uuid)
             ctx.store.ensureComponent(ref, Frozen.getComponentType())
+            // Hytale only initializes idle automatically for NPCs frozen before entity addition.
+            val movement = requireNotNull(ctx.store.getComponent(ref, MovementStatesComponent.getComponentType()))
+            movement.movementStates = MovementStates().apply {
+                idle = true
+                horizontalIdle = true
+            }
             makeRescuable(ctx, ref)
             spawned[id] = Prisoner(ref, position, model)
             return uuid

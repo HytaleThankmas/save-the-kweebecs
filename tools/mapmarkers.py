@@ -24,7 +24,7 @@ Usage:
 Coordinates are world blocks (same numbers as the in-game position readout).
 `cage` takes the coordinate where the caged kweebec should STAND: the box is
 centred one block above it. CageBehavior finds the floor in the bottom cell
-or directly below and stamps the placeholder cage block at the top cell.
+or directly below. Build the cage bars in the map before marking the site.
 """
 
 import json

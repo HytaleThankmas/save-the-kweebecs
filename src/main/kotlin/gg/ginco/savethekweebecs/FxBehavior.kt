@@ -29,7 +29,6 @@ import com.hypixel.hytale.server.core.util.EventTitleUtil
 import org.joml.Matrix4d
 import org.joml.Vector3d
 import org.joml.Vector3f
-import kotlin.math.ceil
 import kotlin.random.Random
 
 /**
@@ -41,7 +40,7 @@ class FxBehavior : GameBehavior("save-the-kweebecs-fx") {
 
     override val displayName = "Save the Kweebecs sounds, music and effects"
 
-    private var lastSecond = -1
+    private var lastFireworkSecond = -1
 
     override fun onActivate(ctx: RoundContext) {
         ctx.onEvent<PhaseChangedEvent> { e ->
@@ -57,6 +56,11 @@ class FxBehavior : GameBehavior("save-the-kweebecs-fx") {
             if (ctx.phase.holdsPlayersAtSpawn) holdAtSpawn(ctx, listOf(player))
             if (ctx.phase.kind == Phase.Kind.PLAYING) startMusic(ctx.store, player)
         }
+        ctx.onEvent<RoundSecondEvent> { e ->
+            if (ctx.phase.kind == Phase.Kind.PREPARING && (e.secondsLeft in 1..5 || e.secondsLeft % 10 == 0)) {
+                forEachMember(ctx.round) { _, playerRef -> sound(playerRef, COUNTDOWN_TICK, SoundCategory.UI) }
+            }
+        }
         tick(ctx)
         labelTick(ctx)
     }
@@ -68,7 +72,11 @@ class FxBehavior : GameBehavior("save-the-kweebecs-fx") {
     // runLater drops the task once the behavior is deactivated, ending the loop.
     private fun tick(ctx: RoundContext) {
         ctx.runLater(5L) {
-            onClock(ctx)
+            val phase = ctx.phase
+            if (phase.kind == Phase.Kind.ENDING && phase.secondsLeft != lastFireworkSecond) {
+                lastFireworkSecond = phase.secondsLeft
+                launchFireworks(ctx, phase)
+            }
             if (ctx.phase.holdsPlayersAtSpawn) holdAtSpawn(ctx)
             outlinePrisoners(ctx.store)
             tick(ctx)
@@ -79,24 +87,6 @@ class FxBehavior : GameBehavior("save-the-kweebecs-fx") {
         ctx.runLater(LABEL_REFRESH_TICKS) {
             Rounds.get(ctx.world.name)?.let { labelPrisoners(ctx.store, it) }
             labelTick(ctx)
-        }
-    }
-
-    private fun onClock(ctx: RoundContext) {
-        val phase = ctx.phase
-        if (phase.kind != Phase.Kind.PREPARING && phase.kind != Phase.Kind.ENDING) {
-            lastSecond = -1
-            return
-        }
-        val second = ceil(phase.seconds).toInt()
-        if (second == lastSecond) return
-        lastSecond = second
-        if (phase.kind == Phase.Kind.PREPARING) {
-            if (second in 1..5 || (second > 0 && second % 10 == 0)) {
-                forEachMember(ctx.round) { _, playerRef -> sound(playerRef, COUNTDOWN_TICK, SoundCategory.UI) }
-            }
-        } else {
-            launchFireworks(ctx, phase)
         }
     }
 

@@ -45,6 +45,7 @@ class Round private constructor(val world: World, val map: String) {
     private var dispatching = false
     private val active = mutableListOf<GameBehavior>()
     private val ctx = RoundContext(this)
+    private var lastGameSecond = WorldContract.ROUND_SECONDS
 
     fun memberIds(): List<UUID> = members.keys.toList()
     fun teamOf(uuid: UUID): TeamData? = members[uuid]
@@ -63,12 +64,14 @@ class Round private constructor(val world: World, val map: String) {
         listeners.getOrPut(type) { mutableListOf() }.add(handler as (Any) -> Unit)
     }
 
-    /** Changing the phase kind notifies the behaviors; a same-kind change only resets the clock. */
+    /** Countdown steps update the display without repeating phase entry work. */
     fun setPhase(next: Phase) {
         if (!live) return
         val old = phase
         phase = next
         if (old.kind != next.kind) dispatch(PhaseChangedEvent(this, old.kind, next.kind))
+        // A forfeit during phase entry may already have ended the round.
+        if (phase === next && next.kind == Phase.Kind.PREPARING) dispatch(RoundSecondEvent(next.secondsLeft))
     }
 
     /** Ends the round early: a running round gets its ending screen, an ending one closes now. */
@@ -158,11 +161,21 @@ class Round private constructor(val world: World, val map: String) {
     }
 
     private fun clock() {
-        ctx.runLater(1L) {
-            if (phase.kind == Phase.Kind.ENDING && phase.expired) finish()
-            else if (phase.holdsPlayersAtSpawn) {
+        // Schedule only after the previous number and its sound were sent on the world thread.
+        val step = phase
+        ctx.runLater(step.clockDelayTicks) {
+            if (phase !== step) return@runLater clock()
+            if (step.kind == Phase.Kind.ENDING && step.expired) finish()
+            else if (step.holdsPlayersAtSpawn) {
                 val state = Rounds.get(world.name)?.state
-                if (state == null) end() else phase.advance(state)?.let(::setPhase)
+                if (state == null) end() else step.advance(state)?.let(::setPhase)
+            } else if (step.kind == Phase.Kind.PLAYING) {
+                // Follow the match deadline instead of accumulating drift on a separate HUD timer.
+                val seconds = Rounds.get(world.name)?.state?.secondsLeft() ?: 0
+                if (seconds in 1 until lastGameSecond) {
+                    lastGameSecond = seconds
+                    dispatch(RoundSecondEvent(seconds))
+                }
             }
             if (live) clock()
         }

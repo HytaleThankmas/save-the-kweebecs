@@ -30,6 +30,35 @@ class RoundRegressionTest {
         assertNull(Phase.ending(EndReason.FORCED, 1).advance(state))
     }
 
+    @Test fun eachCountdownNumberGetsAFullSecondEvenAfterALateUpdate() {
+        initialize()
+        var phase = requireNotNull(Phase.waiting().advance(state))
+        for (number in 10 downTo 1) {
+            assertEquals(Phase.Kind.PREPARING, phase.kind)
+            assertEquals(number, phase.secondsLeft)
+            assertEquals(20L, phase.clockDelayTicks)
+            assertTrue(phase.holdsPlayersAtSpawn)
+            phase = requireNotNull(phase.advance(state))
+        }
+        assertEquals(Phase.Kind.PLAYING, phase.kind)
+        assertFalse(phase.holdsPlayersAtSpawn)
+        assertNull(phase.advance(state))
+    }
+
+    @Test fun gameClockChangesAtSecondBoundariesWithoutAccumulatingRefreshDelays() {
+        var now = 0L
+        val game = RoundState { now }
+        game.initialize(listOf("a"), { original }, {})
+        assertTrue(game.start(WorldContract.ROUND_SECONDS))
+        for (elapsed in 1..WorldContract.ROUND_SECONDS) {
+            now = elapsed * 1_000_000_000L - 1
+            assertEquals(WorldContract.ROUND_SECONDS - elapsed + 1, game.secondsLeft())
+            now += 1 + (elapsed % 50) * 1_000_000L
+            assertEquals(WorldContract.ROUND_SECONDS - elapsed, game.secondsLeft())
+        }
+        assertEquals(RoundState.Result.TRORKS, game.expire())
+    }
+
     @Test fun loadIncludesFloorAndFeetAcrossSectionBoundaries() {
         val canyon = Regions.RegionInfo("cage-2", "CAGE", 116.5, 95.125, 104.5, 120.5, 99.125, 108.5)
         assertEquals(listOf(95, 94), canyon.floorCells().toList())
