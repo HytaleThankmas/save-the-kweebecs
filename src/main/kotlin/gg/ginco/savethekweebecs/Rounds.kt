@@ -11,6 +11,7 @@ import java.util.concurrent.ConcurrentHashMap
 object Rounds {
     class Session(val round: Round, val defenders: String, private val cages: List<Regions.RegionInfo>) {
         val state = RoundState()
+        val economy = RoundEconomy(state, round.stats)
         fun cageAt(x: Int, y: Int, z: Int) = cages.firstOrNull { it.containsBlockCenter(x, y, z) }
         var reported = false
         var nextSpawn = 0
