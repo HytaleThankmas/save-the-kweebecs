@@ -80,7 +80,8 @@ object WorldContract {
     const val CAGED_KWEEBEC_ROLE = "Kweebec_Sapling"
 
     const val COINS_PER_KILL = 10
-    const val COINS_PER_RESCUE = 25
+    const val COINS_PER_RESCUE = 20
+    const val COINS_PER_TEAMMATE_RESCUE = 5
 
     /** Round stat ids double as the coin ledger (player-scoped + total). */
     const val STAT_KILLS = "kills"
