@@ -170,7 +170,7 @@ the defenders. Text uses a lighter tint of the same colour.
 |---|---|
 | Kweebecs | Leaf Sword, Leaf Spear, Starter Pickaxe (`SaveTheKweebecs_StarterPickaxe`) |
 | Trorks | Trork Battle Axe, Trork Crossbow (`SaveTheKweebecs_Crossbow`), 16 crude arrows, 16 stone rubble |
-| Goblins | Scrap Sword (`Weapon_Sword_Scrap`), Scrap Flamethrower (`SaveTheKweebecs_Flamethrower`), 6 throwable bombs (`Weapon_Bomb`) |
+| Goblins | Scrap Sword (`SaveTheKweebecs_ScrapSword`), 12 throwable bombs (`Weapon_Bomb`) |
 | Ferans | Bone Sword (`Weapon_Sword_Bone`), Bone Spear (`SaveTheKweebecs_BoneSpear`) |
 | Outlanders | Outlander Battle Axe (`SaveTheKweebecs_OutlanderBattleaxe`), Doomed Outlander Shortbow (`Weapon_Shortbow_Doomed`), 16 crude arrows |
 
@@ -183,15 +183,16 @@ the defenders. Text uses a lighter tint of the same colour.
   iron pickaxe with its Rocks power cut) 0.25, against 0.25 for a vanilla
   crude and 0.5 for a vanilla iron pickaxe. A bar has 1.0 health, so it
   takes 14 starter swings or 4 upgraded swings.
-- Goblin bombs only damage entities (`Explode_Generic_Entities`), so they
-  never break blocks.
+- Goblins return to **12 bombs** on each respawn during play. Unused bombs
+  count toward that total. If inventory is full, the game combines compatible
+  stacks and warns the player if there is still too little space. It never
+  discards purchased gear to make room.
+  Bombs only damage entities (`Explode_Generic_Entities`), so they never break blocks.
 - The **Scrap Flamethrower** is the vanilla one without its `PlaceFluid`
   fire on block hits (`SaveTheKweebecs_FlamethrowerBurn`). Vanilla fire hurts
   anyone standing in it, teammates included, and spreads to flammable
-  blocks. Each burst costs 8 Mana (`SaveTheKweebecs_FlamethrowerFuel`). A
-  full 100 Mana pool regenerates 1 point every 0.3s, so the flamethrower
-  fires about 6 seconds from full and refills in 30. The Goblin runes
-  draw on the same pool (Fireball 30, Poison Imbue 40).
+  blocks. The shop includes 3 Flame Essence with the flamethrower.
+  Each one-second burst consumes one essence. A refill of three costs 8 coins.
 - **Spears are never lost.** The Leaf Spear and the Bone Spear share
   `SaveTheKweebecs_SpearAttack`: a quick click stabs, holding for 0.85s
   throws. The throw (`SaveTheKweebecs_SpearThrow`) keeps the spear in hand
@@ -211,15 +212,13 @@ the defenders. Text uses a lighter tint of the same colour.
 
 ## Economy
 
-- Both teams earn **coins**: kills for anyone (PvP inside the round),
-  rescues for kweebecs, and a steady wage for defenders (see Defender
-  income below).
-- Coins are player-scoped and persist across respawns within the round
-  (dying keeps your coins; the economy rewards participation, not
-  survival).
-- Coins live in the round stats (`kills`, `rescues`, `coins` per
-  player, the ledger) mirrored into an in-memory wallet for fast reads;
-  `/shop` shows the balance, the shop page spends from the wallet.
+- Everyone starts at zero coins and earns **10 coins** per enemy player killed.
+- A rescue pays **20 coins** to the rescuer and **5 coins** to each other
+  connected Kweebec, including those waiting to respawn. This rewards players
+  who fight to keep the cage clear. Only the rescuer earns a rescue statistic.
+- Both teams receive paydays. The round tracks each player's total earnings
+  for balancing and a separate spendable wallet for the shop. Spending lowers
+  only the wallet. Both amounts persist across respawns within the round.
 - Every member carries a **Team Store Gift** in hotbar slot 9. Using it
   opens their team's shop page.
 - Upgrades are **permanent** for the round: purchases survive respawns.
@@ -236,16 +235,17 @@ the defenders. Text uses a lighter tint of the same colour.
   sells two runes, so a player can run both at once. Runes are cleared
   at the start of each round and kept through respawns.
 
-| Team | Shop (item id, price in coins, quantity) |
-|---|---|
-| Kweebecs | Poison Imbue rune 40, Wind Strike rune 35, Upgraded Pickaxe `SaveTheKweebecs_UpgradedPickaxe` 30, Kweebec Shield 30, small potion 10, big potion 20 |
-| Trorks | Ground Slam rune 35, Enrage rune 35, Upgraded Battleaxe 35, Upgraded Crossbow 35, 16 crude arrows 8, small potion 5, large potion 10, 3 barricade blocks 10 |
-| Goblins | Poison Imbue rune 40, Fireball rune 30, Flamethrower 40, 3 Flame Essence 8, Upgraded Scrap Sword 35, Rocket Boots 45, small potion 5, large potion 10 |
-| Ferans | Chain Hook rune 30, Wind Strike rune 35, Upgraded Bone Sword 35, Upgraded Bone Spear 35, speed potion 15, small potion 5, large potion 10, 3 barricade blocks 10 |
-| Outlanders | Charged Shot rune 35, Chain Hook rune 30, 16 crude arrows 8, Upgraded Doomed Battleaxe 35, Upgraded Doomed Shortbow 35 (25% faster draw, same damage), small potion 5, large potion 10, 3 barricade blocks 10 |
+Every shop sells small health potions for 5 coins and large ones for 10.
+The permanent total includes both runes and all permanent gear.
+Prices are per purchase, including the full quantity in each bundle.
 
-The Feran and Outlander shops are placeholders priced like the Trork shop
-until they are balanced.
+| Team | Equipment | Runes | Other consumables | Permanent total |
+|---|---|---|---|---:|
+| Kweebecs | Upgraded Pickaxe 45, Upgraded Leaf Sword 35, Kweebec Shield 30 | Poison Imbue 35, Wind Strike 30 | Speed Potion 15 | 175 |
+| Trorks | Upgraded Battleaxe 35, Upgraded Crossbow 35 | Ground Slam 30, Enrage 30 | 16 arrows for 8, 2 blocks for 10 | 130 |
+| Goblins | Flamethrower 30, Upgraded Scrap Sword 35, Rocket Boots 35 | Fireball 25, Poison Imbue 35 | 3 Flame Essence for 8 | 160 |
+| Ferans | Upgraded Bone Sword 35, Upgraded Bone Spear 40 | Chain Hook 25, Wind Strike 30 | Speed Potion 15, 2 blocks for 10 | 130 |
+| Outlanders | Upgraded Doomed Battleaxe 35, Upgraded Doomed Shortbow 40 | Charged Shot 30, Chain Hook 25 | 16 arrows for 8, 2 blocks for 10 | 130 |
 
 - Defender-placed **barricade blocks** (`SaveTheKweebecs_Barricade`, sold
   as "Blocks") are the **only breakable blocks on the map**, alongside the
@@ -265,57 +265,25 @@ until they are balanced.
   nothing gathered straight from the world reaches a round inventory
   (`BlockGate.PickupGate`).
 
-### Defender income
+### Paydays
 
-Attackers earn 25 coins per rescue (`WorldContract.COINS_PER_RESCUE`).
-Defenders have nothing to rescue, so they are paid on a timer instead. Every
-30 seconds of play (`Balance.DEFENDER_INCOME_INTERVAL_SECONDS`) each
-connected defender receives
+Every 30 seconds of play, each connected player receives **1 coin**.
+A full seven-minute round has 13 paydays. The last one comes 30 seconds
+before time runs out. The round clock stops payments when the match ends.
 
-```
-income per payday = 25 × cages × 2/3 ÷ (13 × attackers)
-```
+To keep the teams' purchasing power close, each payday compares their
+average coins earned per connected player. This includes kills, personal
+and shared rescues, and all earlier paydays. The calculation includes players
+waiting to respawn and excludes disconnected players.
 
-`cages` is the map's cage count, `attackers` the connected Kweebecs at that
-payday, and 13 the paydays in a 7 minute round (`Balance.DEFENDER_PAYDAYS`:
-420 s ÷ 30 s, the last interval ends with the round). Fractions carry over to
-the next payday, starting at half a coin so each payment rounds to nearest.
+If one team trails by more than 5 coins per player, everyone on that team
+gets the difference above 5, rounded up to a whole coin and capped at 10
+extra coins. For example, if one team averages 40 and the other 30,
+the first team gets 1 coin each and the second gets 6 each. A player who
+earns more than their teammates keeps that advantage.
 
-Why this formula: a map's rescue pool is 25 × cages coins, shared by the
-attacking team, so the average attacker earns 25 × rescued ÷ attackers. A
-full-length round ends in a defender win, so some cages stay shut; the
-design expects the attackers to free about two thirds of them
-(`Balance.EXPECTED_RESCUE_SHARE`). Paying every defender that per-head
-amount spread over the 13 paydays means the average defender and the
-average attacker leave a full-length round with the same rescue-sized
-income. Dividing by the attacker count keeps that parity at every lobby
-size and through disconnects: a bigger attacking team splits the rescue pool
-more ways, and the defenders' pay shrinks with it. Kill coins (10 each) pay
-both teams alike, so they stay out of the comparison.
-
-Full-round income per defender, which equals the average attacker's rescue
-income at two thirds of the cages freed (teams are balanced, 6 to 20
-players):
-
-| Cages (maps) | 3v3 | 5v5 | 7v7 | 10v10 |
-|---|---|---|---|---|
-| 7 (Circus, Goblins) | 39 | 23 | 17 | 12 |
-| 8 (Canyon) | 44 | 27 | 19 | 13 |
-| 9 (Runes) | 50 | 30 | 21 | 15 |
-
-A payday is worth 3.8 coins in a 3v3 on Runes and 0.9 in a 10v10 on Circus,
-so even the largest lobby pays a coin on nearly every payday. Against the
-shop (8 to 10 coins for arrows, barricades and small potions, 25 to 35 for
-weapons, 30 to 55 for runes), a defender in a small lobby earns a rune or
-a weapon per round and one in a full lobby a potion or a barricade bundle,
-the same as the average attacker's rescues buy. Kills fund the rest on both
-sides. When the attackers win early the round stops paying early too: a win
-at 5 minutes leaves the defenders 10 of their 13 paydays.
-
-Paydays show as a gold "+N" beside the HUD coin counter for 3 seconds
-instead of a chat line (kills and rescues flash there too, next to their
-chat line). When play starts, defenders get one chat line saying they are
-paid every 30 seconds.
+The HUD shows paydays and shared rewards beside the coin counter. Personal
+kills and rescues also trigger a chat message.
 
 ## World contract (both the dev map and the real world obey this)
 

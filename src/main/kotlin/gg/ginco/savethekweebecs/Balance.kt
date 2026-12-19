@@ -1,22 +1,19 @@
 package gg.ginco.savethekweebecs
 
-/** Economy tuning. The derivation of these numbers lives in docs/DESIGN.md (Economy). */
+/** Paydays count all coins earned, including coins already spent. */
 object Balance {
-    /** Seconds between two defender paydays while the round is playing. */
-    const val DEFENDER_INCOME_INTERVAL_SECONDS = 30
+    const val PAYDAY_INTERVAL_SECONDS = 30
+    const val BASE_PAY = 1
+    const val ALLOWED_GAP = 5
+    const val MAX_BONUS = 10
 
-    /** Paydays in a full round. The last interval ends with the round, so it never pays. */
-    const val DEFENDER_PAYDAYS = (WorldContract.ROUND_SECONDS - 1) / DEFENDER_INCOME_INTERVAL_SECONDS
+    data class TeamEarnings(val coins: Long, val players: Int)
 
-    /** The share of a map's rescue coins a full-length round is expected to pay out to attackers. */
-    const val EXPECTED_RESCUE_SHARE = 2.0 / 3.0
-
-    /**
-     * Coins one defender earns per payday: the average attacker's expected rescue
-     * earnings over a full round, spread over its paydays. Fractions carry over
-     * between paydays.
-     */
-    fun defenderIncomePerPayday(cages: Int, attackers: Int): Double =
-        WorldContract.COINS_PER_RESCUE * cages * EXPECTED_RESCUE_SHARE /
-            (DEFENDER_PAYDAYS * attackers.coerceAtLeast(1))
+    fun payday(own: TeamEarnings, opposing: TeamEarnings): Int {
+        if (own.players == 0 || opposing.players == 0) return BASE_PAY
+        // Use whole numbers so rounding can't trigger a bonus at exactly five coins.
+        val difference = opposing.coins * own.players - own.coins * opposing.players
+        val gap = Math.ceilDiv(difference, own.players.toLong() * opposing.players)
+        return BASE_PAY + (gap - ALLOWED_GAP).coerceIn(0L, MAX_BONUS.toLong()).toInt()
+    }
 }
