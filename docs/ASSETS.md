@@ -26,40 +26,37 @@ Server/
 
 ## Map status
 
-Cage sites must be `CAGE` **trigger volumes** (`CageBehavior` reads regions,
-which are volumes) and spawn pools bare-tagged **points**; shops are points
-too. A map without the contract throws at instance activation rather than
-running half-broken. `CageBehavior` places the prisoner's feet on the solid
+Each cage needs a **trigger volume** tagged `CAGE`. Team spawns use tagged
+**points**. Players open the shop with the Team Store Gift, so shop markers
+are optional. A map without cages fails to activate.
+`CageBehavior` places the prisoner's feet on the solid
 surface in the centre of the volume's bottom layer or the layer directly
 below it. The map supplies all cage blocks. Spawning a prisoner leaves them untouched.
 
-| Map | Spawn pools | CAGE sites | Shops |
-|---|---|---|---|
-| Canyon | 10 / 10 points | 8 volumes | 2 + 2 points |
-| Circus | 12 / 7 points (author `KweebSpawn`/`TrorkSpawn`, re-tagged on import) | 7 volumes (author `CAGE`) | 1 + 1 points |
-| Runes | 16 / 16 points | 9 volumes | 2 + 2 points |
-| Goblins | 12 / 12 points | 7 volumes | 4 + 2 points |
+| Map | Kweebec spawns | Defender spawns | CAGE volumes | Region files |
+|---|---:|---:|---:|---:|
+| Canyon | 10 | 9 | 9 | 12 |
+| Circus | 12 | 11 | 9 | 13 |
+| Runes | 16 | 16 | 9 | 13 |
+| Goblins | 12 | 12 | 8 | 12 |
 
 `tools/mapmarkers.py` edits those two resource files by coordinate;
 `tools/devserver.sh` builds, deploys `run/mods` and boots the dev server via
 `hyctl serve` (console reachable through `/tmp/stk-in`).
 
-### Canyon (imported)
+### Import notes
 
-Authored world (`stk_canyon`: desert canyon fort, void-gen, paused 05:30
-morning, haze weather) imported from a universe save. `config.json` became
-`instance.bson` with minigame adaptations (PvP on, `DeleteOnRemove`, ambient
-NPC/block spawning off, static `WorldMap: Disabled`, `SpawnProvider` fixed to
-authored point `spawn_kwee_1`, `WorldEmpty` removal). The author's 28 points
-became the contract, with per-team spawn pools: the 10 `spawn_kwee_*` points
-carry a bare `SPAWN_KWEEBECS` tag key, the 10 `spawn_tror_*` points
-`SPAWN_TRORKS`, the `SPAWN_<TEAM-NAME-uppercase>` convention
-(`Regions.spawnTypeFor("Kweebecs")`). `TeamRespawnController` cycles players
-through their team's pool, facing included, when they join and on every
-respawn. The 8
-`jail_kwee_*` points became eight `CAGE`-keyed box volumes under the same
-anchors — cage sites must be volumes (`CageBehavior` reads regions, not
-points).
+Keep the minigame settings in `instance.bson` when importing authored worlds.
+Circus moved to more negative Z coordinates. Use the new
+world spawn near (48, 70, -267). Its four `KweebSpawn` points belong to the
+Kweebecs despite the source tag `SPAWN_TRORK`. On Goblins, defender points
+use `SPAWN_GOBLIN`. Other maps use `SPAWN_TRORKS`.
+
+Canyon uses `spawn_kwee_1` for the initial world spawn. The old defender point
+`spawn_tror_2` is now inside a trunk. The imported pool omits it, moves
+`spawn_tror_1` one block off a ladder and raises `spawn_tror_5` one block
+above a log. Use the nine authored cage volumes, since the `jail_kwee_*`
+points include duplicates and old coordinates.
 
 ## Playing a map
 
@@ -100,6 +97,10 @@ then `/stk start` inside the copy.
 
 ## Runtime notes
 
+- The round theme loops from the start of `Common/Music/SaveTheKweebecs/MainTheme.ogg`
+  to the segment's `ExitMarker` at 51,200 ms. When replacing the recording,
+  update `ExitMarker.Ms` in `Track_SaveTheKweebecs_Theme.json` to match the
+  new duration. Keep `LoopCount` at zero for continuous playback.
 - Instance assets are read when spawned, so a changed `instance.bson` or
   world resource takes effect for the next copy after a restart (the pack is
   registered once per boot).

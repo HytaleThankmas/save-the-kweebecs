@@ -1,10 +1,10 @@
 {
   "Volumes": {
-    "c02146df-e764-4cca-b77a-24ed40471645": {
+    "65a0d57e-1e1f-40fb-864b-ba86264d1f0b": {
       "Position": {
-        "X": 167.5,
-        "Y": 77.5,
-        "Z": -49.5
+        "X": 188.5,
+        "Y": 73.5,
+        "Z": -287.5
       },
       "Shape": {
         "Type": "Box",
@@ -17,62 +17,38 @@
           "X": 1.5,
           "Y": 1.5,
           "Z": 1.5
-        }
-      },
-      "TargetTypes": [
-        "Player"
-      ],
-      "Enabled": true,
-      "KeepLoaded": true,
-      "Tags": {
-        "CAGE": ""
-      },
-      "Name": "cage_1"
-    },
-    "5d415715-fe2f-48fe-bdb9-1d7886f359b9": {
-      "Position": {
-        "X": 167.5,
-        "Y": 77.5,
-        "Z": -45.5
-      },
-      "Shape": {
-        "Type": "Box",
-        "Min": {
-          "X": -1.5,
-          "Y": -1.5,
-          "Z": -1.5
         },
-        "Max": {
-          "X": 1.5,
-          "Y": 1.5,
-          "Z": 1.5
+        "Rotation": {
+          "X": 0.0,
+          "Y": 1.5707961320877075,
+          "Z": 0.0
         }
       },
       "TargetTypes": [
         "Player"
       ],
       "Enabled": true,
-      "KeepLoaded": true,
+      "KeepLoaded": false,
       "Tags": {
         "CAGE": ""
       },
-      "Name": "cage_2"
+      "Name": "tv_pa4bvd (2)"
     },
-    "bf391d59-fa30-4dbc-a393-b0802405cf0c": {
+    "e42d2460-21b1-4cfd-b563-0b6b289ec02c": {
       "Position": {
-        "X": 155.0,
-        "Y": 86.5,
-        "Z": -16.5
+        "X": 165.0,
+        "Y": 70.5,
+        "Z": -267.5
       },
       "Shape": {
         "Type": "Box",
         "Min": {
-          "X": -2.0,
+          "X": -3.0,
           "Y": -1.5,
           "Z": -2.5
         },
         "Max": {
-          "X": 2.0,
+          "X": 3.0,
           "Y": 1.5,
           "Z": 2.5
         }
@@ -81,127 +57,214 @@
         "Player"
       ],
       "Enabled": true,
-      "KeepLoaded": true,
+      "KeepLoaded": false,
       "Tags": {
         "CAGE": ""
       },
-      "Name": "cage_3"
+      "Name": "tv_73929k"
     },
-    "83ff6b0d-75f6-4d35-a0eb-4b31d24ce275": {
+    "062b4979-a27e-4b2b-800c-7c3d1f44b5d9": {
       "Position": {
-        "X": 167.5,
-        "Y": 77.0,
-        "Z": -53.5
-      },
-      "Shape": {
-        "Type": "Box",
-        "Min": {
-          "X": -1.5,
-          "Y": -1.0,
-          "Z": -1.5
-        },
-        "Max": {
-          "X": 1.5,
-          "Y": 1.0,
-          "Z": 1.5
-        }
-      },
-      "TargetTypes": [
-        "Player"
-      ],
-      "Enabled": true,
-      "KeepLoaded": true,
-      "Tags": {
-        "CAGE": ""
-      },
-      "Name": "cage_4"
-    },
-    "ce5a7d7c-6f31-42b3-932f-400efb97df0b": {
-      "Position": {
-        "X": 123.5,
-        "Y": 72.0,
-        "Z": -100.5
-      },
-      "Shape": {
-        "Type": "Box",
-        "Min": {
-          "X": -1.5,
-          "Y": -1.0,
-          "Z": -1.5
-        },
-        "Max": {
-          "X": 1.5,
-          "Y": 1.0,
-          "Z": 1.5
-        }
-      },
-      "TargetTypes": [
-        "Player"
-      ],
-      "Enabled": true,
-      "KeepLoaded": true,
-      "Tags": {
-        "CAGE": ""
-      },
-      "Name": "cage_5"
-    },
-    "69af8b3c-21cf-421e-972e-3916354c57ed": {
-      "Position": {
-        "X": 83.5,
-        "Y": 66.5,
-        "Z": -32.5
-      },
-      "Shape": {
-        "Type": "Box",
-        "Min": {
-          "X": -1.5,
-          "Y": -1.5,
-          "Z": -1.5
-        },
-        "Max": {
-          "X": 1.5,
-          "Y": 1.5,
-          "Z": 1.5
-        }
-      },
-      "TargetTypes": [
-        "Player"
-      ],
-      "Enabled": true,
-      "KeepLoaded": true,
-      "Tags": {
-        "CAGE": ""
-      },
-      "Name": "cage_6"
-    },
-    "f7835af8-b298-4885-a0e3-ebe97f5f63c7": {
-      "Position": {
-        "X": 160.0,
-        "Y": 86.5,
-        "Z": -16.5
+        "X": 184.0,
+        "Y": 72.5,
+        "Z": -218.0
       },
       "Shape": {
         "Type": "Box",
         "Min": {
           "X": -2.0,
           "Y": -1.5,
-          "Z": -2.5
+          "Z": -1.0
         },
         "Max": {
           "X": 2.0,
           "Y": 1.5,
-          "Z": 2.5
+          "Z": 1.0
         }
       },
       "TargetTypes": [
         "Player"
       ],
       "Enabled": true,
-      "KeepLoaded": true,
+      "KeepLoaded": false,
       "Tags": {
         "CAGE": ""
       },
-      "Name": "cage_7"
+      "Name": "tv_1lwsbb"
+    },
+    "f7a261d1-8fc3-459e-b662-3dff2f61bd7b": {
+      "Position": {
+        "X": 218.5,
+        "Y": 77.5,
+        "Z": -250.5
+      },
+      "Shape": {
+        "Type": "Box",
+        "Min": {
+          "X": -1.5,
+          "Y": -1.5,
+          "Z": -1.5
+        },
+        "Max": {
+          "X": 1.5,
+          "Y": 1.5,
+          "Z": 1.5
+        }
+      },
+      "TargetTypes": [
+        "Player"
+      ],
+      "Enabled": true,
+      "KeepLoaded": false,
+      "Tags": {
+        "CAGE": ""
+      },
+      "Name": "tv_sssb1e"
+    },
+    "592aa7c3-335e-4abd-820a-22ef48e3411e": {
+      "Position": {
+        "X": 214.5,
+        "Y": 77.5,
+        "Z": -238.5
+      },
+      "Shape": {
+        "Type": "Box",
+        "Min": {
+          "X": -1.5,
+          "Y": -1.5,
+          "Z": -1.5
+        },
+        "Max": {
+          "X": 1.5,
+          "Y": 1.5,
+          "Z": 1.5
+        }
+      },
+      "TargetTypes": [
+        "Player"
+      ],
+      "Enabled": true,
+      "KeepLoaded": false,
+      "Tags": {
+        "CAGE": ""
+      },
+      "Name": "tv_9d3wli"
+    },
+    "33b0ca16-3f7d-4cd9-827d-111a2451ede4": {
+      "Position": {
+        "X": 161.5,
+        "Y": 70.5,
+        "Z": -312.0
+      },
+      "Shape": {
+        "Type": "Box",
+        "Min": {
+          "X": -2.5,
+          "Y": -1.5,
+          "Z": -3.0
+        },
+        "Max": {
+          "X": 2.5,
+          "Y": 1.5,
+          "Z": 3.0
+        }
+      },
+      "TargetTypes": [
+        "Player"
+      ],
+      "Enabled": true,
+      "KeepLoaded": false,
+      "Tags": {
+        "CAGE": ""
+      },
+      "Name": "tv_7rdgw2"
+    },
+    "bddbed56-4f63-47e5-9bfa-d1c62f0d9726": {
+      "Position": {
+        "X": 182.5,
+        "Y": 70.5,
+        "Z": -243.5
+      },
+      "Shape": {
+        "Type": "Box",
+        "Min": {
+          "X": -1.5,
+          "Y": -1.5,
+          "Z": -1.5
+        },
+        "Max": {
+          "X": 1.5,
+          "Y": 1.5,
+          "Z": 1.5
+        }
+      },
+      "TargetTypes": [
+        "Player"
+      ],
+      "Enabled": true,
+      "KeepLoaded": false,
+      "Tags": {
+        "CAGE": ""
+      },
+      "Name": "tv_ui5910"
+    },
+    "a30bc657-9094-42d8-99d7-811bdd5a5232": {
+      "Position": {
+        "X": 218.5,
+        "Y": 77.5,
+        "Z": -304.5
+      },
+      "Shape": {
+        "Type": "Box",
+        "Min": {
+          "X": -1.5,
+          "Y": -1.5,
+          "Z": -1.5
+        },
+        "Max": {
+          "X": 1.5,
+          "Y": 1.5,
+          "Z": 1.5
+        }
+      },
+      "TargetTypes": [
+        "Player"
+      ],
+      "Enabled": true,
+      "KeepLoaded": false,
+      "Tags": {
+        "CAGE": ""
+      },
+      "Name": "tv_hjbgr1"
+    },
+    "7ba982f9-aadb-43c9-bbbe-cd9f9ba0edd7": {
+      "Position": {
+        "X": 193.5,
+        "Y": 71.5,
+        "Z": -314.5
+      },
+      "Shape": {
+        "Type": "Box",
+        "Min": {
+          "X": -1.5,
+          "Y": -1.5,
+          "Z": -1.5
+        },
+        "Max": {
+          "X": 1.5,
+          "Y": 1.5,
+          "Z": 1.5
+        }
+      },
+      "TargetTypes": [
+        "Player"
+      ],
+      "Enabled": true,
+      "KeepLoaded": false,
+      "Tags": {
+        "CAGE": ""
+      },
+      "Name": "tv_b7bnc3"
     }
   }
 }

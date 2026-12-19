@@ -206,6 +206,8 @@ the defenders. Text uses a lighter tint of the same colour.
   and respawning does the same. The server has no switch that turns
   durability loss off outside Creative, and a durability of 0 (unbreakable
   to the server) makes the client refuse bow and crossbow shots.
+- Players cannot drop items in the waiting room or during a round. The server
+  cancels the drop request before removing the stack from the inventory.
 - **Items are never dropped on death**: the instance world's death config
   is pinned to `ItemsLossMode.NONE` at activation, so kits persist across
   respawns — the economy, not item loss, is the death consequence.
@@ -215,7 +217,8 @@ the defenders. Text uses a lighter tint of the same colour.
 - Everyone starts at zero coins and earns **10 coins** per enemy player killed.
 - A rescue pays **20 coins** to the rescuer and **5 coins** to each other
   connected Kweebec, including those waiting to respawn. This rewards players
-  who fight to keep the cage clear. Only the rescuer earns a rescue statistic.
+  who fight to keep the cage clear. Each recipient sees the reward and their
+  new balance in chat. Only the rescuer earns a rescue statistic.
 - Both teams receive paydays. The round tracks each player's total earnings
   for balancing and a separate spendable wallet for the shop. Spending lowers
   only the wallet. Both amounts persist across respawns within the round.

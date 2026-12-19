@@ -12,6 +12,7 @@ import com.hypixel.hytale.server.core.asset.type.blocktype.config.RotationTuple
 import com.hypixel.hytale.server.core.entity.UUIDComponent
 import com.hypixel.hytale.server.core.event.events.ecs.BreakBlockEvent
 import com.hypixel.hytale.server.core.event.events.ecs.DamageBlockEvent
+import com.hypixel.hytale.server.core.event.events.ecs.DropItemEvent
 import com.hypixel.hytale.server.core.event.events.ecs.InteractivelyPickupItemEvent
 import com.hypixel.hytale.server.core.event.events.ecs.PlaceBlockEvent
 import com.hypixel.hytale.server.core.event.events.ecs.UseBlockEvent
@@ -157,6 +158,21 @@ object BlockGate {
             event: UseBlockEvent.Pre,
         ) {
             if (gated(worldOf(store)) && event.blockType.gathering?.isHarvestable == true) event.isCancelled = true
+        }
+
+        override fun getQuery(): Query<EntityStore>? = Archetype.empty()
+    }
+
+    /** Cancel before the server removes the stack so it also resyncs the client's slot. */
+    class DropGate : EntityEventSystem<EntityStore, DropItemEvent.PlayerRequest>(DropItemEvent.PlayerRequest::class.java) {
+        override fun handle(
+            index: Int,
+            chunk: ArchetypeChunk<EntityStore>,
+            store: Store<EntityStore>,
+            buffer: CommandBuffer<EntityStore>,
+            event: DropItemEvent.PlayerRequest,
+        ) {
+            if (gated(worldOf(store))) event.isCancelled = true
         }
 
         override fun getQuery(): Query<EntityStore>? = Archetype.empty()

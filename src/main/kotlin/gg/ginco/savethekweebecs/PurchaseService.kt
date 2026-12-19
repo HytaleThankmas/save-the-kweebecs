@@ -8,6 +8,7 @@ import com.hypixel.hytale.server.core.inventory.InventoryComponent
 import com.hypixel.hytale.server.core.inventory.ItemStack
 import com.hypixel.hytale.server.core.inventory.container.CombinedItemContainer
 import com.hypixel.hytale.server.core.inventory.container.ItemContainer
+import com.hypixel.hytale.server.core.inventory.container.SimpleItemContainer
 import com.hypixel.hytale.server.core.universe.PlayerRef
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore
 
@@ -53,8 +54,12 @@ object PurchaseService {
         if (alreadyOwned(offer, old)) return "You already have ${offer.name}."
         val bought = session.state.purchase(player.uuid, offer.cost) {
             if (starterFuel != null) {
-                addBundle(InventoryComponent.getCombined(store, ref, *InventoryComponent.HOTBAR_FIRST),
-                    listOf(stack, starterFuel))
+                // getCombined wraps each section in a FetchedItemContainer whose clone still
+                // writes to the player's inventory. Take the backing sections instead.
+                val sections = InventoryComponent.HOTBAR_FIRST.mapNotNull {
+                    store.getComponent(ref, it)?.inventory as? SimpleItemContainer
+                }
+                addBundle(sections, listOf(stack, starterFuel))
             } else if (replaced != null && old != null) {
                 everything.replaceItemStackInSlot(replaced, old, stack).succeeded()
             } else {
@@ -72,11 +77,12 @@ object PurchaseService {
     }
 
     /** World thread only: reserve space for the whole bundle before changing the live inventory. */
-    private fun addBundle(inventory: CombinedItemContainer, stacks: List<ItemStack>): Boolean {
-        val preview = CombinedItemContainer(*Array(inventory.containersSize) { inventory.getContainer(it).clone() })
+    internal fun addBundle(sections: List<SimpleItemContainer>, stacks: List<ItemStack>): Boolean {
+        val preview = CombinedItemContainer(*sections.map { SimpleItemContainer(it) }.toTypedArray())
         // Bulk add prechecks each stack separately, so two items can both count the same empty slot.
         // Adding sequentially to the copy accounts for space used by earlier items and slot filters.
         if (stacks.any { !preview.addItemStack(it, true, false, true).succeeded() }) return false
+        val inventory = CombinedItemContainer(*sections.toTypedArray())
         return inventory.addItemStacks(stacks, true, false, true).list.all { it.succeeded() }
     }
 

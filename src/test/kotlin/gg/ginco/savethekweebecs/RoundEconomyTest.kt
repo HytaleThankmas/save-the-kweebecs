@@ -17,6 +17,21 @@ class RoundEconomyTest {
 
     private fun earned(player: UUID) = stats.playerTotal(player, WorldContract.STAT_COINS)
 
+    @Test fun eachTeammateCanSpendTheRescueBonusImmediately() {
+        state.initialize(listOf("a", "b"), { UUID.randomUUID() }, {})
+        state.start(WorldContract.ROUND_SECONDS)
+        val other = UUID.randomUUID()
+        economy.rescue(rescuer, listOf(teammate, other))
+        for (ally in listOf(teammate, other)) {
+            assertTrue(state.purchase(ally, 5) { true })
+            assertEquals(0, state.balance(ally))
+            assertEquals(5, earned(ally))
+            assertEquals(0, stats.playerTotal(ally, WorldContract.STAT_RESCUES))
+        }
+        assertEquals(20, state.balance(rescuer))
+        assertEquals(0, state.balance(defender))
+    }
+
     @Test fun fractionalAveragesKeepTheExactFiveCoinThreshold() {
         val team = Balance.TeamEarnings(35, 6)
         assertEquals(1, Balance.payday(team, Balance.TeamEarnings(65, 6)))

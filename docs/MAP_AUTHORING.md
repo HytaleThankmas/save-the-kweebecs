@@ -24,13 +24,9 @@ is a trigger volume. Conversely spawns/shops authored as volumes are ignored
 |---|---|---|---|
 | Kweebec spawn pool | point | `SPAWN_KWEEBECS` | 10 recommended |
 | Defender spawn pool | point | `SPAWN_TRORKS` (the Goblins map uses `SPAWN_GOBLIN`) | 10 recommended |
-| Kweebec shopkeeper | point | `KWEEBEC_SHOP` | 1–2 |
-| Trork shopkeeper | point | `TRORK_SHOP` | 1–2 |
-| Cage site | trigger volume | `CAGE` | 6–8 |
+| Cage site | trigger volume | `CAGE` | 8�9 on the current maps |
 
-Reference counts in the shipped maps: Canyon 10/10 spawns, 8 cages, 2+2
-shops; Circus 12/7 spawns, 7 cages, 1+1 shops; Runes 16/16 spawns, 9 cages,
-2+2 shops; Goblins 12/12 spawns, 7 cages, 4+2 shops.
+See [the bundled maps](ASSETS.md#map-status) for current spawn and cage counts.
 
 ### Tags
 
@@ -59,10 +55,8 @@ shops; Circus 12/7 spawns, 7 cages, 1+1 shops; Runes 16/16 spawns, 9 cages,
 
 ### Shop points
 
-- The shopkeeper NPC is spawned at the point and opens that team's shop on
-  click. Stand it on the floor where a player can reach it.
-- Optional for the server (it only warns), but the economy is unplayable
-  without them: coins are earned from kills/rescues and spent here.
+The Team Store Gift in hotbar slot 9 opens the shop. Existing `KWEEBEC_SHOP`
+and `TRORK_SHOP` markers can stay in the map and are optional.
 
 ### Cage sites (trigger volumes) — read this twice
 
@@ -127,11 +121,10 @@ chunk you did not export, that area is empty air.
 /stk start
 ```
 
-Clean console means: no `world missing the CAGE contract regions` throw, no
-`no KWEEBEC_SHOP / TRORK_SHOP points` warnings, prisoners standing **on** the
-floor (not sunk, not floating), shopkeepers spawned and clickable, and both
-teams spawning in their own pool. To walk a map without a round, skip
-`/stk start`.
+Check that each cage has a prisoner standing on its floor, that players
+can open every cage and rescue the prisoner, and that both teams spawn in
+their own pool. Verify the Team Store Gift opens the correct shop. To walk
+a map without a round, skip `/stk start`.
 
 ## Hand-off format
 
