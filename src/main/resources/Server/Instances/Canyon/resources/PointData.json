@@ -90,7 +90,7 @@
     "pt_qm9lf2": {
       "Position": {
         "X": 110.5,
-        "Y": 100.125,
+        "Y": 101.125,
         "Z": 82.5
       },
       "Rotation": {
@@ -140,6 +140,21 @@
       "Tags": {
         "SPAWN_TRORKS": ""
       }
+    },
+    "pt_yq02k7": {
+      "Position": {
+        "X": 120.5,
+        "Y": 104.125,
+        "Z": 133.5
+      },
+      "Rotation": {
+        "X": 0.0,
+        "Y": 91.51260375976562,
+        "Z": 0.0
+      },
+      "Name": "jail_kwee_4",
+      "Enabled": true,
+      "Shape": "Sphere"
     },
     "pt_fyxkmy": {
       "Position": {
@@ -225,24 +240,6 @@
         "SPAWN_TRORKS": ""
       }
     },
-    "pt_olptza": {
-      "Position": {
-        "X": 94.5,
-        "Y": 96.125,
-        "Z": 114.5
-      },
-      "Rotation": {
-        "X": 0.0,
-        "Y": -88.15850830078125,
-        "Z": 0.0
-      },
-      "Name": "spawn_tror_2",
-      "Enabled": true,
-      "Shape": "Sphere",
-      "Tags": {
-        "SPAWN_TRORKS": ""
-      }
-    },
     "pt_h287jg": {
       "Position": {
         "X": 120.5,
@@ -296,7 +293,7 @@
     },
     "pt_ouyr69": {
       "Position": {
-        "X": 106.5,
+        "X": 105.5,
         "Y": 94.125,
         "Z": 132.5
       },
@@ -413,6 +410,21 @@
       "Tags": {
         "SPAWN_KWEEBECS": ""
       }
+    },
+    "pt_6dfttk": {
+      "Position": {
+        "X": 120.5,
+        "Y": 104.125,
+        "Z": 133.5
+      },
+      "Rotation": {
+        "X": 0.0,
+        "Y": 91.51260375976562,
+        "Z": 0.0
+      },
+      "Name": "jail_kwee_4",
+      "Enabled": true,
+      "Shape": "Sphere"
     },
     "pt_do037b": {
       "Position": {

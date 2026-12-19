@@ -121,7 +121,7 @@ class ShopPage(
         }
     }
 
-    private fun refreshUI(ref: Ref<EntityStore>, store: Store<EntityStore>) {
+    internal fun refreshUI(ref: Ref<EntityStore>, store: Store<EntityStore>) {
         val commandBuilder = UICommandBuilder()
         val eventBuilder = UIEventBuilder()
         build(ref, commandBuilder, eventBuilder, store)

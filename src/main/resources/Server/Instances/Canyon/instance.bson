@@ -1,5 +1,5 @@
 {
-  "Version": 4,
+  "Version": 5,
   "UUID": {
     "$binary": "mrLGOyMsToG/u0NtjPiWHQ==",
     "$type": "04"
@@ -72,5 +72,6 @@
       "Yaw": -88.56614685058594,
       "Roll": 0.0
     }
-  }
+  },
+  "IsSeasonalModelAttachmentsEnabled": true
 }

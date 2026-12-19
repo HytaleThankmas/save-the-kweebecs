@@ -40,6 +40,7 @@ class Plugin(init: JavaPluginInit) : JavaPlugin(init) {
         entityStoreRegistry.registerSystem(BlockGate.BreakGate())
         entityStoreRegistry.registerSystem(BlockGate.PlaceGate())
         entityStoreRegistry.registerSystem(BlockGate.HarvestGate())
+        entityStoreRegistry.registerSystem(BlockGate.DropGate())
         entityStoreRegistry.registerSystem(BlockGate.PickupGate())
         entityStoreRegistry.registerSystem(RescueGate())
         entityStoreRegistry.registerSystem(KillCoinGate())

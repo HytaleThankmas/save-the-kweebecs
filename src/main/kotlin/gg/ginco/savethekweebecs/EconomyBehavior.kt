@@ -2,6 +2,7 @@ package gg.ginco.savethekweebecs
 
 import com.hypixel.hytale.component.Store
 import com.hypixel.hytale.server.core.Message
+import com.hypixel.hytale.server.core.entity.entities.Player
 import com.hypixel.hytale.server.core.universe.PlayerRef
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore
 
@@ -43,12 +44,17 @@ class EconomyBehavior : GameBehavior("save-the-kweebecs-economy") {
         fun awardRescue(store: Store<EntityStore>, round: Round, rescuer: PlayerRef) {
             val session = Rounds.get(store.externalData.world.name) ?: return
             if (session.round !== round) return
-            val attackers = connected(round).filter { round.teamOf(it)?.name == WorldContract.TEAM_KWEEBEC }
-            session.economy.rescue(rescuer.uuid, attackers)
+            // A connected teammate can temporarily lack a live entity during respawn.
+            val teammates = round.world.playerRefs.filter {
+                it.isValid && it.uuid != rescuer.uuid && round.teamOf(it.uuid)?.name == WorldContract.TEAM_KWEEBEC
+            }
+            session.economy.rescue(rescuer.uuid, teammates.map { it.uuid })
             announce(store, session, rescuer, WorldContract.COINS_PER_RESCUE, "rescue")
+            for (teammate in teammates) {
+                announce(store, session, teammate, WorldContract.COINS_PER_TEAMMATE_RESCUE, "teammate rescue")
+            }
         }
 
-        /** Only kills and personal rescues get a chat message. */
         private fun announce(
             store: Store<EntityStore>,
             session: Rounds.Session,
@@ -62,6 +68,9 @@ class EconomyBehavior : GameBehavior("save-the-kweebecs-economy") {
                 Message.raw(" ($verb)").color(teamColor),
                 Message.raw(". Balance: ${session.state.balance(player.uuid)}").color("#BDBDBD"),
             ))
+            val ref = player.reference?.takeIf { it.isValid && it.store === store } ?: return
+            val page = store.getComponent(ref, Player.getComponentType())?.pageManager?.customPage
+            if (page is ShopPage) page.refreshUI(ref, store)
         }
     }
 }

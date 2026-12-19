@@ -1,344 +1,425 @@
 {
   "Points": {
-    "pt_01": {
+    "pt_n18du4": {
       "Position": {
-        "X": 157.5,
-        "Y": 78.125,
-        "Z": -49.5
+        "X": 174.5,
+        "Y": 70.125,
+        "Z": -317.5
       },
       "Rotation": {
         "X": 0.0,
-        "Y": -72.5159912109375,
+        "Y": 127.67570495605469,
         "Z": 0.0
       },
-      "Name": "spawn_tror_1",
+      "Name": "TRORK_SPAWN",
       "Enabled": true,
       "Tags": {
         "SPAWN_TRORKS": ""
       },
       "Shape": "Sphere"
     },
-    "pt_02": {
-      "Position": {
-        "X": 53.5,
-        "Y": 68.125,
-        "Z": -68.5
-      },
-      "Rotation": {
-        "X": 0.0,
-        "Y": -104.52851104736328,
-        "Z": 0.0
-      },
-      "Name": "spawn_kwee_1",
-      "Enabled": true,
-      "Tags": {
-        "SPAWN_KWEEBECS": ""
-      },
-      "Shape": "Sphere"
-    },
-    "pt_05": {
+    "pt_imoyoh": {
       "Position": {
         "X": 48.5,
-        "Y": 68.125,
-        "Z": -66.5
+        "Y": 70.125,
+        "Z": -269.5
       },
       "Rotation": {
         "X": 0.0,
-        "Y": -99.27119445800781,
+        "Y": -89.2353744506836,
         "Z": 0.0
       },
-      "Name": "spawn_kwee_2",
+      "Name": "KWEEBEC_SPAWN",
       "Enabled": true,
       "Tags": {
         "SPAWN_KWEEBECS": ""
       },
       "Shape": "Sphere"
     },
-    "pt_06": {
+    "pt_jpiz5p": {
       "Position": {
-        "X": 53.5,
-        "Y": 68.125,
-        "Z": -61.5
+        "X": 47.5,
+        "Y": 73.125,
+        "Z": -311.5
       },
       "Rotation": {
         "X": 0.0,
-        "Y": -60.170284271240234,
+        "Y": -117.507568359375,
         "Z": 0.0
       },
-      "Name": "spawn_kwee_3",
+      "Name": "KWEEBEC_SPAWN",
       "Enabled": true,
       "Tags": {
         "SPAWN_KWEEBECS": ""
       },
       "Shape": "Sphere"
     },
-    "pt_07": {
+    "pt_son4zx": {
       "Position": {
-        "X": 162.5,
-        "Y": 78.125,
-        "Z": -62.5
+        "X": 47.5,
+        "Y": 73.125,
+        "Z": -314.5
       },
       "Rotation": {
         "X": 0.0,
-        "Y": -74.6541748046875,
+        "Y": -129.25155639648438,
         "Z": 0.0
       },
-      "Name": "spawn_tror_2",
+      "Name": "KWEEBEC_SPAWN",
+      "Enabled": true,
+      "Tags": {
+        "SPAWN_KWEEBECS": ""
+      },
+      "Shape": "Sphere"
+    },
+    "pt_qduukw": {
+      "Position": {
+        "X": 213.5,
+        "Y": 75.125,
+        "Z": -246.5
+      },
+      "Rotation": {
+        "X": 0.0,
+        "Y": 75.35432434082031,
+        "Z": 0.0
+      },
+      "Name": "TRORK_SPAWN",
       "Enabled": true,
       "Tags": {
         "SPAWN_TRORKS": ""
       },
       "Shape": "Sphere"
     },
-    "pt_08": {
+    "pt_vuhu1a": {
       "Position": {
-        "X": 50.5,
-        "Y": 68.125,
-        "Z": -64.5
+        "X": 174.5,
+        "Y": 67.125,
+        "Z": -266.5
       },
       "Rotation": {
         "X": 0.0,
-        "Y": -85.98152160644531,
+        "Y": 90.99656677246094,
         "Z": 0.0
       },
-      "Name": "spawn_kwee_4",
-      "Enabled": true,
-      "Tags": {
-        "SPAWN_KWEEBECS": ""
-      },
-      "Shape": "Sphere"
-    },
-    "pt_09": {
-      "Position": {
-        "X": 55.5,
-        "Y": 68.125,
-        "Z": -66.5
-      },
-      "Rotation": {
-        "X": 0.0,
-        "Y": -108.32005310058594,
-        "Z": 0.0
-      },
-      "Name": "spawn_kwee_5",
-      "Enabled": true,
-      "Tags": {
-        "SPAWN_KWEEBECS": ""
-      },
-      "Shape": "Sphere"
-    },
-    "pt_10": {
-      "Position": {
-        "X": 50.5,
-        "Y": 68.125,
-        "Z": -61.5
-      },
-      "Rotation": {
-        "X": 0.0,
-        "Y": -85.06670379638672,
-        "Z": 0.0
-      },
-      "Name": "spawn_kwee_6",
-      "Enabled": true,
-      "Tags": {
-        "SPAWN_KWEEBECS": ""
-      },
-      "Shape": "Sphere"
-    },
-    "pt_11": {
-      "Position": {
-        "X": 55.5,
-        "Y": 68.125,
-        "Z": -63.5
-      },
-      "Rotation": {
-        "X": 0.0,
-        "Y": -81.0943603515625,
-        "Z": 0.0
-      },
-      "Name": "spawn_kwee_7",
-      "Enabled": true,
-      "Tags": {
-        "SPAWN_KWEEBECS": ""
-      },
-      "Shape": "Sphere"
-    },
-    "pt_12": {
-      "Position": {
-        "X": 170.5,
-        "Y": 78.125,
-        "Z": -35.5
-      },
-      "Rotation": {
-        "X": 0.0,
-        "Y": 47.5823860168457,
-        "Z": 0.0
-      },
-      "Name": "spawn_tror_3",
+      "Name": "TRORK_SPAWN",
       "Enabled": true,
       "Tags": {
         "SPAWN_TRORKS": ""
       },
       "Shape": "Sphere"
     },
-    "pt_13": {
+    "pt_6tba2c": {
       "Position": {
-        "X": 52.5,
+        "X": 45.5,
+        "Y": 70.125,
+        "Z": -266.5
+      },
+      "Rotation": {
+        "X": 0.0,
+        "Y": -88.64679718017578,
+        "Z": 0.0
+      },
+      "Name": "KWEEBEC_SPAWN",
+      "Enabled": true,
+      "Tags": {
+        "SPAWN_KWEEBECS": ""
+      },
+      "Shape": "Sphere"
+    },
+    "pt_ci1x07": {
+      "Position": {
+        "X": 45.5,
+        "Y": 70.125,
+        "Z": -269.5
+      },
+      "Rotation": {
+        "X": 0.0,
+        "Y": -90.48072052001953,
+        "Z": 0.0
+      },
+      "Name": "KWEEBEC_SPAWN",
+      "Enabled": true,
+      "Tags": {
+        "SPAWN_KWEEBECS": ""
+      },
+      "Shape": "Sphere"
+    },
+    "pt_o4fv6h": {
+      "Position": {
+        "X": 200.5,
         "Y": 68.125,
-        "Z": -63.5
+        "Z": -259.5
+      },
+      "Rotation": {
+        "X": 0.0,
+        "Y": 82.80476379394531,
+        "Z": 0.0
+      },
+      "Name": "TRORK_SPAWN",
+      "Enabled": true,
+      "Tags": {
+        "SPAWN_TRORKS": ""
+      },
+      "Shape": "Sphere"
+    },
+    "pt_xsz4ya": {
+      "Position": {
+        "X": 48.5,
+        "Y": 73.125,
+        "Z": -231.5
+      },
+      "Rotation": {
+        "X": 0.0,
+        "Y": -76.43851470947266,
+        "Z": 0.0
+      },
+      "Name": "KweebSpawn",
+      "Enabled": true,
+      "Tags": {
+        "SPAWN_KWEEBECS": ""
+      },
+      "Shape": "Sphere"
+    },
+    "pt_e8sc3c": {
+      "Position": {
+        "X": 190.5,
+        "Y": 70.125,
+        "Z": -230.5
+      },
+      "Rotation": {
+        "X": 0.0,
+        "Y": 63.589561462402344,
+        "Z": 0.0
+      },
+      "Name": "TRORK_SPAWN",
+      "Enabled": true,
+      "Tags": {
+        "SPAWN_TRORKS": ""
+      },
+      "Shape": "Sphere"
+    },
+    "pt_4jdja4": {
+      "Position": {
+        "X": 178.5,
+        "Y": 73.125,
+        "Z": -295.5
+      },
+      "Rotation": {
+        "X": 0.0,
+        "Y": -148.5115966796875,
+        "Z": 0.0
+      },
+      "Name": "TRORK_SPAWN",
+      "Enabled": true,
+      "Tags": {
+        "SPAWN_TRORKS": ""
+      },
+      "Shape": "Sphere"
+    },
+    "pt_4ucmk4": {
+      "Position": {
+        "X": 46.5,
+        "Y": 73.125,
+        "Z": -231.5
+      },
+      "Rotation": {
+        "X": 0.0,
+        "Y": -52.696205139160156,
+        "Z": 0.0
+      },
+      "Name": "KweebSpawn",
+      "Enabled": true,
+      "Tags": {
+        "SPAWN_KWEEBECS": ""
+      },
+      "Shape": "Sphere"
+    },
+    "pt_awryxz": {
+      "Position": {
+        "X": 188.5,
+        "Y": 73.125,
+        "Z": -277.5
+      },
+      "Rotation": {
+        "X": 0.0,
+        "Y": 17.48400115966797,
+        "Z": 0.0
+      },
+      "Name": "TRORK_SPAWN",
+      "Enabled": true,
+      "Tags": {
+        "SPAWN_TRORKS": ""
+      },
+      "Shape": "Sphere"
+    },
+    "pt_ox5tp5": {
+      "Position": {
+        "X": 211.5,
+        "Y": 70.125,
+        "Z": -294.5
+      },
+      "Rotation": {
+        "X": 0.0,
+        "Y": 71.17711639404297,
+        "Z": 0.0
+      },
+      "Name": "TRORK_SPAWN",
+      "Enabled": true,
+      "Tags": {
+        "SPAWN_TRORKS": ""
+      },
+      "Shape": "Sphere"
+    },
+    "pt_c10gyi": {
+      "Position": {
+        "X": 48.5,
+        "Y": 73.125,
+        "Z": -229.5
       },
       "Rotation": {
         "X": 0.0,
         "Y": -83.71766662597656,
         "Z": 0.0
       },
-      "Name": "spawn_kwee_8",
+      "Name": "KweebSpawn",
       "Enabled": true,
       "Tags": {
         "SPAWN_KWEEBECS": ""
       },
       "Shape": "Sphere"
     },
-    "pt_14": {
+    "pt_4rzubd": {
       "Position": {
-        "X": 164.5,
-        "Y": 78.125,
-        "Z": -35.5
+        "X": 194.5,
+        "Y": 73.125,
+        "Z": -278.5
+      },
+      "Enabled": true,
+      "Shape": "Sphere"
+    },
+    "pt_qsaroj": {
+      "Position": {
+        "X": 188.5,
+        "Y": 73.125,
+        "Z": -297.5
       },
       "Rotation": {
         "X": 0.0,
-        "Y": -49.96004867553711,
+        "Y": 143.17970275878906,
         "Z": 0.0
       },
-      "Name": "spawn_tror_4",
+      "Name": "TRORK_SPAWN",
       "Enabled": true,
       "Tags": {
         "SPAWN_TRORKS": ""
       },
       "Shape": "Sphere"
     },
-    "pt_15": {
-      "Position": {
-        "X": 177.5,
-        "Y": 78.125,
-        "Z": -49.5
-      },
-      "Rotation": {
-        "X": 0.0,
-        "Y": 53.17971420288086,
-        "Z": 0.0
-      },
-      "Name": "spawn_tror_5",
-      "Enabled": true,
-      "Tags": {
-        "SPAWN_TRORKS": ""
-      },
-      "Shape": "Sphere"
-    },
-    "pt_16": {
+    "pt_1kmrfv": {
       "Position": {
         "X": 50.5,
-        "Y": 68.125,
-        "Z": -68.5
+        "Y": 73.125,
+        "Z": -314.5
       },
       "Rotation": {
         "X": 0.0,
-        "Y": -74.2466812133789,
+        "Y": -126.9416732788086,
         "Z": 0.0
       },
-      "Name": "spawn_kwee_9",
+      "Name": "KWEEBEC_SPAWN",
       "Enabled": true,
       "Tags": {
         "SPAWN_KWEEBECS": ""
       },
       "Shape": "Sphere"
     },
-    "pt_17": {
+    "pt_ieev0t": {
       "Position": {
-        "X": 168.5,
-        "Y": 77.125,
-        "Z": -80.5
+        "X": 46.5,
+        "Y": 73.125,
+        "Z": -233.5
       },
       "Rotation": {
         "X": 0.0,
-        "Y": 82.26771545410156,
+        "Y": -62.66992950439453,
         "Z": 0.0
       },
-      "Name": "spawn_tror_6",
+      "Name": "KweebSpawn",
+      "Enabled": true,
+      "Tags": {
+        "SPAWN_KWEEBECS": ""
+      },
+      "Shape": "Sphere"
+    },
+    "pt_0qls3t": {
+      "Position": {
+        "X": 202.5,
+        "Y": 73.125,
+        "Z": -290.5
+      },
+      "Rotation": {
+        "X": 0.0,
+        "Y": 137.58238220214844,
+        "Z": 0.0
+      },
+      "Name": "TRORK_SPAWN",
       "Enabled": true,
       "Tags": {
         "SPAWN_TRORKS": ""
       },
       "Shape": "Sphere"
     },
-    "pt_18": {
+    "pt_410z4i": {
       "Position": {
-        "X": 53.5,
-        "Y": 68.125,
-        "Z": -65.5
+        "X": 175.5,
+        "Y": 73.125,
+        "Z": -282.5
       },
       "Rotation": {
         "X": 0.0,
-        "Y": -96.13861083984375,
+        "Y": 15.345817565917969,
         "Z": 0.0
       },
-      "Name": "spawn_kwee_10",
+      "Name": "TRORK_SPAWN",
+      "Enabled": true,
+      "Tags": {
+        "SPAWN_TRORKS": ""
+      },
+      "Shape": "Sphere"
+    },
+    "pt_lnbdeq": {
+      "Position": {
+        "X": 49.5,
+        "Y": 73.125,
+        "Z": -312.5
+      },
+      "Rotation": {
+        "X": 0.0,
+        "Y": -115.57572174072266,
+        "Z": 0.0
+      },
+      "Name": "KWEEBEC_SPAWN",
       "Enabled": true,
       "Tags": {
         "SPAWN_KWEEBECS": ""
       },
       "Shape": "Sphere"
     },
-    "pt_19": {
+    "pt_14nj4g": {
       "Position": {
         "X": 48.5,
-        "Y": 68.125,
-        "Z": -63.5
+        "Y": 70.125,
+        "Z": -266.5
       },
       "Rotation": {
         "X": 0.0,
-        "Y": -108.61400604248047,
+        "Y": -89.59986114501953,
         "Z": 0.0
       },
-      "Name": "spawn_kwee_11",
+      "Name": "KWEEBEC_SPAWN",
       "Enabled": true,
       "Tags": {
         "SPAWN_KWEEBECS": ""
-      },
-      "Shape": "Sphere"
-    },
-    "pt_20": {
-      "Position": {
-        "X": 51.5,
-        "Y": 68.125,
-        "Z": -66.5
-      },
-      "Rotation": {
-        "X": 0.0,
-        "Y": -97.00942993164062,
-        "Z": 0.0
-      },
-      "Name": "spawn_kwee_12",
-      "Enabled": true,
-      "Tags": {
-        "SPAWN_KWEEBECS": ""
-      },
-      "Shape": "Sphere"
-    },
-    "pt_21": {
-      "Position": {
-        "X": 172.5,
-        "Y": 78.125,
-        "Z": -62.5
-      },
-      "Rotation": {
-        "X": 0.0,
-        "Y": 67.59992218017578,
-        "Z": 0.0
-      },
-      "Name": "spawn_tror_7",
-      "Enabled": true,
-      "Tags": {
-        "SPAWN_TRORKS": ""
       },
       "Shape": "Sphere"
     }
